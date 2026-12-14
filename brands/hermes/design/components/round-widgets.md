@@ -46,10 +46,11 @@ Worlds restyle the holder through `--holder` / `--holder-foreground`, set from t
 - **Focus**: the global `:focus-visible` ring on `.hh-strip-head`.
 - **Agent gone**: the meta cell adds "Agent gone · Answer is kept for its next poll".
 - Glow never appears on a strip; it is reserved for live values and the connection lamp.
+- The holder is the strip's only frame: no raised shadow, and no rule between the head and `.hh-strip-body`.
 
 ### Tokens
 
-`--hh-strip`, `--hh-strip-foreground`, `--hh-pending`, `--hh-answered`, `--hh-expired` and their `-foreground` pairs, `--hh-strip-min-height`, `--hh-strip-holder-width`, `--hh-timer-track-height`, `--hh-type-strip-header-*`, `--hh-type-mono-sm-*`, `--hh-ring`, `--hh-focus-ring-width`, `--hh-focus-ring-offset`, `--hh-elevation-raised`, `--hh-border`.
+`--hh-strip`, `--hh-strip-foreground`, `--hh-pending`, `--hh-answered`, `--hh-expired` and their `-foreground` pairs, `--hh-strip-min-height`, `--hh-strip-holder-width`, `--hh-timer-track-height`, `--hh-type-strip-header-*`, `--hh-type-mono-sm-*`, `--hh-ring`, `--hh-focus-ring-width`, `--hh-focus-ring-offset`.
 
 ### Copy
 
@@ -129,8 +130,10 @@ li.hh-strip.hh-feed-item[data-status]       holder, status word in .hh-strip-tab
             └── .hh-answer-bar[data-sticky="true"]   the Round's own action bar
 ```
 
+- **No section rules.** The holder is the only frame. The Round head, the note, the Advisor row and each Question are separated by spacing and the tray tone of the bar, never by rules; consecutive Questions have `--hh-space-6` between them.
+
 - **Page-scroll vs sheet-fit.** Use `data-layout="page"` (and no `.hh-round-body`) wherever several Rounds stack in one column or the Round is the whole page: the Feed, Round detail. Use the sheet-fit Round (`.hh-round-body` inside, the only scrolling part) only beside the strip bay or in the phone sheet. A page-scroll Round has no max height, `.hh-round-body` (if present) does not scroll, and Attachments run **full height**: diffs and prose are never capped; only a code plane (`pre.hh-attachment-body`) keeps `--hh-code-max-height`, because logs can be thousands of lines.
-- **Sticky action bar.** `.hh-answer-bar[data-sticky="true"]` sticks to the viewport's bottom edge while its Round spans it, so only the bar of the Round in view sticks. Its containing block is `.hh-round-flow`, which starts after `.hh-round-head`, so the bar never rises over the Round head or title: while only the head of the next Round has scrolled into view, its bar waits below the fold. It carries a full-width top border. Its actions wrap to a second row in narrow columns. The last Question stays reachable because the bar sits in the Round's flow after it, and the page sets `scroll-padding-block` (two bar rows at the end) so a focused control is never hidden under the bar (SC 2.4.11).
+- **Sticky action bar.** `.hh-answer-bar[data-sticky="true"]` sticks to the viewport's bottom edge while its Round spans it, so only the bar of the Round in view sticks. Its containing block is `.hh-round-flow`, which starts after `.hh-round-head`, so the bar never rises over the Round head or title: while only the head of the next Round has scrolled into view, its bar waits below the fold. Its tray fill, not a rule, sets it off from the paper. Its actions wrap to a second row in narrow columns. The last Question stays reachable because the bar sits in the Round's flow after it, and the page sets `scroll-padding-block` (two bar rows at the end) so a focused control is never hidden under the bar (SC 2.4.11).
 - **Round title.** `.hh-round-title` beside `.hh-strip-header` keeps sentence case and normal tracking in every theme, because Round titles are long; core themes would otherwise uppercase the strip-header face.
 - **Head badges**, in this order after the callsign and project: the Outcome word (ended), "n of m locked · Round stays pending" (warning, lock icon), Lock soon ([feed-widgets.md](feed-widgets.md)), "Replaces r_…" (info, refresh icon) and "Draft carried over".
 - **Ended in place** (`data-state="ended"`): expired (its last Question locked), superseded, or cancelled by the Agent or by Forget. Questions read-only (`fieldset[disabled]`, ink unchanged), the bar never sticks and swaps its actions for the "Not sent" alert, **Copy draft** and **Remove from feed** (ghost, trash icon, `aria-label="Remove from feed r_…"`). The strip's holder turns `expired` with the Outcome word in its tab. Removing it announces "r_… removed from the Feed · it stays in the answered log".
@@ -157,16 +160,17 @@ One decision inside a Round.
 ```
 .hh-question [data-current="true"]
 ├── .hh-question-call       the call: what is asked
-│   ├── .hh-question-meta   "Q1 of 3", kind in words, .hh-policy-badge when it differs from the Round
+│   ├── .hh-question-meta   "Q1 of 3", kind in words, "Current" (mono-sm, caps) on the current Question, .hh-policy-badge when it differs from the Round
 │   ├── .hh-question-prompt the Question text (body-lg, semibold)
 │   └── .hh-attachment*     context attachments
 └── fieldset.hh-question-response  the response: options or a field; legend repeats the prompt for AT
 ```
 
 - The kind is always in words: "Choose one", "Choose any", "Free text", "Approve or reject".
-- `data-current="true"` marks the Question that keyboard shortcuts act on: a thick `--hh-ring` outline inside its edge.
+- `data-current="true"` marks the Question that keyboard shortcuts act on. It prints the word "Current" in `.hh-question-meta` (`<span class="hh-mono-sm hh-caps">Current</span>`); it draws no outline, so the word is the cue. Focus inside it still shows the global ring on the focused control.
+- Questions are separated by space (`--hh-space-6` between consecutive Questions), never by a rule.
 - For free text, the response is a `.hh-field` with a `.hh-textarea` labelled by the prompt.
-- Tokens: `--hh-strip`, `--hh-strip-foreground`, `--hh-type-body-lg-*`, `--hh-border`, `--hh-ring`, `--hh-density-inset`, `--hh-layout-measure`.
+- Tokens: `--hh-strip`, `--hh-strip-foreground`, `--hh-type-body-lg-*`, `--hh-type-mono-sm-*`, `--hh-space-6`, `--hh-density-inset`, `--hh-layout-measure`.
 
 ### Kinds
 
@@ -197,11 +201,12 @@ One choice row; the whole row is the `<label>` and the target.
 
 - Anatomy: `.hh-kbd` digit hint (1–9, an empty slot when read-only), the native radio or checkbox, `.hh-option-text` (optional `.hh-recommended`, `.hh-option-label`, optional `.hh-option-detail`). Long labels wrap (`overflow-wrap: anywhere`) instead of widening the row.
 - Min height `--hh-option-row-min-height`, which glance density raises.
+- Rows are separated by `--hh-space-1`, never a divider; an unchosen, unrecommended row has no visible boundary.
 - Checked: thick border in `--hh-strip-foreground` around the whole row, the native control checked. Never fill colour alone.
 - Approve/Reject: the two rows sit side by side in `.hh-approve-pair`, with a gap so a thumb cannot hit both. Labels are the Agent's wording when given ("Approve deploy to prod"), otherwise "Approve" / "Reject".
 - Above 9 options, rows 10+ have no digit hint.
 - Read-only (locked Question, ended Round, log): the input is disabled and the cursor is the default; ink and boundaries stay as they are.
-- Tokens: `--hh-option-row-min-height`, `--hh-strip`, `--hh-strip-foreground`, `--hh-border`, `--hh-border-width-thick`, `--hh-kbd-size`, `--hh-radius-md`.
+- Tokens: `--hh-option-row-min-height`, `--hh-strip`, `--hh-strip-foreground`, `--hh-border` (approve pair keys), `--hh-border-width-thick`, `--hh-space-1`, `--hh-kbd-size`, `--hh-radius-md`.
 
 ## Recommended marker — `.hh-recommended`
 
@@ -224,12 +229,12 @@ For `kind: text` Questions with a recommended answer.
 
 Context an Agent attaches to a Question: diff, code, file or link.
 
-- Anatomy: `.hh-attachment-head` (kind icon, `.hh-attachment-title` in mono, summary, actions: Copy, Expand, Open raw), then a body.
+- Anatomy: `.hh-attachment-head` (kind icon, `.hh-attachment-title` in mono, summary, actions: Copy, Expand, Open raw), then a body. No outline and no rule under the head: the `--hh-surface-card` plane on the paper, the head and the code body differ by tone.
 - Code: `pre.hh-attachment-body` on `--hh-code` / `--hh-code-foreground`, mono type, max height `--hh-code-max-height`, scrolls both ways; focusable with an accessible name when it scrolls ("Attachment: client.ts, lines 1–40").
 - File or link: `.hh-attachment-row` with name, size or host, and the Agent's description. External links say they open a new tab.
 - Missing: "Attachment not available · the Agent's session ended".
 - Kind icons: `diff`, `code`, `file`, `link`, `markdown`, `image` from the icon set ([navigation-and-chrome.md](navigation-and-chrome.md), Icons).
-- Tokens: `--hh-surface-card`, `--hh-surface-card-foreground`, `--hh-code`, `--hh-code-foreground`, `--hh-code-max-height`, `--hh-type-mono-*`, `--hh-border`.
+- Tokens: `--hh-surface-card`, `--hh-surface-card-foreground`, `--hh-code`, `--hh-code-foreground`, `--hh-code-max-height`, `--hh-type-mono-*`.
 
 ### Markdown Attachment — `.hh-attachment-prose`
 
@@ -282,7 +287,7 @@ The footer of the open Round, in normal flow below the scrolling body, that subm
 
 - Anatomy: `.hh-answer-bar-row` with `.hh-answer-progress` ("2 of 3 required answered" in `.hh-mono-sm`, plus, for a Round with two or more approve/reject Questions, `.hh-answer-tally` "Poll · 1 approved · 0 rejected · 1 open" as muted secondary metadata) and Submit (`.hh-button[data-variant="primary"]` "Send Answer" + `<kbd class="hh-kbd">⌘↵</kbd>`, `aria-keyshortcuts="Meta+Enter Control+Enter"`). The tally is real text derived from the Answers, in the bar's accessible subtree; a Round with a single approve/reject Question has no tally, because its own Question already states the call. Notes fold into `.hh-notes` above the bar; its toggle is `summary.hh-notes-summary` ("Add notes for CALLSIGN (optional)" with the `n` key cap).
 - In the Feed the bar is the Round's **action bar**: progress, then **Dismiss** `d` (destructive), **Redirect** `e`, **Ask advisor** `v` (each `aria-expanded` for its inline panel, [feed-widgets.md](feed-widgets.md)), then **Send Answer** `⌘↵`; `data-sticky="true"` while the Round is pending.
-- Tokens: `--hh-surface-tray`, `--hh-surface-tray-foreground`, `--hh-muted-foreground` (tally), `--hh-border` (top edge, full width), `--hh-layer-raised`, `--hh-density-inset`, `--hh-button-min-target`.
+- Tokens: `--hh-surface-tray`, `--hh-surface-tray-foreground`, `--hh-muted-foreground` (tally), `--hh-layer-raised`, `--hh-density-inset`, `--hh-button-min-target`.
 
 | State | Shows |
 |---|---|

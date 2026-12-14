@@ -64,7 +64,7 @@ The token pairs behind these states are measured in every theme and world colour
 Variants through `data-variant` (the default, with no attribute, is the secondary style on `--hh-secondary`):
 
 - **primary**: the one main action in a region. "Submit Answer", "Approve". `--hh-primary` / `--hh-primary-foreground`.
-- **default** (no attribute): the alternative beside it. "Close Round", "Copy id".
+- **default** (no attribute): the alternative beside it. "Close Round", "Copy id". The `--hh-secondary` fill is its shape: no visible border at rest; hover draws the `--hh-foreground` edge and pressed (`aria-pressed="true"`) keeps its thick one.
 - **destructive**: rejects, cancels or removes. Names the object: "Reject deploy", "Cancel Round", "Revoke token". `--hh-destructive` / `--hh-destructive-foreground` and the cross icon.
 - **ghost**: no fill until hover. Toolbars, row actions, Close buttons.
 

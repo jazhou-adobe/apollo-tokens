@@ -48,6 +48,7 @@ The Command Center's link to the Hub over SSE, in the app bar.
 | `reconnecting` | Filled `--hh-warning`; a bounded fade on `--hh-motion-pulse`, four iterations, then steady | Reconnecting | retry in N s |
 | none (offline) | Hollow ring in `--hh-expired` | Offline | last update HH:MM |
 
+- In the app bar the widget has no edge at rest; the tray carries it. Elsewhere it keeps its `--hh-border` boundary.
 - The word is always shown, also on phone. The lamp never loops forever and never flashes (the fade is slower than three per second).
 - The surface's one operational readout is a polite `role="status"` region (`<ConnectionStatus live />` in the preview) and announces changes: "Reconnecting · retry in 4 s", "Live". Each surface shows one readout: the app bar's, or the bay head's where there is no app bar. Static specimens of the widget are not live regions.
 - Activating the widget opens a popover with the Hub URL, exposure (local or tailnet) and "Reconnect now".

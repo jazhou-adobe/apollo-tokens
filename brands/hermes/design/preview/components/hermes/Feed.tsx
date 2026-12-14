@@ -579,6 +579,7 @@ export function FullRound({ sticky = true }: { sticky?: boolean }) {
               <div className="hh-question-meta">
                 <span className="hh-mono-sm">Q1 of 4</span>
                 <span className="hh-badge">Choose one</span>
+                <span className="hh-mono-sm hh-caps">Current</span>
               </div>
               <p className="hh-question-prompt" id={`${scope}-q1`}>
                 Which migration path for the invoices route?

@@ -93,6 +93,7 @@ export function QuestionBlock({ question, index, scope, value, onChange, current
         <div className="hh-question-meta">
           <span className="hh-mono-sm">Q{index + 1}</span>
           <span className="hh-badge">{QUESTION_KIND[question.kind]}</span>
+          {current ? <span className="hh-mono-sm hh-caps">Current</span> : null}
           <span id={stateId} className="hh-answer-state">
             {isAnswered(question, value) && question.kind !== 'text' ? <Icon name="check" /> : null} {answerWord(question, value)}
           </span>

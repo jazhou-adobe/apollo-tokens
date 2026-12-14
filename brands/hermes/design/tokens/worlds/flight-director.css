@@ -308,7 +308,7 @@ html[data-theme="hermes-flight-director"] :is(.hh-mono, .hh-mono-sm, code, kbd, 
   font-variant-numeric: tabular-nums slashed-zero;
 }
 
-/* ---------- Identity: the wide face on the display line, the brand and holder status words; rivets at the edge ---------- */
+/* ---------- Identity: the wide face on the display line, the brand and holder status words; rivets on the sidebar ---------- */
 html[data-theme="hermes-flight-director"] .hh-display {
   letter-spacing: var(--hh-letter-spacing-caps);
   text-wrap: balance;
@@ -318,15 +318,7 @@ html[data-theme="hermes-flight-director"] :is(.hh-heading-lg, .hh-strip-header) 
   letter-spacing: var(--hh-letter-spacing-none);
   text-transform: none;
 }
-html[data-theme="hermes-flight-director"] .hh-app-bar {
-  background-color: var(--hh-surface-tray);
-  background-image:
-    radial-gradient(circle at 0.4375rem 0.4375rem, var(--hh-border) 0.125rem, transparent 0.1875rem),
-    radial-gradient(circle at calc(100% - 0.4375rem) 0.4375rem, var(--hh-border) 0.125rem, transparent 0.1875rem),
-    radial-gradient(circle at 0.4375rem calc(100% - 0.4375rem), var(--hh-border) 0.125rem, transparent 0.1875rem),
-    radial-gradient(circle at calc(100% - 0.4375rem) calc(100% - 0.4375rem), var(--hh-border) 0.125rem, transparent 0.1875rem);
-  box-shadow: inset 0 0.0625rem 0 color-mix(in srgb, var(--hh-surface-tray-foreground) 10%, transparent);
-}
+/* The app bar is plain tray: no rivets, no bevel. The wide face on the brand carries the world there. */
 html[data-theme="hermes-flight-director"] .hh-app-bar-brand {
   font-family: var(--hh-font-condensed);
   font-size: var(--hh-type-heading-md-size);
@@ -466,6 +458,10 @@ html[data-theme="hermes-flight-director"] .hh-live-value[data-live='true'] {
   background: var(--flight-director-well);
   color: var(--flight-director-phosphor);
   box-shadow: inset 0 0 0 var(--hh-border-width-thin) var(--flight-director-phosphor), var(--hh-elevation-live);
+}
+/* In the app bar the pending count keeps its well and phosphor, without the ring and glow. */
+html[data-theme="hermes-flight-director"] .hh-app-bar .hh-live-value[data-live='true'] {
+  box-shadow: none;
 }
 
 /* ---------- Reading planes: the open Round stays quiet ---------- */

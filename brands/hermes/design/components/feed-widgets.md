@@ -88,7 +88,8 @@ nav.hh-feed-index[aria-labelledby][data-density="compact"]
 ```
 
 - Clicking an entry scrolls to that Round and focuses its title.
-- **In view** (`aria-current="location"` on the entry of the Round at the top of the viewport): `--hh-accent` / `--hh-accent-foreground` fill, a `--hh-border-width-thick` boundary in `--hh-foreground` (padding absorbs the extra width, so nothing shifts), and the words "In view" after the `chevron-right` icon. Never colour alone, and never a triangle glyph: the contract bans glyph icons, so the brief's "In view" cue is the SVG chevron plus words.
+- The index is one `--hh-surface-card` plane with no outline (also when the app adds `.hh-panel`). Entries are unframed rows on it: transparent at rest, `--hh-secondary` / `--hh-secondary-foreground` on hover.
+- **In view** (`aria-current="location"` on the entry of the Round at the top of the viewport): `--hh-accent` / `--hh-accent-foreground` fill and the words "In view" after the `chevron-right` icon; no boundary, so nothing shifts. Never colour alone, and never a triangle glyph: the contract bans glyph icons, so the brief's "In view" cue is the SVG chevron plus words.
 - Filters: chips AND across the two kinds, OR inside one. "Showing N of M · Clear filters" while any chip is pressed; "No Rounds match these filters." when none match. Filters never hide a Round from `j`/`k` silently: `j`/`k` move through the shown Rounds only, and the count says how many are hidden.
 - Ended Rounds keep their entry with the Outcome word until removed from the Feed.
 - Tokens: `surface-card`, `surface-card-foreground`, `accent`, `accent-foreground`, `foreground`, `border`, `border-width-thin`, `border-width-thick`, `warning`, `warning-foreground`, `type-body-sm-*`, `type-mono-sm-*`, `strip-min-height`.

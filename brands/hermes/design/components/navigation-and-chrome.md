@@ -14,7 +14,8 @@ The Command Center has little chrome: an app bar with the connection state, a si
 ## App bar — `.hh-app-bar`
 
 - Anatomy: `.hh-app-bar-brand` (Hub name in the strip-header face, set by the Human, e.g. "Hub · studio-mac"), the pending count as a `.hh-live-value` ("Pending · 3"), `.hh-app-bar-spacer`, `.hh-connection` ([status-widgets.md](status-widgets.md#connection--hh-connection)), actions (keyboard hints `?`, settings).
-- Sticky at the top on `--hh-layer-sticky`. Tokens: `--hh-surface-tray` / `--hh-surface-tray-foreground`, `--hh-border` on the bottom edge across the full width, `--hh-density-gap`.
+- Sticky at the top on `--hh-layer-sticky`. The tray fill is the whole boundary: no bottom rule, and the `.hh-connection` inside it drops its edge at rest. Tokens: `--hh-surface-tray` / `--hh-surface-tray-foreground`, `--hh-density-gap`.
+- Flight Director keeps the app bar plain tray (no rivets, no bevel); the brand in the wide face carries the world. The pending count keeps its phosphor well but takes no ring or glow there.
 - The pending count is part of the page title too ("(3) Feed · Hermes Hub") so it shows in the browser tab.
 - Landmark: `<header>`. The count is not a live region; the bay status region announces changes ([accessibility.md](../foundations/accessibility.md#live-regions)).
 

@@ -66,7 +66,7 @@ Native `<select>` styled with tokens, for settings only (notification sound, the
 
 Filter chips for the bay and the log: "Pending", "Expired", each callsign.
 
-- A chip is a `<button>` toggle with `aria-pressed`, height `--hh-control-size-sm`, `--hh-border` boundary. Pressed: filled with `--hh-accent` / `--hh-accent-foreground` plus a leading check icon, so the state is not colour alone.
+- A chip is a `<button>` toggle with `aria-pressed`, height `--hh-control-size-sm`, filled with `--hh-secondary` / `--hh-secondary-foreground` and no visible border. Pressed: filled with `--hh-accent` / `--hh-accent-foreground` plus a leading check icon, so the state is not colour alone.
 - A group of chips sits in `role="group"` with a label ("Filter by status").
 - Callsign chips used as filters reuse `.hh-callsign` inside `.hh-chip` ([agent-widgets.md](agent-widgets.md#callsign-chip--hh-callsign)).
 - Removable chips have a separate Remove icon button with `aria-label="Remove filter CLAUDE·api-refactor"`.
