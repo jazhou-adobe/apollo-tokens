@@ -1,6 +1,6 @@
 # Audio input widgets
 
-How the instrument, the microphone and a tap answer a Question, and how their state is made explicit: the **input source** picker, the **permission card**, **MIDI status**, the **mic listening chip**, the **level** and **pitch meters**, **calibration**, the **metronome** with **count-in**, and the **tap pad** with timing feedback. Read [accessibility.md](../foundations/accessibility.md#hands-free-and-alternative-input) first.
+How the instrument, the microphone and a tap answer a Question, and how their state is made explicit: the **instrument profile** (which instrument, and how its transposition changes what mic and MIDI hear), the **input source** picker, the **permission card**, **MIDI status**, the **mic listening chip**, the **level** and **pitch meters**, **calibration**, the **metronome** with **count-in**, and the **tap pad** with timing feedback. "Sound out" covers the one widget that makes sound for a Question: **Question playback**. Read [accessibility.md](../foundations/accessibility.md#hands-free-and-alternative-input) first.
 
 Shared rules for every audio input widget:
 
@@ -10,6 +10,18 @@ Shared rules for every audio input widget:
 - `listening` / `listening-foreground` means "the mic or MIDI is live and hearing". Nothing else uses it.
 - Nothing flashes; meters and beats change state calmly ([motion.md](../foundations/motion.md#notation-and-try-motion)).
 - Sound is analysed on the device. The UI says so, and never claims an accuracy figure.
+
+## Instrument profile — `.mn-instrument-picker`
+
+Which instrument the learner plays, on onboarding, Trainer start and settings. It sets the default clefs and how mic and MIDI judge the written note.
+
+- Anatomy: `.mn-instrument-picker` (`data-state="choosing|chosen"`), `.mn-instrument-picker__options` (a radio group, `role="radiogroup"`, label "Your instrument"), `.mn-instrument-picker__option` (a radio card: the name, the clefs, "Sounds as written" / "Sounds a tone lower" / "Sounds an octave lower"; `aria-checked`, a check icon on the chosen one), `.mn-instrument-picker__profile` (the chosen instrument), `.mn-instrument-picker__transposition` (the transposition as a sentence: "Clarinet in B♭ sounds a tone lower than written.", "Guitar sounds an octave lower than written.", "Violin sounds as written."), with the written note and, for a transposing instrument, the sounding note on two small plates ("Written C5", "Sounds B♭4"), `.mn-instrument-picker__range` (the typical written range in words, "Written range: E3 to C7", labelled illustrative; a Level uses less), `.mn-instrument-picker__judging` (how mic and MIDI judge: "Mic and MIDI judge the written note: when you play written C5, the mic hears B♭4, and your C5 is marked right.").
+- The brief's first instruments, in this order: Piano (treble and bass, grand staff), Violin (treble), Cello (bass, tenor, treble), Guitar (treble, sounds an octave lower), Flute (treble), Clarinet in B♭ (treble, sounds a tone lower), Trumpet in B♭ (treble, sounds a tone lower).
+- **Judging through the transposition**: a heard MIDI note or mic pitch is moved by the instrument's transposition (written = heard − transposition: +2 semitones for B♭ instruments, +12 for guitar) before it is compared with the staff. Feedback names the written note; the profile always says what the mic will hear. MIDI keyboards are pianos, so MIDI on a transposing instrument profile is offered only when the learner turns on "My MIDI keyboard plays concert pitch" in settings.
+- Tokens: options as `mn-input-source` options (`surface-card`, `border`, chosen `border-width-heavy` `foreground` with a check); profile `surface-card`, `border`, `radius-md`, `density-inset`; transposition `type-heading-md-*`; plates are `mn-staff`.
+- **Accepts**: buttons and keyboard (arrows move and choose within the group, one tab stop).
+- Junior: options show the name and the transposition only (no clef line); the profile sentence stays. Stand: no change (set before a Try, never during one).
+- **Never colour alone**: the chosen option has a check, a heavy boundary and `aria-checked`; transposition is a sentence and two labelled plates.
 
 ## Input source — `.mn-input-source`
 
@@ -136,6 +148,29 @@ Tap-the-rhythm against the metronome, with timing feedback.
 - Stand: `tap-pad-size` larger, but taps come from Space, a pedal or MIDI; the timeline and summary are readable at distance.
 - **Never colour alone**: ticks have position, glyph and offset words; the summary counts each kind in words.
 
+## Sound out: Question playback — `.mn-playback`
+
+Plays the sound a Question needs, on the device: a plate (rhythm error detective, inner hearing), a starting pitch (a tuning note before singing or playing), a tonic chord (puts the key in the ear), an Interval, a chord, a melody or a rhythm (ear training). The feedback panel's "Replay" targets it.
+
+- Anatomy: `.mn-playback` (a `<section>` named by what it plays, "Play the Interval"; `data-state`, `data-content` = `plate | pitch | chord | interval | melody | rhythm`; owns the scoped keys), the optional plate (an `mn-staff`, or `mn-staff--rhythm` for rhythms; omitted when the Question is heard, not read), `.mn-playback__countdown` (inner hearing: the seconds left in `numeral-xl` beside "seconds to read silently", on `surface-panel`; the numeral is `aria-hidden`), `.mn-playback__status` (`role="status"`, one sentence per state), `.mn-playback__controls` (Play / Start / Play it now / Stop / Replay as one primary `mn-button` with its key cap; a "Slower" `mn-switch`), `.mn-playback__count` ("Replays left: 1 of 2", or "No replays left", the Replay button's description).
+- `data-state`:
+
+| `data-state` | Shows | Status words |
+|---|---|---|
+| `loading` | Play `aria-disabled`; `aria-busy` on the section | "Getting the sound ready…" |
+| `ready` | Play (Start for inner hearing) | "Press Play or Space to hear the Interval." Inner hearing: "Press Start or Space. You hear the key chord, then read silently for 30 seconds before it plays." |
+| `reading` | The countdown; the button says "Play it now" | "Read it silently and hear it in your head. It plays when the count reaches 0, or press Play it now." (said once, not per second) |
+| `playing` | Stop; on a plate, the sounding bar carries the bar-scope `mn-cursor` (a bracket under the bar, labelled "Playing"): never a fill behind notation, so notation keeps its 7:1 | "Playing the passage." |
+| `ended` | Replay (secondary) with the count; `aria-disabled` with "No replays left" when the Level's replays are used | "Played. You can replay it once more." |
+
+- Sound: synthesised on the device (Web Audio) and started only by a press: Play, Space on the region, a pedal, or the feedback's Replay. Never on page load, never on a new Question by itself; the reading countdown ends in playback only because the learner pressed Start. One playback sounds at a time; a new Question stops it.
+- Replays: the Level sets how many (default 2); the first play is not a replay. "Slower" plays at two thirds of the tempo and never changes the grade.
+- Tokens: gap `density-gap`; status `type-body-*`; countdown `surface-panel` / `surface-panel-foreground`, `radius-md`, numeral `type-numeral-xl-*`; count `muted-foreground`, `type-label-*`; plate `score`, `cursor` for the sounding bar.
+- **Keys** (scoped to the region, never page-wide): **Space** plays, starts, stops or replays when the region (not a button) has focus; on the focused button Space is native; **Left** or **Page Up** replays after it ended (pedal); Next Question keys belong to the Question.
+- **Accepts**: buttons and keyboard (pedal keys). It takes no answer itself.
+- Junior: Slower on by default; at least three replays at Junior Levels; status in short words. Stand: Space and pedals play and replay; the key caps are hidden; the cursor label is dropped and the bracket is `border-width-heavy`.
+- **Never colour alone**: the state is the button's words and icon (play, stop, replay), the status sentence and the count; the sounding bar is a bracket shape.
+
 ## Agent recipe
 
 1. Offer only the routes the Trainer supports in `mn-input-source`; keep buttons available.
@@ -143,3 +178,5 @@ Tap-the-rhythm against the metronome, with timing feedback.
 3. Show live state with `mn-mic-chip` or the compact `mn-midi-status` in the Try bar.
 4. Start every timed passage with `mn-count-in`; tap with `mn-tap-pad`; calibrate before the first mic or tap Try.
 5. On disconnect, pause inline and offer buttons; never a dialog.
+6. Set the instrument with `mn-instrument-picker` before any mic or MIDI Try on a transposing instrument; judge the written note.
+7. Anything a Question plays goes through `mn-playback`: started by a press, replays counted, the sounding bar marked with the bar cursor.

@@ -20,7 +20,8 @@ import {
   type Pitch,
 } from './theory';
 
-export type NoteResult = 'correct' | 'incorrect' | 'missed' | 'early' | 'late' | 'on-time' | 'hint';
+/** `flat` / `sharp`: the right pitch, out of tune (mic route): "12 cents sharp". */
+export type NoteResult = 'correct' | 'incorrect' | 'missed' | 'early' | 'late' | 'on-time' | 'hint' | 'flat' | 'sharp';
 
 export interface NoteMark {
   result: NoteResult;
@@ -28,7 +29,7 @@ export interface NoteMark {
   label: string;
   /** Stand-length label ("G", "−85"); the full words stay in the feedback sentence. */
   short?: string;
-  /** Timing marks: the offset fell outside the Level's on-time window (drawn in `incorrect`). */
+  /** Timing and intonation marks: the offset fell outside the Level's window or tolerance (drawn in `incorrect`). */
   outside?: boolean;
 }
 

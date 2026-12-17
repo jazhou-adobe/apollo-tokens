@@ -1,11 +1,22 @@
 import { CORE_INDEX } from '../fixtures';
 import {
   AccountMenu,
+  Banner,
   BusyButtonDemo,
   ChipRadioGroup,
   ChipToggleGroup,
+  Combobox,
+  DateField,
+  DateRangeField,
   DeleteDialogDemo,
+  ErrorSummary,
+  ErrorSummaryFormDemo,
+  GrownUpGate,
+  PrintButton,
   RadioGroup,
+  RangePicker,
+  SearchField,
+  SelectableTable,
   RenameDialogDemo,
   RowOverflowMenu,
   SheetDemo,
@@ -32,6 +43,7 @@ import {
   Divider,
   EmptyState,
   Field,
+  Footer,
   IconButton,
   Illustrative,
   Kbd,
@@ -39,6 +51,7 @@ import {
   ListRow,
   Numeral,
   Panel,
+  PrintHeader,
   Progress,
   Section,
   Shelf,
@@ -157,6 +170,18 @@ function Containers() {
             </p>
           </div>
         </div>
+      </div>
+      <div className="mn-preview-stack">
+        <StateLabel>App banner: page-wide, stays until dismissed, never timed, never during a Try</StateLabel>
+        <Banner title="A new version of Music Notes is ready" action={<Button variant="secondary" size="sm">Reload now</Button>}>
+          Reload when you finish this page. Nothing you have done is lost.
+        </Banner>
+        <Banner tone="warning" title="Sync is paused">
+          You are offline. Your Tries are kept on this device and sync when you are back online.
+        </Banner>
+        <Banner tone="destructive" title="We couldn't save your settings" action={<Button variant="secondary" size="sm">Try again</Button>}>
+          Your Trainers still work. Settings you change now apply on this device only.
+        </Banner>
       </div>
     </SubSection>
   );
@@ -304,6 +329,53 @@ function Inputs() {
         <div className="mn-preview-stack" data-gap="loose">
           <StaffSizeSlider />
           <VolumeSlider />
+        </div>
+      </div>
+      <div className="mn-preview-grid" data-cols="2">
+        <div className="mn-preview-stack">
+          <StateLabel>Error summary: submit with gaps; focus moves to the summary, each line links to its field</StateLabel>
+          <ErrorSummaryFormDemo />
+        </div>
+        <div className="mn-preview-stack">
+          <StateLabel>Error summary, static (sign-in, two errors)</StateLabel>
+          <ErrorSummary
+            focusOnMount={false}
+            errors={[
+              { fieldId: 'cc-name', message: 'Enter your name, as your teacher knows you.' },
+              { fieldId: 'cc-code', message: 'Enter a class code of 6 letters, for example KXPRMV.' },
+            ]}
+          />
+        </div>
+      </div>
+      <div className="mn-preview-grid" data-cols="3">
+        <DateField id="cc-due" label="Due date" hint="Students see the day and date in words." defaultValue="2027-03-12" prefix="Due" />
+        <DateField id="cc-due-empty" label="Due date" defaultValue="" prefix="Due" />
+        <DateField id="cc-due-error" label="Due date" defaultValue="2026-12-01" prefix="Due" error="Choose a due date after today, 18 Dec." />
+      </div>
+      <div className="mn-preview-grid" data-cols="2">
+        <DateRangeField legend="Show Attempts between" defaultFrom="2027-03-01" defaultTo="2027-03-14" />
+        <DateRangeField legend="Results between (end before start)" defaultFrom="2027-03-14" defaultTo="2027-03-01" />
+      </div>
+      <div className="mn-preview-grid" data-cols="2">
+        <div className="mn-preview-stack">
+          <StateLabel>Note range: violin, MIDI connected</StateLabel>
+          <RangePicker legend="Your note range (violin)" clef="treble" limits={[55, 100]} initial={[55, 76]} midi="connected" />
+        </div>
+        <div className="mn-preview-stack">
+          <StateLabel>Note range: cello, no Web MIDI in this browser</StateLabel>
+          <RangePicker legend="Your note range (cello)" clef="bass" limits={[36, 81]} initial={[36, 57]} midi="unsupported" />
+        </div>
+      </div>
+      <div className="mn-preview-grid" data-cols="2">
+        <div className="mn-preview-stack">
+          <StateLabel>Search field: type to see the count; try “zz” for no match</StateLabel>
+          <SearchField label="Search students in Class 4B" noun={['student', 'students']} placeholder="First name" items={['Maya', 'Jun', 'Priya', 'Tom', 'Leila', 'Noah', 'Sam', 'Alex']} />
+        </div>
+        <div className="mn-preview-stack">
+          <StateLabel>Combobox (APG): type ahead, arrows, Enter, Escape</StateLabel>
+          <Combobox label="Instrument" hint="Mic and MIDI answers follow your instrument's transposition." defaultValue="Cello" otherLabel="Other" options={['Piano', 'Violin', 'Cello', 'Guitar', 'Flute', 'Clarinet in B♭', 'Trumpet in B♭', 'Other']} />
+          <Combobox label="Student" hint="Start typing a first name." options={['Alex Rivera', 'Jun Park', 'Leila Haddad', 'Maya Chen', 'Noah Byrne', 'Priya Nair', 'Sam Rivera', 'Tom Okafor']} />
+          <Combobox label="Class" options={['Class 4B', 'Class 5A', 'Year 6 Strings', 'Grade 3 Theory (Tuesday)', 'Grade 5 Theory (Thursday)']} defaultValue="Class 4B" />
         </div>
       </div>
       <p className="mn-preview-row" data-align="center">
@@ -457,6 +529,14 @@ function Navigation() {
           </div>
         </div>
       </div>
+      <div className="mn-preview-frame">
+        <div className="mn-preview-frame__caption">
+          <span className="mn-preview-label">Footer: learner, teacher and system pages; never on Try screens</span>
+        </div>
+        <div className="mn-preview-frame__body" data-flush="true">
+          <Footer />
+        </div>
+      </div>
     </SubSection>
   );
 }
@@ -501,6 +581,23 @@ function Overlays() {
       <div className="mn-preview-stack">
         <StateLabel>Toasts (one region, bottom edge; the newest replaces the last)</StateLabel>
         <ToastDemo />
+      </div>
+      <div className="mn-preview-stack">
+        <StateLabel>Grown-up check (Junior only): type the number in digits; a wrong answer gives a new number, never a lockout or a timer</StateLabel>
+        <div className="mn-preview-row" data-align="start">
+          <div className="mn-preview-stack" data-gap="tight">
+            <GrownUpGate purpose="mic" triggerLabel="Set up the microphone" />
+          </div>
+          <div className="mn-preview-stack" data-gap="tight">
+            <GrownUpGate purpose="midi" triggerLabel="Connect a MIDI keyboard" />
+          </div>
+          <div className="mn-preview-stack" data-gap="tight">
+            <GrownUpGate purpose="link" triggerLabel="Open the SMuFL website" />
+          </div>
+          <div className="mn-preview-stack" data-gap="tight">
+            <GrownUpGate purpose="delete" triggerLabel="Delete Sam's History…" />
+          </div>
+        </div>
       </div>
     </SubSection>
   );
@@ -633,6 +730,28 @@ function DataDisplay() {
         </div>
       </div>
       <Skeleton label="Loading Statistics…" shape="chart" />
+      <div className="mn-preview-stack">
+        <StateLabel>Row selection and bulk tray: tick rows, or tick the header for all (mixed when some)</StateLabel>
+        <SelectableTable
+          caption="Class 4B students (example data)"
+          columns={['Student', 'Instrument', 'Last active']}
+          rows={[
+            { id: 'maya', name: 'Maya Chen', cells: ['Cello', 'Today'] },
+            { id: 'jun', name: 'Jun Park', cells: ['Violin', 'Yesterday'] },
+            { id: 'priya', name: 'Priya Nair', cells: ['Piano', 'Mon 8 Mar'] },
+            { id: 'tom', name: 'Tom Okafor', cells: ['Trumpet in B♭', 'Fri 5 Mar'] },
+            { id: 'leila', name: 'Leila Haddad', cells: ['Flute', 'Not yet'] },
+          ]}
+        />
+      </div>
+      <div className="mn-preview-stack">
+        <StateLabel>Print: the header below prints above a report; chrome, trays and select boxes drop out</StateLabel>
+        <PrintHeader title="Results by Interval name" meta="Alex Rivera · Intervals, Level 2 · printed Fri 12 Mar (example data)" />
+        <p className="mn-preview-caption">Print this page to see the white page, ink at full contrast and link addresses written out.</p>
+        <div className="mn-preview-row">
+          <PrintButton />
+        </div>
+      </div>
     </SubSection>
   );
 }

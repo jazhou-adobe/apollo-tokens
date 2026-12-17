@@ -7,7 +7,7 @@
     "preview": "node preview-hub/server.mjs",
     "preview:stop": "node preview-hub/server.mjs --stop",
     "smoke": "node preview-hub/smoke.mjs",
-    "check:hub": "node --check preview-hub/server.mjs && node --check preview-hub/smoke.mjs && node .skills/apply-apollo-theme/scripts/theme-manifest.mjs splitbook > /dev/null && node .skills/apply-apollo-theme/scripts/theme-manifest.mjs hermes > /dev/null",
+    "check:hub": "node --check preview-hub/server.mjs && node --check preview-hub/smoke.mjs && node .skills/apply-apollo-theme/scripts/theme-manifest.mjs splitbook > /dev/null && node .skills/apply-apollo-theme/scripts/theme-manifest.mjs hermes > /dev/null && node .skills/apply-apollo-theme/scripts/theme-manifest.mjs music-notes > /dev/null",
     "check": "npm run check:hub && npm --prefix brands/splitbook/design run check:fast && npm --prefix brands/hermes/design run check:fast && npm --prefix brands/music-notes/design run check:fast",
     "postinstall": "npm --prefix brands/splitbook/design install && npm --prefix brands/hermes/design install && npm --prefix brands/music-notes/design install",
     "prepare": "git config core.hooksPath .githooks"

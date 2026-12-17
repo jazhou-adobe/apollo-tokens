@@ -1,6 +1,6 @@
 # Teacher widgets
 
-The teacher's tools: the **class switcher**, the **roster**, a **student summary** for the student detail page, the **assignment builder** with **assignment rows** and a **share code**, and the **results table**. Every teacher region sets `data-density="compact"`; targets stay at or above 24 CSS px (`control-size-sm`). Teachers see the work each student did; **students are never ranked against each other**.
+The teacher's tools: the **class switcher**, the **roster**, a **student summary** for the student detail page, the **assignment builder** with **assignment rows** and a **share code**, the **results table**, and the **Attempt comment** a teacher leaves on one bar of a learner's Attempt. Every teacher region sets `data-density="compact"`; targets stay at or above 24 CSS px (`control-size-sm`). Teachers see the work each student did; **students are never ranked against each other**.
 
 Shared rules:
 
@@ -71,6 +71,19 @@ Results for one assignment or one class across assignments.
 - Tokens: compact density, `surface-card`, `border`, `muted` header, `foreground` for grades (no grade colours).
 - Accessibility: column headers `scope="col"`, student names `scope="row"`, the table in a focusable scroll region on narrow screens.
 
+## Attempt comment — `.mn-attempt-comment`
+
+A teacher marks one bar of a learner's Attempt and writes one comment about it; the learner sees it on that Attempt and, until opened, on Home (coverage G-23). Unlike `mn-student-summary__note` (private to the teacher), this comment is addressed to the learner.
+
+- Anatomy: `.mn-attempt-comment__plate` (the Attempt's Question plate, an `mn-staff`; the marked bar carries an `mn-highlight` fill **and** its key-black ink arrow with the label "Bar 2", so the mark never depends on the yellow); `.mn-attempt-comment__bar` (teacher only: a chip group "Mark a bar" with one chip per bar, "Bar 1", "Bar 2"…, plus "No bar"; choosing moves the highlight); `.mn-attempt-comment__text` (teacher: an `mn-textarea` "Comment" with the hint "One sentence for Maya: the musical fact and what to do.", one plain sentence, at most 280 characters with a live count "212 characters left"; learner: the comment as a `<blockquote>`); `.mn-attempt-comment__author` (who and when: "Ms Rivera · Tue 14 Oct"); `.mn-attempt-comment__actions` (teacher: primary "Save comment", "Delete comment"; learner: none on the Attempt).
+- Variants: `.mn-attempt-comment--summary` (the learner's Home and assignment detail: one line "Your teacher commented on Intervals, Level 2, bar 2" with the first words of the comment and a link "See it on the Attempt"; no plate).
+- `data-mode`: `edit` (teacher) or `view` (learner, and the teacher after saving). `data-state`: `empty` (teacher: "No comment yet. Mark a bar, then write one sentence."), `editing`, `invalid` ("Write a comment of up to 280 characters." beside the textarea), `saving` (`aria-busy`, Save keeps its label with a spinner), `saved` (status "Comment saved. Maya will see it on this Attempt and on her Home."), `failed` (alert "The comment wasn't saved. Try again."; the text stays), `unread` (learner, summary variant: an `mn-badge` "New comment" in words with an icon), `read`.
+- Tokens: `surface-card` / `surface-card-foreground`, `border`, `radius-md`, `density-inset` (compact on teacher pages), `space-2` gaps; the plate on `score`; the mark uses `highlight` behind the bar and `score-foreground` for the arrow and label; the quote has a `border-width-thick` start rule in `foreground`. No `incorrect` ink: a comment is advice, not a verdict.
+- Copy: one sentence that names the musical fact and what to do ("Bar 2: count the semitones from E♭ before you choose; it's 1.5 tones."). Plain text only, no rich text, no emoji, no grades, never compared with another student.
+- **Accepts**: buttons, keyboard (chips with arrow keys; Ctrl/⌘ + Enter saves from the textarea).
+- Teacher pages are compact and never use a knob. Learner view — Junior: the comment shown in full on Home (it is short) with the marked bar named in words; note names on the plate. Stand: not shown on Try screens; the Attempt detail keeps standard size.
+- **Never colour alone**: the marked bar has the arrow and "Bar 2" label; status and "New comment" are words.
+
 ## Agent recipe
 
 1. Wrap teacher pages in `data-density="compact"`; never Junior or Stand.
@@ -78,3 +91,4 @@ Results for one assignment or one class across assignments.
 3. Sort by name or status only; never rank students.
 4. State due dates and statuses in neutral words; learners never see "late".
 5. Every table has loading, empty and error states, and CSV export where results are shown.
+6. Feedback to a learner goes in one `mn-attempt-comment` on one bar of an Attempt; the private note stays in `mn-student-summary__note`.

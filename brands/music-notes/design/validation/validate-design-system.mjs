@@ -21,6 +21,34 @@ const DOMAIN_STYLESHEET = /^preview\/domain\/[^/]+\.css$/;
 const isComponentStylesheet = (path) => path === CORE_STYLESHEET || DOMAIN_STYLESHEET.test(path);
 export const CLASS_INDEX_DOC = 'agent-contract/screen-generation-rules.md';
 
+// The ten component families: components/<family>.md (the doc) and components/specs/<family>.json (its machine spec).
+export const SPEC_FAMILIES = [
+  'containers-and-primitives',
+  'inputs',
+  'navigation-and-chrome',
+  'overlays',
+  'data-display',
+  'notation-widgets',
+  'answer-widgets',
+  'audio-input-widgets',
+  'progress-widgets',
+  'teacher-widgets',
+];
+export const SPEC_DIR = 'components/specs';
+export const specPath = (family) => `${SPEC_DIR}/${family}.json`;
+export const familyDoc = (family) => `components/${family}.md`;
+// The machine-readable references beside the tokens (shapes in preview/spec-types.ts).
+export const REFERENCE_FILES = {
+  controllers: 'components/controllers.json',
+  motion: 'components/motion.json',
+  pages: 'patterns/page-structures.json',
+};
+export const SPEC_TYPES = 'preview/spec-types.ts';
+// Shippable motion recipes: every motion.json className lives here.
+export const MOTION_STYLESHEET = 'preview/music-notes-motion.css';
+// Every preview/music-notes-*.css stylesheet (components, preview chrome, motion, specs) is imported into the components layer.
+const BRAND_STYLESHEET = /^preview\/music-notes-[\w-]+\.css$/;
+
 export const REQUIRED_ARTIFACTS = [
   'README.md',
   'AGENTS.md',
@@ -45,9 +73,15 @@ export const REQUIRED_ARTIFACTS = [
   'components/audio-input-widgets.md',
   'components/progress-widgets.md',
   'components/teacher-widgets.md',
+  ...SPEC_FAMILIES.map(specPath),
+  REFERENCE_FILES.controllers,
+  'components/controller-logic.md',
+  REFERENCE_FILES.motion,
   'patterns/learner-blueprints.md',
   'patterns/teacher-blueprints.md',
   'patterns/system-blueprints.md',
+  REFERENCE_FILES.pages,
+  'patterns/page-structures.md',
   CLASS_INDEX_DOC,
   'app/fonts.ts',
   'app/globals.css',
@@ -55,6 +89,8 @@ export const REQUIRED_ARTIFACTS = [
   CORE_STYLESHEET,
   ...DOMAIN_STYLESHEETS,
   PREVIEW_STYLESHEET,
+  SPEC_TYPES,
+  MOTION_STYLESHEET,
 ];
 
 // Section titles the /design page must render: labels in SECTIONS (preview/fixtures.ts), as the docs require.
@@ -156,6 +192,7 @@ export function loadPackage(root) {
   };
   walk(root);
   const worlds = loadWorlds(root);
+  const references = loadReferences(root);
   return {
     tokens: JSON.parse(readFileSync(join(root, 'tokens', 'tokens.json'), 'utf8')),
     themesCss: readFileSync(join(root, 'tokens', 'themes.css'), 'utf8'),
@@ -163,8 +200,46 @@ export function loadPackage(root) {
     codeFiles,
     artifacts,
     worlds: worlds.worlds,
-    loadErrors: worlds.loadErrors,
+    references: references.references,
+    loadErrors: [...worlds.loadErrors, ...references.loadErrors],
   };
+}
+
+// Component specs (one file per family), controllers, motion, and page structures. A file that does not exist yet is
+// left out (REQUIRED_ARTIFACTS reports it); a file that fails to parse is reported here rather than thrown, so a sibling
+// mid-write never hides the state of the others. A spec file outside the ten families is reported too.
+function loadReferences(root) {
+  const loadErrors = [];
+  const parse = (path) => {
+    const full = join(root, ...path.split('/'));
+    if (!existsSync(full)) return null;
+    let json;
+    try {
+      json = JSON.parse(readFileSync(full, 'utf8'));
+    } catch (error) {
+      loadErrors.push(`${path} is not valid JSON: ${error.message}`);
+      return null;
+    }
+    if (json && typeof json === 'object' && !Array.isArray(json)) return json;
+    loadErrors.push(`${path} must be a JSON object`);
+    return null;
+  };
+  const specs = new Map();
+  const specDir = join(root, ...SPEC_DIR.split('/'));
+  if (existsSync(specDir)) {
+    for (const file of readdirSync(specDir).filter((name) => name.endsWith('.json')).sort()) {
+      const family = file.replace(/\.json$/, '');
+      if (!SPEC_FAMILIES.includes(family)) {
+        loadErrors.push(`${SPEC_DIR}/${file} is not one of the ten component families (${SPEC_FAMILIES.join(', ')})`);
+        continue;
+      }
+      const json = parse(specPath(family));
+      if (json) specs.set(family, json);
+    }
+  }
+  const references = { specs };
+  for (const [key, path] of Object.entries(REFERENCE_FILES)) references[key] = parse(path);
+  return { references, loadErrors };
 }
 
 // ---------- CSS parsing ----------
@@ -713,7 +788,7 @@ export function stylesheetImportFailures(sources) {
   if (globals === undefined) return [];
   const imports = stripComments(globals);
   return [...sources.keys()]
-    .filter((path) => isComponentStylesheet(path) || path === PREVIEW_STYLESHEET)
+    .filter((path) => isComponentStylesheet(path) || BRAND_STYLESHEET.test(path))
     .sort()
     .filter((path) => !new RegExp(`@import\\s+['"]\\.\\./${escapeRegExp(path)}['"]\\s+layer\\(components\\)\\s*;`).test(imports))
     .map((path) => `${WORLD_STYLESHEETS} must import ../${path} with layer(components)`);
@@ -737,9 +812,366 @@ function previewSectionFailures(sources) {
   return REQUIRED_PREVIEW_SECTIONS.filter((title) => !joined.includes(title)).map((title) => `/design preview is missing section: ${title}`);
 }
 
+// ---------- component specs, controllers, motion, page structures ----------
+
+const COMPONENT_CATEGORIES = ['container', 'layout', 'action', 'input', 'overlay', 'feedback', 'navigation', 'content', 'data', 'notation', 'answer', 'audio', 'progress', 'teacher'];
+const ANSWER_INPUTS = ['buttons', 'keyboard', 'piano', 'midi', 'mic', 'tap'];
+const ATTRIBUTE_TYPES = ['enum', 'boolean', 'string', 'number', 'idref', 'node', 'list'];
+const PAGE_DENSITIES = ['learner', 'compact', 'either'];
+const PAGE_KNOBS = ['junior', 'stand'];
+const MOTION_FREQUENCIES = ['constant', 'frequent', 'occasional', 'rare'];
+const MOTION_PURPOSES = ['feedback', 'spatial', 'state', 'continuity', 'explanation', 'delight'];
+const MOTION_TEXT_FIELDS = ['name', 'summary', 'trigger', 'enter', 'exit', 'interrupt', 'reducedMotion', 'accessibility', 'className'];
+// Motion animates compositor-friendly or paint-only properties; layout never moves.
+const MOTION_PROPERTIES = [
+  'transform', 'translate', 'scale', 'rotate', 'opacity', 'clip-path', 'grid-template-rows',
+  'box-shadow', 'background-color', 'border-color', 'outline-offset', 'stroke-dashoffset',
+];
+// Recipe CSS may always animate these; anything else must be listed by a motion.json pattern.
+const ALWAYS_ANIMATABLE = ['transform', 'opacity'];
+const LAYOUT_PROPERTY = /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|top|left|right|bottom|inset(?:-[\w-]+)?|margin(?:-[\w-]+)?|padding(?:-[\w-]+)?|gap|row-gap|column-gap|grid-template-columns|flex(?:-[\w-]+)?|font-size|line-height|border-width)$/;
+// The constant tier (every key or note) gets a press response on motion-fast at most, and never travels.
+const CONSTANT_DURATIONS = ['fast', 'none'];
+const CONSTANT_PROPERTIES = ['transform', 'opacity', 'background-color', 'border-color'];
+
+const isText = (value) => typeof value === 'string' && value.trim().length > 0;
+const listOf = (value) => (Array.isArray(value) ? value : []);
+const classesIn = (selector) => [...String(selector).matchAll(new RegExp(`\\.(${CLASS_NAME})`, 'g'))].map(([, name]) => name);
+
+// Root classes a family doc defines: the `.mn-*` blocks named in its `## ` headings ("## Answer keypad — `.mn-keypad`").
+export function docRootClasses(text) {
+  const headings = text.split('\n').filter((line) => line.startsWith('## '));
+  return [...new Set(headings.flatMap((line) => [...line.matchAll(/`\.(mn-[a-z0-9]+(?:-[a-z0-9]+)*)`/g)].map(([, name]) => name)))];
+}
+
+// Blueprint names: every heading in patterns/*-blueprints.md, in full and without its " — `.mn-*`" suffix.
+function blueprintNames(sources) {
+  const names = new Set();
+  for (const [path, text] of sources) {
+    if (!/^patterns\/[\w-]+-blueprints\.md$/.test(path)) continue;
+    for (const [, heading] of text.matchAll(/^#{2,4} +(.+?)\s*$/gm)) {
+      names.add(heading);
+      names.add(heading.replace(/\s+—\s+.*$/, ''));
+    }
+  }
+  return names;
+}
+
+// Every property a recipe stylesheet animates: transition / transition-property / will-change items and the
+// declarations inside its @keyframes. Custom properties are helpers, not animated surfaces.
+function animatedProperties(css) {
+  const found = [];
+  for (const block of parseCssBlocks(css)) {
+    const keyframes = block.parents.find((parent) => parent.startsWith('@keyframes'));
+    if (keyframes) {
+      for (const property of block.decls.keys()) found.push([property, keyframes]);
+      continue;
+    }
+    for (const [property, value] of block.decls) {
+      if (!['transition', 'transition-property', 'will-change'].includes(property)) continue;
+      for (const item of splitSelectorList(value)) {
+        const name = item.trim().split(/\s+/)[0];
+        if (!name || ['none', 'auto', 'initial', 'inherit', 'unset'].includes(name) || name.startsWith('var(') || /^\d/.test(name)) continue;
+        found.push([name, `${block.selectors.join(', ')} ${property}`]);
+      }
+    }
+  }
+  return found.filter(([property]) => !property.startsWith('--'));
+}
+
+// Agents generate screens from these files, so every reference must resolve: tokens to real variables, classes to real
+// CSS, controllers to real machines, components to real specs, transitions to declared states. Each file is checked
+// once it exists; cross-file references to components wait until all ten spec families exist, and references to
+// controllers until controllers.json exists, so siblings still writing are reported as missing artifacts only.
+export function referenceFailures({ specs = new Map(), controllers = null, motion = null, pages = null } = {}, { tokens, sources, artifacts }) {
+  const failures = [];
+  const fail = (file, message) => failures.push(`${file}: ${message}`);
+  const unique = (file, items, label) => {
+    const seen = new Set();
+    for (const item of items) {
+      if (!KEBAB.test(item?.id ?? '')) fail(file, `${label} "${item?.id}" needs a kebab-case id`);
+      else if (seen.has(item.id)) fail(file, `${label} "${item.id}" is defined twice`);
+      seen.add(item?.id);
+    }
+    return seen;
+  };
+
+  const roles = Object.keys(tokens.semantic?.color ?? {});
+  const tokenNames = new Set([...roles, ...exportedBaseTokens(tokens).map(([cssVar]) => cssVar.slice(PREFIX.length + 3))]);
+  const styled = new Set([...sources].filter(([path]) => isComponentStylesheet(path)).flatMap(([, css]) => [...styledClasses(css)]));
+  const allSpecs = SPEC_FAMILIES.every((family) => specs.has(family));
+  const components = [...specs].flatMap(([family, json]) =>
+    listOf(json?.components)
+      .filter((component) => component && typeof component === 'object')
+      .map((component) => ({ family, component })),
+  );
+  const componentIds = new Set(components.map(({ component }) => component.id));
+  const controllerList = listOf(controllers?.controllers);
+  const controllerIds = new Set(controllerList.map((controller) => controller.id));
+  const knownComponent = (id) => !allSpecs || componentIds.has(id);
+  const knownController = (id) => !controllers || controllerIds.has(id);
+
+  // ----- component specs -----
+  const seenIds = new Map();
+  for (const [family, json] of specs) {
+    const file = specPath(family);
+    if (!isText(json.$description)) fail(file, 'needs a $description');
+    if (!isText(json.family)) fail(file, 'needs a "family" name');
+    if (!Array.isArray(json.components)) fail(file, 'needs a components array');
+  }
+  for (const { family, component } of components) {
+    const file = specPath(family);
+    const at = `component "${component.id}"`;
+    if (!KEBAB.test(component.id ?? '')) fail(file, `${at} needs a kebab-case id`);
+    else if (seenIds.has(component.id)) fail(file, `${at} is defined twice (also in ${seenIds.get(component.id)})`);
+    else seenIds.set(component.id, file);
+    for (const field of ['name', 'summary', 'element', 'className', 'doc']) if (!isText(component[field])) fail(file, `${at} needs "${field}"`);
+    if (!COMPONENT_CATEGORIES.includes(component.category)) fail(file, `${at} category must be one of ${COMPONENT_CATEGORIES.join(', ')}`);
+    if (isText(component.className)) {
+      if (component.className !== `${PREFIX}-${component.id}`) fail(file, `${at} className "${component.className}" must be "${PREFIX}-${component.id}" (id = root class without "${PREFIX}-")`);
+      if (!styled.has(component.className)) fail(file, `${at} className .${component.className} is not styled in the component stylesheets (${CORE_STYLESHEET}, preview/domain/*.css)`);
+    }
+    if (isText(component.doc)) {
+      const docText = sources.get(component.doc);
+      if (!artifacts.has(component.doc) || docText === undefined) fail(file, `${at} doc ${component.doc} does not exist`);
+      else if (isText(component.className) && !nameIn(component.className, docText)) fail(file, `${at} doc ${component.doc} does not name .${component.className}`);
+    }
+
+    const parts = new Set();
+    if (!listOf(component.anatomy).length) fail(file, `${at} needs an anatomy`);
+    for (const part of listOf(component.anatomy)) {
+      if (!isText(part.part) || !isText(part.selector) || !isText(part.description) || typeof part.required !== 'boolean') {
+        fail(file, `${at} anatomy part "${part.part}" needs part, selector, required, and description`);
+      }
+      if (parts.has(part.part)) fail(file, `${at} anatomy part "${part.part}" is defined twice`);
+      parts.add(part.part);
+      for (const name of classesIn(part.selector)) {
+        if (!styled.has(name)) fail(file, `${at} anatomy part "${part.part}" selector uses .${name}, which no component stylesheet styles`);
+      }
+    }
+
+    if (!Array.isArray(component.attributes)) fail(file, `${at} needs an attributes array`);
+    const names = new Set();
+    for (const attribute of listOf(component.attributes)) {
+      const where = `${at} attribute "${attribute.name}"`;
+      if (!isText(attribute.name) || names.has(attribute.name)) fail(file, `${where} needs a unique name`);
+      names.add(attribute.name);
+      if (!ATTRIBUTE_TYPES.includes(attribute.type)) fail(file, `${where} type must be one of ${ATTRIBUTE_TYPES.join(', ')}`);
+      if (typeof attribute.required !== 'boolean') fail(file, `${where} needs required: true or false`);
+      if (!isText(attribute.dom) || !isText(attribute.description)) fail(file, `${where} needs dom and description`);
+      if (attribute.type === 'enum' && !listOf(attribute.values).length) fail(file, `${where} is an enum without values`);
+      if (attribute.type === 'enum' && attribute.default != null && !listOf(attribute.values).includes(attribute.default)) {
+        fail(file, `${where} default "${attribute.default}" is not one of its values`);
+      }
+      if (attribute.type === 'boolean' && attribute.default != null && typeof attribute.default !== 'boolean') fail(file, `${where} default must be true or false`);
+    }
+
+    if (!listOf(component.design).length) fail(file, `${at} needs design bindings`);
+    for (const binding of listOf(component.design)) {
+      if (!parts.has(binding.part)) fail(file, `${at} binds a token to unknown part "${binding.part}"`);
+      if (!isText(binding.property)) fail(file, `${at} has a design binding without a property`);
+      if (!tokenNames.has(binding.token)) fail(file, `${at} binds ${binding.property} to "${binding.token}", which is not a token in tokens.json (name it without --${PREFIX}-)`);
+    }
+
+    const states = new Set();
+    for (const state of listOf(component.states)) {
+      if (!isText(state.id) || states.has(state.id) || !isText(state.trigger) || !isText(state.visual)) fail(file, `${at} state "${state.id}" needs a unique id, a trigger, and a visual`);
+      states.add(state.id);
+    }
+    if (!Array.isArray(component.states)) fail(file, `${at} needs a states array`);
+    if (!isText(component.knobs?.junior) || !isText(component.knobs?.stand)) fail(file, `${at} needs knobs.junior and knobs.stand ("No change" when they don't)`);
+    if (!listOf(component.a11y).length) fail(file, `${at} needs a11y requirements`);
+    if (!Array.isArray(component.usage?.do) || !Array.isArray(component.usage?.dont)) fail(file, `${at} needs usage.do and usage.dont`);
+    if (component.category === 'answer' && !listOf(component.inputs).length) fail(file, `${at} takes an answer, so it must declare its inputs (${ANSWER_INPUTS.join(', ')})`);
+    for (const input of listOf(component.inputs)) if (!ANSWER_INPUTS.includes(input)) fail(file, `${at} input "${input}" is not one of ${ANSWER_INPUTS.join(', ')}`);
+    if (!Array.isArray(component.controllers)) fail(file, `${at} needs a controllers array`);
+    for (const id of listOf(component.controllers)) if (!knownController(id)) fail(file, `${at} names controller "${id}", which controllers.json does not define`);
+  }
+  // Coverage: every root class a family doc defines has a spec, checked per family once its spec file exists.
+  const specClasses = new Set(components.map(({ component }) => component.className));
+  for (const family of specs.keys()) {
+    const docText = sources.get(familyDoc(family));
+    if (docText === undefined) continue;
+    for (const name of docRootClasses(docText)) {
+      if (!specClasses.has(name)) fail(specPath(family), `${familyDoc(family)} defines .${name} but no component spec has className "${name}"`);
+    }
+  }
+
+  // ----- controllers -----
+  if (controllers) {
+    const file = REFERENCE_FILES.controllers;
+    if (!isText(controllers.$description)) fail(file, 'needs a $description');
+    if (!listOf(controllers.principles).length) fail(file, 'needs principles');
+    if (!controllerList.length) fail(file, 'needs at least one controller');
+    unique(file, controllerList, 'controller');
+    for (const controller of controllerList) {
+      const at = `controller "${controller.id}"`;
+      for (const field of ['name', 'summary']) if (!isText(controller[field])) fail(file, `${at} needs "${field}"`);
+      if (!listOf(controller.appliesTo).length) fail(file, `${at} needs appliesTo`);
+      for (const id of listOf(controller.appliesTo)) if (!knownComponent(id)) fail(file, `${at} applies to "${id}", which no components/specs/*.json defines`);
+      const states = unique(file, listOf(controller.states), `${at} state`);
+      if (!states.size) fail(file, `${at} needs states`);
+      for (const state of listOf(controller.states)) if (!isText(state.description) || !isText(state.ui)) fail(file, `${at} state "${state.id}" needs description and ui`);
+      if (!states.has(controller.initial)) fail(file, `${at} initial state "${controller.initial}" is not declared`);
+      const events = unique(file, listOf(controller.events), `${at} event`);
+      for (const event of listOf(controller.events)) if (!isText(event.trigger) || !isText(event.description)) fail(file, `${at} event "${event.id}" needs trigger and description`);
+      if (!listOf(controller.transitions).length) fail(file, `${at} needs transitions`);
+      for (const transition of listOf(controller.transitions)) {
+        const where = `${at} transition ${transition.from} --${transition.event}--> ${transition.to}`;
+        if (transition.from !== '*' && !states.has(transition.from)) fail(file, `${where} starts from an undeclared state`);
+        if (!states.has(transition.to)) fail(file, `${where} goes to an undeclared state`);
+        if (!events.has(transition.event)) fail(file, `${where} uses an undeclared event`);
+        if (!listOf(transition.effects).length) fail(file, `${where} needs effects`);
+      }
+      // Every state is reachable from the initial state ("*" transitions fire from any reached state).
+      if (states.has(controller.initial)) {
+        const reached = new Set([controller.initial]);
+        let grew = true;
+        while (grew) {
+          grew = false;
+          for (const transition of listOf(controller.transitions)) {
+            if ((transition.from === '*' || reached.has(transition.from)) && states.has(transition.to) && !reached.has(transition.to)) {
+              reached.add(transition.to);
+              grew = true;
+            }
+          }
+        }
+        for (const state of states) if (!reached.has(state)) fail(file, `${at} state "${state}" is unreachable from initial state "${controller.initial}"`);
+      }
+      for (const rule of listOf(controller.validation)) {
+        if (!isText(rule.id) || !isText(rule.appliesTo) || !isText(rule.check) || !isText(rule.message)) fail(file, `${at} validation rule "${rule.id}" needs id, appliesTo, check, and message`);
+      }
+      for (const binding of listOf(controller.keyboard)) if (!isText(binding.key) || !isText(binding.action)) fail(file, `${at} keyboard binding needs key and action`);
+      for (const input of listOf(controller.inputs)) if (!ANSWER_INPUTS.includes(input)) fail(file, `${at} input "${input}" is not one of ${ANSWER_INPUTS.join(', ')}`);
+      if (!listOf(controller.invariants).length) fail(file, `${at} needs invariants`);
+      if (controller.implementation !== undefined && !artifacts.has(controller.implementation)) fail(file, `${at} implementation ${controller.implementation} does not exist`);
+    }
+  }
+
+  // ----- motion -----
+  const motionCss = sources.get(MOTION_STYLESHEET);
+  if (motionCss !== undefined && /\binfinite\b/.test(motionCss.replace(/\/\*[\s\S]*?\*\//g, ''))) fail(MOTION_STYLESHEET, 'uses "infinite"; every motion runs once or a bounded number of times');
+  if (motion) {
+    const file = REFERENCE_FILES.motion;
+    const durations = new Set(Object.keys(tokens.primitive?.motion ?? {}).filter((key) => !key.startsWith('$')));
+    const easings = new Set(Object.keys(tokens.primitive?.easing ?? {}).filter((key) => !key.startsWith('$')));
+    if (!isText(motion.$description)) fail(file, 'needs a $description');
+    if (!listOf(motion.principles).length || !listOf(motion.principles).every(isText)) fail(file, 'needs principles as non-empty strings');
+    const budget = unique(file, listOf(motion.budget), 'budget tier');
+    for (const id of budget) if (!MOTION_FREQUENCIES.includes(id)) fail(file, `budget tier "${id}" is not one of ${MOTION_FREQUENCIES.join(', ')}`);
+    const purposes = unique(file, listOf(motion.purposes), 'purpose');
+    for (const id of purposes) if (!MOTION_PURPOSES.includes(id)) fail(file, `purpose "${id}" is not one of ${MOTION_PURPOSES.join(', ')}`);
+    const groups = unique(file, listOf(motion.groups), 'group');
+    if (!listOf(motion.patterns).length) fail(file, 'needs at least one pattern');
+    unique(file, listOf(motion.patterns), 'pattern');
+    const recipeClasses = motionCss === undefined ? null : styledClasses(motionCss);
+    for (const pattern of listOf(motion.patterns)) {
+      const at = `pattern "${pattern.id}"`;
+      for (const field of MOTION_TEXT_FIELDS) if (!isText(pattern[field])) fail(file, `${at} needs "${field}"`);
+      if (!groups.has(pattern.group)) fail(file, `${at} group "${pattern.group}" is not one of its groups`);
+      if (!budget.has(pattern.frequency)) fail(file, `${at} frequency "${pattern.frequency}" is not a budget tier`);
+      if (!purposes.has(pattern.purpose)) fail(file, `${at} purpose "${pattern.purpose}" is not one of its purposes`);
+      if (!listOf(pattern.appliesTo).length) fail(file, `${at} needs appliesTo`);
+      for (const id of listOf(pattern.appliesTo)) if (!knownComponent(id)) fail(file, `${at} applies to "${id}", which no components/specs/*.json defines`);
+      if (pattern.controller !== undefined && !knownController(pattern.controller)) fail(file, `${at} names controller "${pattern.controller}", which controllers.json does not define`);
+      if (pattern.duration !== 'none' && !durations.has(pattern.duration)) fail(file, `${at} duration "${pattern.duration}" is not a primitive.motion key (--${PREFIX}-motion-*) or "none"`);
+      if (pattern.easing !== 'none' && !easings.has(pattern.easing)) fail(file, `${at} easing "${pattern.easing}" is not a primitive.easing key (--${PREFIX}-easing-*) or "none"`);
+      if (!listOf(pattern.properties).length) fail(file, `${at} needs properties`);
+      for (const property of listOf(pattern.properties)) {
+        if (LAYOUT_PROPERTY.test(property)) fail(file, `${at} animates layout property "${property}"; layout never moves`);
+        else if (!MOTION_PROPERTIES.includes(property)) fail(file, `${at} animates "${property}"; animate only ${MOTION_PROPERTIES.join(', ')}`);
+      }
+      // Frequency sets the budget: the constant tier is a press response at most, and delight is kept for rare moments.
+      if (pattern.frequency === 'constant') {
+        if (!CONSTANT_DURATIONS.includes(pattern.duration)) fail(file, `${at} is constant, so its duration must be ${CONSTANT_DURATIONS.map((value) => `"${value}"`).join(' or ')}`);
+        for (const property of listOf(pattern.properties)) {
+          if (!CONSTANT_PROPERTIES.includes(property)) fail(file, `${at} is constant, so it may animate only ${CONSTANT_PROPERTIES.join(', ')} (found ${property})`);
+        }
+      }
+      if (pattern.purpose === 'delight' && pattern.frequency !== 'rare') fail(file, `${at} is delight, so its frequency must be "rare"`);
+      if (recipeClasses && isText(pattern.className) && !recipeClasses.has(pattern.className)) fail(file, `${at} className .${pattern.className} is not styled in ${MOTION_STYLESHEET}`);
+    }
+    for (const rule of listOf(motion.never)) if (!isText(rule.what) || !isText(rule.why)) fail(file, 'every "never" rule needs what and why');
+    // The recipes animate transform and opacity, plus only what a pattern lists; never layout, never `all`.
+    if (motionCss !== undefined) {
+      const allowed = new Set([...ALWAYS_ANIMATABLE, ...listOf(motion.patterns).flatMap((pattern) => listOf(pattern.properties)).filter((property) => MOTION_PROPERTIES.includes(property))]);
+      const reported = new Set();
+      for (const [property, where] of animatedProperties(motionCss)) {
+        const key = `${property}|${where}`;
+        if (allowed.has(property) || reported.has(key)) continue;
+        reported.add(key);
+        if (LAYOUT_PROPERTY.test(property)) fail(MOTION_STYLESHEET, `${where} animates layout property "${property}"; animate transform or opacity instead`);
+        else fail(MOTION_STYLESHEET, `${where} animates "${property}", which no ${REFERENCE_FILES.motion} pattern lists (allowed: ${[...allowed].join(', ')})`);
+      }
+    }
+  }
+
+  // ----- page structures -----
+  if (pages) {
+    const file = REFERENCE_FILES.pages;
+    if (!isText(pages.$description)) fail(file, 'needs a $description');
+    if (!listOf(pages.commonality).length) fail(file, 'needs the commonality every page shares');
+    const regions = unique(file, listOf(pages.anatomy), 'anatomy region');
+    const required = listOf(pages.anatomy).filter((region) => region.required === true).map((region) => region.id);
+    for (const region of listOf(pages.anatomy)) {
+      const at = `anatomy region "${region.id}"`;
+      for (const field of ['name', 'className', 'purpose']) if (!isText(region[field])) fail(file, `${at} needs "${field}"`);
+      if (typeof region.required !== 'boolean') fail(file, `${at} needs required: true or false`);
+      if (isText(region.className) && !styled.has(region.className)) fail(file, `${at} className .${region.className} is not styled in the component stylesheets (${CORE_STYLESHEET}, preview/domain/*.css)`);
+    }
+    const layouts = unique(file, listOf(pages.layouts), 'layout');
+    for (const layout of listOf(pages.layouts)) for (const field of ['name', 'description', 'useWhen']) if (!isText(layout[field])) fail(file, `layout "${layout.id}" needs "${field}"`);
+    if (!listOf(pages.archetypes).length) fail(file, 'needs archetypes');
+    unique(file, listOf(pages.archetypes), 'archetype');
+    const blueprints = blueprintNames(sources);
+    const checkStructure = (at, structure) => {
+      if (!layouts.has(structure.layout)) fail(file, `${at} layout "${structure.layout}" is not a declared layout`);
+      if (!PAGE_DENSITIES.includes(structure.density)) fail(file, `${at} density must be one of ${PAGE_DENSITIES.join(', ')}`);
+      if (structure.knob !== undefined && !PAGE_KNOBS.includes(structure.knob)) fail(file, `${at} knob must be one of ${PAGE_KNOBS.join(', ')}`);
+      const used = new Set(listOf(structure.regions).map((region) => region.region));
+      for (const region of listOf(structure.regions)) {
+        if (!regions.has(region.region)) fail(file, `${at} uses unknown anatomy region "${region.region}"`);
+        for (const id of listOf(region.components)) if (!knownComponent(id)) fail(file, `${at} region "${region.region}" uses component "${id}", which no components/specs/*.json defines`);
+      }
+      for (const id of required) if (!used.has(id)) fail(file, `${at} skips the required "${id}" region every page shares`);
+      for (const id of listOf(structure.controllers)) if (!knownController(id)) fail(file, `${at} names controller "${id}", which controllers.json does not define`);
+      if (blueprints.size) for (const name of listOf(structure.blueprints)) if (!blueprints.has(name)) fail(file, `${at} names blueprint "${name}", which is not a heading in patterns/*-blueprints.md`);
+    };
+    for (const archetype of listOf(pages.archetypes)) {
+      const at = `archetype "${archetype.id}"`;
+      for (const field of ['name', 'purpose', 'primaryAction']) if (!isText(archetype[field])) fail(file, `${at} needs "${field}"`);
+      if (!listOf(archetype.actors).length) fail(file, `${at} needs actors`);
+      checkStructure(at, archetype);
+      unique(file, listOf(archetype.variants), `${at} variant`);
+      for (const variant of listOf(archetype.variants)) {
+        const vat = `${at} variant "${variant.id}"`;
+        for (const field of ['name', 'useWhen']) if (!isText(variant[field])) fail(file, `${vat} needs "${field}"`);
+        if (!listOf(variant.changes).length) fail(file, `${vat} needs the changes it makes to the archetype`);
+        for (const id of listOf(variant.omitRegions)) {
+          if (!regions.has(id)) fail(file, `${vat} omits unknown anatomy region "${id}"`);
+          else if (required.includes(id)) fail(file, `${vat} omits the required "${id}" region; only optional regions may be omitted`);
+        }
+        const overrides = new Map(listOf(variant.regions).map((region) => [region.region, region]));
+        const omitted = new Set(listOf(variant.omitRegions));
+        const resolved = { ...archetype, ...variant };
+        resolved.regions = [
+          ...listOf(archetype.regions).filter((region) => !omitted.has(region.region)).map((region) => overrides.get(region.region) ?? region),
+          ...listOf(variant.regions).filter((region) => !listOf(archetype.regions).some((base) => base.region === region.region)),
+        ];
+        checkStructure(vat, resolved);
+      }
+    }
+    unique(file, listOf(pages.conventions), 'convention');
+    for (const convention of listOf(pages.conventions)) {
+      for (const field of ['concern', 'rule', 'source']) if (!isText(convention[field])) fail(file, `convention "${convention.id}" needs "${field}"`);
+    }
+  }
+  return failures;
+}
+
 // ---------- validation ----------
 
-export function validateDesignSystem({ tokens: coreTokens, themesCss: coreCss, sources, codeFiles = new Map(), artifacts, worlds = [], loadErrors = [] }) {
+export function validateDesignSystem({ tokens: coreTokens, themesCss: coreCss, sources, codeFiles = new Map(), artifacts, worlds = [], references = {}, loadErrors = [] }) {
   const failures = [...loadErrors];
   const fail = (message) => failures.push(message);
 
@@ -758,6 +1190,7 @@ export function validateDesignSystem({ tokens: coreTokens, themesCss: coreCss, s
   failures.push(...glyphIconFailures(sources));
   failures.push(...brandFailures(liveFiles));
   failures.push(...contrastContractFailures(coreTokens));
+  failures.push(...referenceFailures(references, { tokens: coreTokens, sources, artifacts }));
   const coreThemes = coreTokens.meta?.themes ?? [];
   for (const theme of CORE_THEMES) if (!coreThemes.includes(theme)) fail(`tokens.json meta.themes must include ${theme}`);
   for (const theme of coreThemes) if (!CORE_THEMES.includes(theme)) fail(`tokens.json meta.themes lists ${theme}; the brief defines only ${CORE_THEMES.join(' and ')}`);
@@ -1001,9 +1434,15 @@ if (isMain) {
   }
   const pairCount = contrastPairs(pkg.tokens).reduce((sum, group) => sum + group.pairs.length, 0);
   const paletteCount = pkg.worlds.reduce((sum, world) => sum + (Array.isArray(world.json?.palettes) ? world.json.palettes.length : 0), 0);
+  const { specs, controllers, motion, pages } = pkg.references;
+  const specCount = [...specs.values()].reduce((sum, json) => sum + (Array.isArray(json.components) ? json.components.length : 0), 0);
   console.log('Music Notes design-system validation passed.');
   console.log(
     `Checked ${REQUIRED_ARTIFACTS.length} artifacts, ${pkg.tokens.meta.themes.length} core themes + ${pkg.worlds.length} seeded worlds with ${paletteCount} extra colour options, ` +
       `${Object.keys(pkg.tokens.semantic.color).length} semantic roles, ${pairCount} contrast pairs per colour set, ${Object.keys(KNOBS).length} size knobs, and ${pkg.sources.size} source files for raw values.`,
+  );
+  console.log(
+    `References: ${specCount} component specs in ${specs.size} families, ${controllers?.controllers?.length ?? 0} controllers, ` +
+      `${motion?.patterns?.length ?? 0} motion patterns, ${pages?.archetypes?.length ?? 0} page archetypes.`,
   );
 }

@@ -47,7 +47,7 @@ Every route accepts `?theme=<value>` and, for worlds, `?palette=<id>`; `?knob=ju
 
 | Attribute | Values | Where |
 |---|---|---|
-| `data-theme` | `music-notes-light` (default, also `:root`), `music-notes-dark`, `music-notes-<slug>` for a world | `<html>` only |
+| `data-theme` | `music-notes-light` (preview default, also `:root`), `music-notes-dark`, `music-notes-pop-up-score` (the default for new sub-apps) | `<html>` only |
 | `data-palette` | a world's colour option id | `<html>`, beside a world theme |
 | `data-knob` | `junior` (children 7–12), `stand` (device on a music stand) | `<html>`; one at a time, any theme or world |
 | `data-density` | `compact` | teacher pages only |

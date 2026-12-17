@@ -1756,3 +1756,368 @@ rect.mn-chart__point {
 [data-device='phone'] .mn-onboarding-steps > [data-part='compact'] {
   display: grid;
 }
+
+/* ---------- Theory card (G-07): one idea, one small plate, crop-marked like a proof ---------- */
+
+.mn-theory-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-3);
+  padding: var(--mn-density-inset);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  min-inline-size: 0;
+}
+
+.mn-theory-card__title {
+  margin: 0;
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+
+.mn-theory-card__grade {
+  justify-self: start;
+}
+
+.mn-theory-card__explain {
+  display: grid;
+  gap: var(--mn-space-2);
+  max-inline-size: var(--mn-layout-measure);
+}
+
+.mn-theory-card__explain p {
+  margin: 0;
+}
+
+.mn-theory-card__plate {
+  display: grid;
+  gap: var(--mn-space-2);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.mn-theory-card__plate figcaption {
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  line-height: var(--mn-type-label-line-height);
+  font-weight: var(--mn-type-label-weight);
+}
+
+.mn-theory-card__plate [data-part='error'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-2);
+  padding: var(--mn-space-3);
+  background: var(--mn-muted);
+  color: var(--mn-muted-foreground);
+  border-radius: var(--mn-radius-sm);
+}
+
+.mn-theory-card__listen,
+.mn-theory-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
+}
+
+.mn-theory-card__terms {
+  display: grid;
+  gap: var(--mn-space-2);
+  margin: 0;
+  padding-block-start: var(--mn-space-3);
+  border-block-start: var(--mn-border-width-thin) solid var(--mn-border);
+}
+
+.mn-theory-card__terms > div {
+  display: grid;
+  gap: var(--mn-space-1);
+}
+
+.mn-theory-card__terms dt {
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  line-height: var(--mn-type-label-line-height);
+  font-weight: var(--mn-type-label-weight);
+}
+
+.mn-theory-card__terms dd {
+  margin: 0;
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
+.mn-theory-card--inline {
+  margin-block-start: var(--mn-space-2);
+}
+
+.mn-theory-card--sheet {
+  max-inline-size: var(--mn-layout-measure);
+}
+
+[data-knob='junior'] .mn-theory-card [data-part='more'],
+[data-knob='junior'] .mn-theory-card__terms {
+  display: none;
+}
+
+/* ---------- Practice log (G-22): the learner's own record; never feeds practice minutes ---------- */
+
+.mn-practice-log {
+  display: grid;
+  gap: var(--mn-density-gap);
+  padding: var(--mn-density-inset);
+  background: var(--mn-surface-panel);
+  color: var(--mn-surface-panel-foreground);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  min-inline-size: 0;
+}
+
+.mn-practice-log__title {
+  margin: 0;
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+
+.mn-practice-log__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mn-space-2);
+  margin: 0;
+  padding: var(--mn-space-3);
+  background: var(--mn-muted);
+  color: var(--mn-muted-foreground);
+  border-radius: var(--mn-radius-sm);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  max-inline-size: var(--mn-layout-measure);
+}
+
+.mn-practice-log__note [data-part='junior'],
+.mn-practice-log__form [data-part='minutes-chips'] {
+  display: none;
+}
+
+[data-knob='junior'] .mn-practice-log__note [data-part='full'],
+[data-knob='junior'] .mn-practice-log__form [data-part='minutes-stepper'] {
+  display: none;
+}
+
+[data-knob='junior'] .mn-practice-log__note [data-part='junior'],
+[data-knob='junior'] .mn-practice-log__form [data-part='minutes-chips'] {
+  display: grid;
+}
+
+.mn-practice-log__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--mn-layout-sidebar-width) * 0.75)), 1fr));
+  gap: var(--mn-density-gap);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.mn-practice-log__form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.mn-practice-log__form [data-part='submit'] {
+  grid-column: 1 / -1;
+}
+
+.mn-practice-log [data-part='status']:empty {
+  display: none;
+}
+
+.mn-practice-log [data-part='status'],
+.mn-practice-log [data-part='empty'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-2);
+  margin: 0;
+}
+
+.mn-practice-log__entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.mn-practice-log__entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-3);
+  min-block-size: var(--mn-button-min-target);
+  padding-block: var(--mn-space-2);
+  border-block-end: var(--mn-border-width-thin) solid var(--mn-border);
+}
+
+.mn-practice-log__entry [data-part='date'] {
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  line-height: var(--mn-type-label-line-height);
+  font-weight: var(--mn-type-label-weight);
+}
+
+.mn-practice-log__entry [data-part='number'],
+.mn-practice-log__total [data-part='number'] {
+  font-family: var(--mn-type-numeral-md-family);
+  font-size: var(--mn-type-numeral-md-size);
+  line-height: var(--mn-type-numeral-md-line-height);
+  font-weight: var(--mn-type-numeral-md-weight);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mn-practice-log__entry [data-part='what'] {
+  display: grid;
+  flex: 1 1 calc(var(--mn-layout-sidebar-width) / 2);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.mn-practice-log__entry [data-part='detail'] {
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  color: var(--mn-muted-foreground);
+}
+
+.mn-practice-log__entry [data-part='actions'] {
+  display: flex;
+  gap: var(--mn-space-1);
+}
+
+.mn-practice-log__total {
+  margin: 0;
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
+[data-knob='stand'] .mn-practice-log {
+  display: none;
+}
+
+/* ---------- Attempt comment (G-23): one marked bar, one sentence, addressed to the learner ---------- */
+
+.mn-attempt-comment {
+  display: grid;
+  gap: var(--mn-space-3);
+  padding: var(--mn-density-inset);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  min-inline-size: 0;
+}
+
+.mn-attempt-comment [data-part='title'] {
+  margin: 0;
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+
+.mn-attempt-comment__plate {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.mn-attempt-comment__bar {
+  display: grid;
+  gap: var(--mn-space-2);
+}
+
+blockquote.mn-attempt-comment__text {
+  margin: 0;
+  padding-inline-start: var(--mn-space-3);
+  border-inline-start: var(--mn-border-width-thick) solid var(--mn-foreground);
+  max-inline-size: var(--mn-layout-measure);
+}
+
+blockquote.mn-attempt-comment__text p {
+  margin: 0;
+  font-size: var(--mn-type-body-lg-size);
+  line-height: var(--mn-type-body-lg-line-height);
+}
+
+div.mn-attempt-comment__text {
+  display: grid;
+  gap: var(--mn-space-1);
+}
+
+.mn-attempt-comment__text [data-part='count'] {
+  margin: 0;
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  color: var(--mn-muted-foreground);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.mn-attempt-comment__text [data-part='count'][data-over='true'] {
+  color: var(--mn-foreground);
+  font-weight: var(--mn-type-label-weight);
+}
+
+.mn-attempt-comment__author {
+  margin: 0;
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  color: var(--mn-muted-foreground);
+}
+
+.mn-attempt-comment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
+}
+
+.mn-attempt-comment [data-part='status'],
+.mn-attempt-comment [data-part='empty'] {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  margin: 0;
+}
+
+.mn-attempt-comment--summary {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--mn-space-2);
+  padding: var(--mn-space-3);
+}
+
+.mn-attempt-comment--summary [data-part='line'] {
+  margin: 0;
+}
+
+.mn-attempt-comment--summary > .mn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-1);
+}
+
+.mn-attempt-comment--summary q.mn-attempt-comment__text {
+  font-style: normal;
+}
+
+@media print {
+  .mn-practice-log__form,
+  .mn-practice-log__entry [data-part='actions'],
+  .mn-attempt-comment__bar,
+  .mn-attempt-comment__actions,
+  .mn-attempt-comment__text [data-part='count'] {
+    display: none;
+  }
+}

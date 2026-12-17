@@ -2,7 +2,12 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from './Icon';
+import { MidiStatus } from './music/audio';
+import { Piano } from './music/piano';
+import { Staff } from './music/staff';
+import { pitchFromMidi, pitchWords, type Clef, type Pitch } from './music/theory';
 import { NotationSample } from './NotationSample';
+import { ListRow } from './primitives';
 
 // Interactive core components for the /design preview: the parts that need state or keyboard behaviour (APG patterns).
 // Each one renders only mn-* classes from the Class index, with state on ARIA or data-* attributes.
@@ -723,6 +728,838 @@ export function ToggleButtonDemo() {
       {pressed ? <Icon name="check" className="mn-button__icon" /> : null}
       <span>Show note names</span>
     </button>
+  );
+}
+
+// ---------- coverage additions: error summary, date field, range picker, search, combobox, row selection, banner, grown-up check ----------
+
+export type SummaryError = { fieldId: string; message: string };
+
+/** Moves focus to a field from an error summary link, scrolling its label into view (GOV.UK behaviour). */
+function focusField(fieldId: string) {
+  const field = document.getElementById(fieldId);
+  if (!field) return;
+  const label = document.querySelector(`label[for="${fieldId}"]`) ?? field.closest('fieldset')?.querySelector('legend') ?? field;
+  label.scrollIntoView({ block: 'start' });
+  field.focus({ preventScroll: true });
+}
+
+/** GOV.UK error summary: one linked line per field error, focused when it appears after a submit. */
+export function ErrorSummary({ errors, focusOnMount = true, title = 'There is a problem' }: { errors: SummaryError[]; focusOnMount?: boolean; title?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useEffect(() => {
+    if (focusOnMount) ref.current?.focus();
+  }, [focusOnMount, errors]);
+  return (
+    <div ref={ref} className="mn-error-summary" role="alert" tabIndex={-1} aria-labelledby={titleId}>
+      <h2 id={titleId} className="mn-error-summary__title">
+        <Icon name="warning" />
+        {title}
+      </h2>
+      <ul className="mn-error-summary__list">
+        {errors.map((error) => (
+          <li key={error.fieldId}>
+            <a
+              href={`#${error.fieldId}`}
+              onClick={(event) => {
+                event.preventDefault();
+                focusField(error.fieldId);
+              }}
+            >
+              {error.message}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const WORDS_FORMAT = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const SHORT_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const DAY_MS = 86_400_000;
+
+function parseIsoDate(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** "Fri 12 Mar": weekday, day and month, the way a teacher writes a due date. */
+export function dateInWords(value: string): string | null {
+  const date = parseIsoDate(value);
+  return date ? WORDS_FORMAT.format(date) : null;
+}
+
+/** One date: a native date input with the date in words under it ("Due Fri 12 Mar"). */
+export function DateField({ id, label, hint, defaultValue, error, prefix }: { id: string; label: string; hint?: string; defaultValue: string; error?: string; prefix?: string }) {
+  const [value, setValue] = useState(defaultValue);
+  const words = dateInWords(value);
+  const describedBy = [hint ? `${id}-hint` : '', `${id}-words`, error ? `${id}-error` : ''].filter(Boolean).join(' ');
+  return (
+    <div className="mn-field mn-date-field">
+      <label htmlFor={id} className="mn-field__label">
+        {label}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="mn-field__hint">
+          {hint}
+        </p>
+      ) : null}
+      <input id={id} type="date" className="mn-input mn-date-field__input" value={value} aria-invalid={error ? 'true' : undefined} aria-describedby={describedBy} onChange={(event) => setValue(event.target.value)} />
+      <p id={`${id}-words`} className="mn-date-field__words">
+        <Icon name="calendar" />
+        {words ? `${prefix ? `${prefix} ` : ''}${words}` : 'No date chosen yet'}
+      </p>
+      {error ? (
+        <p id={`${id}-error`} className="mn-field__error">
+          <Icon name="close" /> {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** A date range (History and results filters): two native dates in a fieldset; the end can't come before the start. */
+export function DateRangeField({ legend, defaultFrom, defaultTo }: { legend: string; defaultFrom: string; defaultTo: string }) {
+  const [from, setFrom] = useState(defaultFrom);
+  const [to, setTo] = useState(defaultTo);
+  const base = useId();
+  const start = parseIsoDate(from);
+  const end = parseIsoDate(to);
+  const backwards = !!start && !!end && end < start;
+  const days = start && end && !backwards ? Math.round((end.getTime() - start.getTime()) / DAY_MS) + 1 : null;
+  const words = start && end && !backwards ? `${SHORT_FORMAT.format(start)} to ${SHORT_FORMAT.format(end)}, ${days} ${days === 1 ? 'day' : 'days'}` : null;
+  return (
+    <fieldset className="mn-date-field" data-range="true" aria-describedby={`${base}-words${backwards ? ` ${base}-error` : ''}`}>
+      <legend className="mn-field__label">{legend}</legend>
+      <div className="mn-date-field__range">
+        <div className="mn-field">
+          <label htmlFor={`${base}-from`} className="mn-field__label">
+            From
+          </label>
+          <input id={`${base}-from`} type="date" className="mn-input mn-date-field__input" value={from} onChange={(event) => setFrom(event.target.value)} />
+        </div>
+        <div className="mn-field">
+          <label htmlFor={`${base}-to`} className="mn-field__label">
+            To
+          </label>
+          <input
+            id={`${base}-to`}
+            type="date"
+            className="mn-input mn-date-field__input"
+            value={to}
+            min={from || undefined}
+            aria-invalid={backwards ? 'true' : undefined}
+            aria-describedby={backwards ? `${base}-error` : undefined}
+            onChange={(event) => setTo(event.target.value)}
+          />
+        </div>
+      </div>
+      <p id={`${base}-words`} className="mn-date-field__words">
+        <Icon name="calendar" />
+        {words ?? 'Choose both dates'}
+      </p>
+      {backwards ? (
+        <p id={`${base}-error`} className="mn-field__error">
+          <Icon name="close" /> Choose an end date on or after {start ? SHORT_FORMAT.format(start) : 'the start date'}.
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
+// Note range picker
+
+const SPELL: Record<number, string> = { [-1]: 'b', 0: '', 1: '#' };
+const staffPitch = (pitch: Pitch) => `${pitch.letter}${SPELL[pitch.alter] ?? ''}${pitch.octave}`;
+const pitchShort = (pitch: Pitch) => `${pitch.letter}${pitch.alter === 1 ? '♯' : pitch.alter === -1 ? '♭' : ''}${pitch.octave}`;
+
+type RangeState = 'choosing' | 'listening-low' | 'listening-high' | 'heard';
+
+/**
+ * Lowest and highest note: two steppers under a small staff showing both notes, or (with MIDI) "Play your lowest and
+ * highest key". In the preview the on-screen piano stands in for the MIDI keyboard.
+ */
+export function RangePicker({
+  legend = 'Your note range',
+  clef = 'treble',
+  limits = [55, 88],
+  initial = [55, 76],
+  midi = 'connected',
+}: {
+  legend?: string;
+  clef?: Clef;
+  /** Lowest and highest MIDI note numbers the instrument can reach. */
+  limits?: [number, number];
+  initial?: [number, number];
+  midi?: 'connected' | 'unsupported' | 'none';
+}) {
+  const [low, setLow] = useState(initial[0]);
+  const [high, setHigh] = useState(initial[1]);
+  const [state, setState] = useState<RangeState>('choosing');
+  const base = useId();
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const lowPitch = pitchFromMidi(low);
+  const highPitch = pitchFromMidi(high);
+
+  function heardKey(_: Pitch, number: number) {
+    if (state === 'listening-low') {
+      setLow(number);
+      setState('listening-high');
+    } else if (state === 'listening-high') {
+      setLow(Math.min(low, number));
+      setHigh(Math.max(low, number));
+      setState('heard');
+    }
+  }
+
+  const status: Record<RangeState, string> = {
+    choosing: 'Choose with the buttons, or play the keys.',
+    'listening-low': 'Play your lowest key.',
+    'listening-high': `Heard ${pitchShort(lowPitch)}. Now play your highest key.`,
+    heard: `Your range is ${pitchShort(lowPitch)} to ${pitchShort(highPitch)}.`,
+  };
+
+  function end(which: 'low' | 'high') {
+    const value = which === 'low' ? low : high;
+    const set = which === 'low' ? setLow : setHigh;
+    const min = which === 'low' ? limits[0] : low + 1;
+    const max = which === 'low' ? high - 1 : limits[1];
+    const pitch = pitchFromMidi(value);
+    const id = `${base}-${which}`;
+    const name = which === 'low' ? 'Lowest note' : 'Highest note';
+    const reason = value <= min ? (which === 'low' ? 'The lowest note this instrument plays.' : 'Just above your lowest note.') : value >= max ? (which === 'low' ? 'Just below your highest note.' : 'The highest note this instrument plays.') : '';
+    function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+      const moves: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 12, PageDown: -12 };
+      if (event.key in moves) set(Math.min(max, Math.max(min, value + moves[event.key])));
+      else if (event.key === 'Home') set(min);
+      else if (event.key === 'End') set(max);
+      else return;
+      event.preventDefault();
+    }
+    return (
+      <div className="mn-range-picker__end">
+        <label htmlFor={id} className="mn-field__label">
+          {name}
+        </label>
+        <div className="mn-number-stepper">
+          <button type="button" className="mn-number-stepper__decrement" aria-label={`${name} lower`} aria-disabled={value <= min ? 'true' : undefined} aria-describedby={reason && value <= min ? `${id}-reason` : undefined} onClick={() => value > min && set(value - 1)}>
+            <Icon name="minus" />
+          </button>
+          <input
+            id={id}
+            className="mn-input mn-number-stepper__value mn-range-picker__value"
+            role="spinbutton"
+            readOnly
+            aria-valuenow={value}
+            aria-valuemin={min}
+            aria-valuemax={max}
+            aria-valuetext={pitchWords(pitch)}
+            value={pitchShort(pitch)}
+            onKeyDown={onKeyDown}
+          />
+          <button type="button" className="mn-number-stepper__increment" aria-label={`${name} higher`} aria-disabled={value >= max ? 'true' : undefined} aria-describedby={reason && value >= max ? `${id}-reason` : undefined} onClick={() => value < max && set(value + 1)}>
+            <Icon name="plus" />
+          </button>
+        </div>
+        {reason ? (
+          <p id={`${id}-reason`} className="mn-field__hint">
+            {reason}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className="mn-range-picker" data-state={state}>
+      <legend className="mn-field__label">{legend}</legend>
+      <div className="mn-range-picker__staff">
+        <Staff
+          clef={clef}
+          bars={[{ notes: [{ pitch: staffPitch(lowPitch), duration: 'whole', name: true }] }, { notes: [{ pitch: staffPitch(highPitch), duration: 'whole', name: true }], barline: 'final' }]}
+          description={`${clef[0].toUpperCase()}${clef.slice(1)} clef. Lowest note ${pitchWords(lowPitch)}, highest note ${pitchWords(highPitch)}.`}
+          phrase={2}
+        />
+      </div>
+      <div className="mn-range-picker__ends">
+        {end('low')}
+        {end('high')}
+      </div>
+      {midi === 'none' ? null : (
+        <div className="mn-range-picker__listen">
+          <MidiStatus state={midi === 'connected' ? 'connected' : 'unsupported'} compact={midi === 'connected'} />
+          {midi === 'connected' ? (
+            <>
+              <button
+                type="button"
+                className={state === 'choosing' || state === 'heard' ? 'mn-button mn-button--secondary' : 'mn-button mn-button--ghost'}
+                onClick={() => {
+                  setState(state === 'choosing' || state === 'heard' ? 'listening-low' : 'choosing');
+                  statusRef.current?.focus();
+                }}
+              >
+                <Icon name={state === 'choosing' || state === 'heard' ? 'midi' : 'close'} className="mn-button__icon" />
+                <span>{state === 'choosing' ? 'Play your lowest and highest key' : state === 'heard' ? 'Play them again' : 'Stop listening'}</span>
+              </button>
+              <p ref={statusRef} className="mn-range-picker__status" role="status" tabIndex={-1}>
+                {state === 'listening-low' || state === 'listening-high' ? <Icon name="midi" /> : state === 'heard' ? <Icon name="check" /> : <Icon name="info" />}
+                <span>{status[state]}</span>
+              </p>
+              {state === 'listening-low' || state === 'listening-high' ? (
+                <div className="mn-preview-stack" data-gap="tight">
+                  <span className="mn-preview-caption">Preview: the on-screen piano stands in for your MIDI keyboard.</span>
+                  <Piano from="C3" octaves={3} onKey={heardKey} />
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <p className="mn-range-picker__status">
+              <Icon name="info" />
+              <span>Choose your notes with the buttons above instead.</span>
+            </p>
+          )}
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+/** Search field: clear button, a live count in words and a no-match line that offers a way back. */
+export function SearchField({
+  label,
+  items,
+  noun,
+  placeholder,
+  onQueryChange,
+  showList = true,
+  count: countOverride,
+}: {
+  label: string;
+  items: string[];
+  noun: [string, string];
+  placeholder?: string;
+  /** Called with every new query, so a table below can filter itself. */
+  onQueryChange?: (query: string) => void;
+  /** Render the matching names as list rows; false when another component shows the results. */
+  showList?: boolean;
+  /** Number of matches when another component filters (defaults to matches among `items`). */
+  count?: number;
+}) {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const trimmed = query.trim().toLowerCase();
+  const matches = trimmed ? items.filter((item) => item.toLowerCase().includes(trimmed)) : items;
+  const matchCount = countOverride ?? matches.length;
+  const count = `${matchCount} ${matchCount === 1 ? noun[0] : noun[1]}`;
+  function update(next: string) {
+    setQuery(next);
+    onQueryChange?.(next);
+  }
+  function clear() {
+    update('');
+    inputRef.current?.focus();
+  }
+  return (
+    <div className="mn-search">
+      <label htmlFor={id} className="mn-field__label">
+        {label}
+      </label>
+      <div className="mn-search__box">
+        <Icon name="search" className="mn-search__icon" />
+        <input
+          ref={inputRef}
+          id={id}
+          type="search"
+          className="mn-input mn-search__input"
+          value={query}
+          placeholder={placeholder}
+          autoComplete="off"
+          aria-describedby={`${id}-count`}
+          onChange={(event) => update(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && query) {
+              event.preventDefault();
+              clear();
+            }
+          }}
+        />
+        <button type="button" className="mn-icon-button mn-search__clear" aria-label="Clear search" hidden={!query} onClick={clear}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <p id={`${id}-count`} className="mn-search__count" role="status">
+        {trimmed ? (matchCount ? `${count} match “${query.trim()}”` : `No ${noun[1]} match “${query.trim()}” (${items.length} in total)`) : count}
+      </p>
+      {matchCount ? (
+        showList ? (
+          <ul className="mn-preview-list">
+            {matches.map((item) => (
+              <ListRow key={item} title={item} />
+            ))}
+          </ul>
+        ) : null
+      ) : (
+        <div className="mn-search__empty">
+          <p>
+            No {noun[1]} called “{query.trim()}”. Check the spelling, or search by first name.
+          </p>
+          <button type="button" className="mn-button mn-button--secondary" data-size="sm" onClick={clear}>
+            Clear search
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** APG editable combobox with list autocomplete: type to filter, arrows move, Enter chooses, Escape closes then clears. */
+export function Combobox({ label, options, hint, defaultValue = '', otherLabel }: { label: string; options: string[]; hint?: string; defaultValue?: string; otherLabel?: string }) {
+  const [value, setValue] = useState(defaultValue);
+  const [chosen, setChosen] = useState(defaultValue);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const id = useId();
+  const listId = `${id}-listbox`;
+  const typed = value.trim().toLowerCase();
+  const filtering = typed && value !== chosen;
+  const shown = filtering ? options.filter((option) => option.toLowerCase().includes(typed)) : options;
+  const otherChosen = !!otherLabel && chosen === otherLabel;
+  useDismiss(open, () => setOpen(false), wrapRef);
+
+  function choose(option: string) {
+    setValue(option);
+    setChosen(option);
+    setOpen(false);
+    setActive(-1);
+    inputRef.current?.focus();
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      if (!open) {
+        setOpen(true);
+        if (!event.altKey) setActive(Math.max(0, shown.indexOf(chosen)));
+      } else setActive((active + 1) % Math.max(1, shown.length));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      setActive(active <= 0 ? shown.length - 1 : active - 1);
+    } else if (event.key === 'Enter') {
+      if (open && active >= 0 && shown[active]) {
+        event.preventDefault();
+        choose(shown[active]);
+      }
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      if (open) setOpen(false);
+      else {
+        setValue('');
+        setChosen('');
+      }
+      setActive(-1);
+    } else if (event.key === 'Tab') setOpen(false);
+  }
+
+  const describedBy = [hint ? `${id}-hint` : '', otherChosen ? `${id}-other-note` : ''].filter(Boolean).join(' ') || undefined;
+  return (
+    <div className="mn-field">
+      <label htmlFor={id} className="mn-field__label">
+        {label}
+      </label>
+      {hint ? (
+        <p id={`${id}-hint`} className="mn-field__hint">
+          {hint}
+        </p>
+      ) : null}
+      <div ref={wrapRef} className="mn-combobox">
+        <input
+          ref={inputRef}
+          id={id}
+          className="mn-input mn-combobox__input"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-activedescendant={open && active >= 0 && shown[active] ? `${id}-option-${active}` : undefined}
+          aria-describedby={describedBy}
+          autoComplete="off"
+          value={value}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onClick={() => setOpen(!open)}
+          onKeyDown={onKeyDown}
+        />
+        <button type="button" className="mn-icon-button mn-combobox__toggle" tabIndex={-1} aria-label={`Show all ${label.toLowerCase()} options`} aria-expanded={open} aria-controls={listId} onClick={() => { setOpen(!open); inputRef.current?.focus(); }}>
+          <Icon name="chevron-down" />
+        </button>
+        <ul id={listId} className="mn-combobox__listbox" role="listbox" aria-label={label} hidden={!open}>
+          {shown.map((option, index) => (
+            <li
+              key={option}
+              id={`${id}-option-${index}`}
+              className="mn-combobox__option"
+              role="option"
+              aria-selected={option === chosen}
+              data-active={index === active ? 'true' : undefined}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={() => choose(option)}
+            >
+              {option === chosen ? <Icon name="check" /> : <span aria-hidden="true" />}
+              <span>{option}</span>
+            </li>
+          ))}
+          {shown.length ? null : (
+            <li className="mn-combobox__empty" role="presentation">
+              Nothing called “{value.trim()}”.{otherLabel ? ` Choose ${otherLabel} to type your own.` : ''}
+            </li>
+          )}
+        </ul>
+      </div>
+      <p className="mn-visually-hidden" role="status">
+        {open && filtering ? `${shown.length} ${shown.length === 1 ? 'option' : 'options'}` : ''}
+      </p>
+      {otherChosen ? (
+        <div className="mn-field">
+          <label htmlFor={`${id}-other`} className="mn-field__label">
+            Your instrument
+          </label>
+          <p id={`${id}-other-note`} className="mn-field__hint">
+            Trainers still work; mic answers use concert pitch until your teacher sets a transposition.
+          </p>
+          <input id={`${id}-other`} className="mn-input" placeholder="For example, oboe" aria-describedby={`${id}-other-note`} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export type SelectableRow = { id: string; name: string; cells: ReactNode[] };
+
+/** Table row selection with a sticky bulk tray ("3 selected"); select-all goes mixed when some rows are chosen. */
+export function SelectableTable({ caption, columns, rows, actions = ['Assign…', 'Move to class…', 'Remove from class…'] }: { caption: string; columns: string[]; rows: SelectableRow[]; actions?: string[] }) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const allRef = useRef<HTMLInputElement>(null);
+  const all = selected.length === rows.length && rows.length > 0;
+  const some = selected.length > 0 && !all;
+  useEffect(() => {
+    if (allRef.current) allRef.current.indeterminate = some;
+  }, [some]);
+  const toggle = (rowId: string) => setSelected(selected.includes(rowId) ? selected.filter((item) => item !== rowId) : [...selected, rowId]);
+  const names = rows.filter((row) => selected.includes(row.id)).map((row) => row.name);
+  return (
+    <div className="mn-preview-stack">
+      <div className="mn-table__scroll" role="region" aria-label={caption} tabIndex={0}>
+        <table className="mn-table">
+          <caption>{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="mn-table__select">
+                <label className="mn-checkbox">
+                  <input ref={allRef} type="checkbox" checked={all} aria-checked={some ? 'mixed' : all} onChange={() => setSelected(all ? [] : rows.map((row) => row.id))} />
+                  <span className="mn-visually-hidden">Select all {rows.length} students</span>
+                </label>
+              </th>
+              {columns.map((column) => (
+                <th key={column} scope="col">
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const on = selected.includes(row.id);
+              return (
+                <tr key={row.id} data-state={on ? 'selected' : undefined}>
+                  <td className="mn-table__select">
+                    <label className="mn-checkbox">
+                      <input type="checkbox" checked={on} onChange={() => toggle(row.id)} />
+                      <span className="mn-visually-hidden">Select {row.name}</span>
+                    </label>
+                  </td>
+                  <th scope="row">{row.name}</th>
+                  {row.cells.map((cell, index) => (
+                    <td key={index}>{cell}</td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <div className="mn-tray" data-sticky="true" hidden={!selected.length}>
+        <span className="mn-tray__label" role="status">
+          <strong>{selected.length} selected</strong>
+          {names.length ? <span className="mn-visually-hidden">: {names.join(', ')}</span> : null}
+        </span>
+        <div className="mn-tray__actions">
+          {actions.map((action) => (
+            <button key={action} type="button" className={action.startsWith('Remove') ? 'mn-button mn-button--destructive' : 'mn-button mn-button--secondary'} data-size="sm">
+              {action}
+            </button>
+          ))}
+          <button type="button" className="mn-button mn-button--ghost" data-size="sm" onClick={() => setSelected([])}>
+            Clear selection
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Page-wide notice: stays until the person dismisses it; never timed, never shown during a Try. */
+export function Banner({ tone = 'info', title, children, action, live = false }: { tone?: 'info' | 'warning' | 'destructive'; title: string; children?: ReactNode; action?: ReactNode; live?: boolean }) {
+  const [shown, setShown] = useState(true);
+  const againRef = useRef<HTMLButtonElement>(null);
+  if (!shown) {
+    return (
+      <button
+        ref={againRef}
+        type="button"
+        className="mn-button mn-button--ghost"
+        data-size="sm"
+        onClick={() => setShown(true)}
+      >
+        Show the “{title}” notice again (preview only)
+      </button>
+    );
+  }
+  return (
+    <div className="mn-banner" data-tone={tone === 'info' ? undefined : tone} role={live ? 'status' : undefined}>
+      <span className="mn-banner__mark">
+        <Icon name={tone === 'info' ? 'info' : tone === 'warning' ? 'warning' : 'close'} />
+      </span>
+      <div className="mn-banner__body">
+        <p className="mn-banner__title">
+          {title}
+        </p>
+        {children ? <p>{children}</p> : null}
+        {action ? <div className="mn-banner__actions">{action}</div> : null}
+      </div>
+      <button
+        type="button"
+        className="mn-icon-button mn-banner__dismiss"
+        aria-label={`Dismiss: ${title}`}
+        onClick={() => {
+          setShown(false);
+          requestAnimationFrame(() => againRef.current?.focus());
+        }}
+      >
+        <Icon name="close" />
+      </button>
+    </div>
+  );
+}
+
+// Grown-up check
+
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+function underHundred(value: number) {
+  return value < 20 ? ONES[value] : `${TENS[Math.floor(value / 10)]}${value % 10 ? `-${ONES[value % 10]}` : ''}`;
+}
+
+/** 1000–9999 in British English words: "four thousand, two hundred and seven". */
+export function numberInWords(value: number) {
+  const thousands = Math.floor(value / 1000);
+  const hundreds = Math.floor((value % 1000) / 100);
+  const rest = value % 100;
+  const parts = [`${ONES[thousands]} thousand`];
+  if (hundreds) parts.push(`${ONES[hundreds]} hundred${rest ? ` and ${underHundred(rest)}` : ''}`);
+  else if (rest) parts.push(`and ${underHundred(rest)}`);
+  return hundreds ? parts.join(', ') : parts.join(' ');
+}
+
+const GATE_NUMBERS = [4207, 7316, 2894, 6052, 9143, 3608];
+
+const GATE_COPY = {
+  mic: { title: 'Ask a grown-up to set up the microphone', why: 'Music Notes listens on this device only. Nothing is recorded or sent anywhere. A grown-up decides whether to allow it.', done: 'Microphone set-up is open.' },
+  midi: { title: 'Ask a grown-up to connect a MIDI keyboard', why: 'Your browser will ask for permission to use MIDI devices. A grown-up decides whether to allow it.', done: 'MIDI set-up is open.' },
+  link: { title: 'Ask a grown-up before leaving Music Notes', why: 'This link opens a website that Music Notes does not look after.', done: 'The link would open in a new tab now.' },
+  delete: { title: "Ask a grown-up to delete Sam's practice History", why: 'Deleting History removes every Try and Attempt on this device. It cannot be undone.', done: 'The delete confirmation would open now.' },
+} as const;
+
+/**
+ * Grown-up check (Junior only): before mic or MIDI set-up, external links and deleting data. A number written in words
+ * to type as digits: easy for an adult, slow for a young child, and never a timed puzzle. Not security; a speed bump.
+ */
+export function GrownUpGate({ purpose, triggerLabel }: { purpose: keyof typeof GATE_COPY; triggerLabel: string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [round, setRound] = useState(0);
+  const [answer, setAnswer] = useState('');
+  const [error, setError] = useState(false);
+  const [passed, setPassed] = useState(false);
+  const titleId = useId();
+  const fieldId = useId();
+  const copy = GATE_COPY[purpose];
+  const target = GATE_NUMBERS[round % GATE_NUMBERS.length];
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="mn-button mn-button--secondary"
+        onClick={() => {
+          setAnswer('');
+          setError(false);
+          setPassed(false);
+          ref.current?.showModal();
+        }}
+      >
+        <Icon name={purpose === 'mic' ? 'mic' : purpose === 'midi' ? 'midi' : purpose === 'link' ? 'external' : 'trash'} className="mn-button__icon" />
+        <span>{triggerLabel}</span>
+      </button>
+      {passed ? (
+        <p className="mn-preview-caption" role="status">
+          Grown-up check passed. {copy.done}
+        </p>
+      ) : null}
+      <dialog ref={ref} className="mn-dialog mn-grown-up-gate" aria-labelledby={titleId} aria-describedby={`${fieldId}-why`} onClose={() => triggerRef.current?.focus()}>
+        <form
+          method="dialog"
+          className="mn-preview-contents"
+          noValidate
+          onSubmit={(event) => {
+            if (answer.replace(/\D/g, '') === String(target)) {
+              setPassed(true);
+              return;
+            }
+            event.preventDefault();
+            setError(true);
+            setAnswer('');
+            setRound(round + 1);
+            document.getElementById(fieldId)?.focus();
+          }}
+        >
+          <div className="mn-dialog__head">
+            <h2 id={titleId} className="mn-preview-heading-md">
+              {copy.title}
+            </h2>
+            <button type="button" className="mn-icon-button" aria-label="Close" onClick={() => ref.current?.close()}>
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="mn-dialog__body">
+            <p id={`${fieldId}-why`} className="mn-grown-up-gate__why">
+              {copy.why}
+            </p>
+            <div className="mn-field">
+              <label htmlFor={fieldId} className="mn-field__label">
+                Grown-ups: type this number in digits
+              </label>
+              <p id={`${fieldId}-question`} className="mn-grown-up-gate__question">
+                {numberInWords(target)}
+              </p>
+              <input
+                id={fieldId}
+                className="mn-input mn-grown-up-gate__answer"
+                inputMode="numeric"
+                autoComplete="off"
+                autoFocus
+                value={answer}
+                aria-invalid={error ? 'true' : undefined}
+                aria-describedby={`${fieldId}-question${error ? ` ${fieldId}-error` : ''}`}
+                onChange={(event) => setAnswer(event.target.value)}
+              />
+              {error ? (
+                <p id={`${fieldId}-error`} className="mn-field__error">
+                  <Icon name="close" /> That number doesn&apos;t match. Here is a new one to type.
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className="mn-dialog__actions">
+            <button type="button" className="mn-button mn-button--secondary" onClick={() => ref.current?.close()}>
+              Cancel
+            </button>
+            <button type="submit" className="mn-button">
+              Continue
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
+}
+
+/** Opens the browser's print dialog; the print stylesheet does the rest. Hidden from print itself. */
+export function PrintButton({ label = 'Print this report' }: { label?: string }) {
+  return (
+    <button type="button" className="mn-button mn-button--secondary" data-print="hide" onClick={() => window.print()}>
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/** A small "New assignment" form: submit with gaps to see the error summary take focus and link to each field. */
+export function ErrorSummaryFormDemo() {
+  const [errors, setErrors] = useState<SummaryError[]>([]);
+  const [saved, setSaved] = useState(false);
+  const [name, setName] = useState('');
+  const [attempts, setAttempts] = useState('0');
+  const base = useId();
+  const nameId = `${base}-name`;
+  const attemptsId = `${base}-attempts`;
+  const nameError = errors.find((error) => error.fieldId === nameId)?.message;
+  const attemptsError = errors.find((error) => error.fieldId === attemptsId)?.message;
+  return (
+    <form
+      className="mn-preview-stack"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const next: SummaryError[] = [];
+        if (!name.trim()) next.push({ fieldId: nameId, message: 'Enter a name for the assignment, for example Week 3: Intervals.' });
+        const count = Number(attempts);
+        if (!/^\d+$/.test(attempts) || count < 1 || count > 10) next.push({ fieldId: attemptsId, message: 'Enter a number of Tries from 1 to 10.' });
+        setErrors(next);
+        setSaved(next.length === 0);
+      }}
+    >
+      {errors.length ? <ErrorSummary errors={errors} /> : null}
+      <div className="mn-field">
+        <label htmlFor={nameId} className="mn-field__label">
+          Assignment name
+        </label>
+        {nameError ? (
+          <p id={`${nameId}-error`} className="mn-field__error">
+            <Icon name="close" /> {nameError}
+          </p>
+        ) : null}
+        <input id={nameId} className="mn-input" value={name} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? `${nameId}-error` : undefined} onChange={(event) => setName(event.target.value)} />
+      </div>
+      <div className="mn-field">
+        <label htmlFor={attemptsId} className="mn-field__label">
+          Tries each student should make
+        </label>
+        {attemptsError ? (
+          <p id={`${attemptsId}-error`} className="mn-field__error">
+            <Icon name="close" /> {attemptsError}
+          </p>
+        ) : null}
+        <input id={attemptsId} className="mn-input mn-date-field__input" inputMode="numeric" value={attempts} aria-invalid={attemptsError ? 'true' : undefined} aria-describedby={attemptsError ? `${attemptsId}-error` : undefined} onChange={(event) => setAttempts(event.target.value)} />
+      </div>
+      <div className="mn-preview-row">
+        <button type="submit" className="mn-button">
+          Save assignment
+        </button>
+      </div>
+      <p className="mn-preview-caption" role="status">
+        {saved ? 'Assignment saved (example).' : ''}
+      </p>
+    </form>
   );
 }
 

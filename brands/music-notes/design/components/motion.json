@@ -1,0 +1,1061 @@
+{
+  "$description": "Music Notes motion catalogue: how elements answer a press, enter and leave, follow the music, and mark a rare milestone. Shape: Motion in preview/spec-types.ts. Durations and easings name primitive.motion and primitive.easing keys (--mn-motion-<key>, --mn-easing-<key>) or \"none\"; appliesTo names component ids from components/specs/*.json; controller names an id from components/controllers.json; className is a recipe class in preview/music-notes-motion.css, applied to the component root (or an ancestor for parts the component renders itself). Live demos: /design/motion. Prose: foundations/motion.md.",
+  "principles": [
+    "Say what just happened: Motion confirms a press, shows where a panel came from, or makes a state change legible. If it does none of those, it does not move.",
+    "The staff stays still: While the learner reads or answers, the notes, keys and keypad never move, reflow or resize. Only the cursor travels, and only when the music or the Question asks it to.",
+    "Frequency sets the budget: Every key and every note gets at most a press on --mn-motion-fast with no travel; every Question gets one short enter; overlays get a standard enter and exit; only a rare milestone gets an emblem.",
+    "Calm, no overshoot: The core has no spring or overshoot curve. Things arrive on --mn-easing-enter, leave on --mn-easing-exit, slide in from an edge on --mn-easing-drawer, and follow the music on --mn-easing-linear.",
+    "Tokens only: Durations from --mn-motion-*, curves from --mn-easing-*, travel from --mn-enter-offset, scale from --mn-press-scale and --mn-enter-scale. Never a literal duration or curve.",
+    "Transform and opacity: Animate translate, scale, opacity and clip-path, plus colour and border on state changes. Never width, height, top or left; the play cursor and the level meter move with transform.",
+    "Leave faster, the same way: Exits run on --mn-motion-fast with --mn-easing-exit along the path they came in by. A sheet that slid from the end edge slides back to it.",
+    "Interruptible: Anything a learner can trigger twice in a second runs on a transition, so a second press retargets from where it is instead of queueing.",
+    "Time comes from the audio clock: The play cursor, count-in and metronome follow the audio clock, never a CSS duration, so sound and picture never drift apart.",
+    "Wrong answers never shake: A wrong answer appears exactly like a right one with a different mark and words. No shake, wobble, flash, buzz, red screen or failure sound.",
+    "Meaning never rides on motion: Every state has a mark, a word or a number. Under reduced motion every duration collapses to 1ms, the end state appears at once, and the play cursor steps from note to note.",
+    "Hover is a bonus: Hover motion sits inside @media (hover: hover) and (pointer: fine), and focus gets the same affordance through :focus-visible."
+  ],
+  "budget": [
+    {
+      "id": "constant",
+      "label": "Constant",
+      "frequency": "Every key, note, tap or beat: hundreds of times a Try",
+      "rule": "A press or an in-place state change only: --mn-motion-fast or no duration at all, transform (press scale), opacity, background or border colour. No travel, no enter, nothing that delays the next press.",
+      "examples": "Keypad and piano key presses, the piano echoing what MIDI or the mic heard, tap-pad hits and their ticks, metronome and count-in beats, the mic level meter and pitch needle, the play cursor."
+    },
+    {
+      "id": "frequent",
+      "label": "Frequent",
+      "frequency": "Every Question: tens of times a session",
+      "rule": "One short enter on --mn-motion-fast to --mn-motion-standard with --mn-easing-enter, at most --mn-enter-offset of travel; answer marks may use --mn-motion-flash once. Never on the staff's notes.",
+      "examples": "The next Question's plate, the cursor moving to the next note, the hint highlight, answer marks on keys and notes, the feedback panel, the Try progress step."
+    },
+    {
+      "id": "occasional",
+      "label": "Occasional",
+      "frequency": "A few times a session",
+      "rule": "A standard enter and a faster exit: --mn-motion-fast to --mn-motion-panel with the enter, exit or drawer curve; siblings may stagger by --mn-motion-stagger, capped at six steps.",
+      "examples": "Dialogs, sheets, menus, toggletips, toasts, disclosures, tab changes, loading skeletons, the practice week filling in, skill map focus, the listening breath."
+    },
+    {
+      "id": "rare",
+      "label": "Rare",
+      "frequency": "Once per milestone: a grade up or a Level unlocked",
+      "rule": "The only delight: one emblem enter on --mn-motion-panel with --mn-enter-scale, played once, no loop, no confetti, no sound by default; it never blocks the next action.",
+      "examples": "Grade A at a Level for the first time, a new Level unlocked."
+    }
+  ],
+  "purposes": [
+    {
+      "id": "feedback",
+      "label": "Feedback",
+      "description": "Confirms the app heard the press, tap, note or beat."
+    },
+    {
+      "id": "spatial",
+      "label": "Spatial",
+      "description": "Shows where something came from, where it went, or where the learner is in the music."
+    },
+    {
+      "id": "state",
+      "label": "State",
+      "description": "Makes a change of state legible: open, chosen, current, right, heard."
+    },
+    {
+      "id": "continuity",
+      "label": "Continuity",
+      "description": "Bridges content that would otherwise jump: a new Question, a loaded list, a changed tab."
+    },
+    {
+      "id": "explanation",
+      "label": "Explanation",
+      "description": "Shows how the music works on request: marks landing note by note, the right answer appearing beside the learner's."
+    },
+    {
+      "id": "delight",
+      "label": "Delight",
+      "description": "Marks a real achievement. Rare tier only."
+    }
+  ],
+  "groups": [
+    {
+      "id": "answering",
+      "label": "Answering",
+      "summary": "What a key, piano key or note does when the learner answers, and how the verdict lands. These run on every answer, so they are a press and an in-place mark, never travel, and a wrong answer looks exactly as calm as a right one."
+    },
+    {
+      "id": "reading",
+      "label": "Reading the staff",
+      "summary": "How the plate, cursor and highlight change between Questions and while music plays. The notes themselves never move: the next Question fades in where the last one was, and only the cursor travels."
+    },
+    {
+      "id": "timing",
+      "label": "Time and sound",
+      "summary": "Count-in, metronome, tapping and listening. Driven by the audio clock, never a CSS duration; each beat is a state change, never a flash or a glow."
+    },
+    {
+      "id": "presence",
+      "label": "Enter and leave",
+      "summary": "Overlays, panels and loading. Each enters from where it belongs and leaves faster, the same way."
+    },
+    {
+      "id": "progress",
+      "label": "Progress and milestones",
+      "summary": "Where the learner is in a Try, their practice week, the skill map and the rare celebration. Calm, short, and earned."
+    }
+  ],
+  "patterns": [
+    {
+      "id": "keypad-press",
+      "group": "answering",
+      "name": "Keypad press",
+      "summary": "An answer key sinks to --mn-press-scale while it is held and settles back on release. The key never moves, reflows or resizes otherwise.",
+      "appliesTo": [
+        "keypad"
+      ],
+      "controller": "keypad-answer",
+      "trigger": "Pointer down on a key, or Space or Enter held on a focused key; activation happens on release",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "transform",
+        "background-color",
+        "border-color"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "Scales to --mn-press-scale on :active; the pressed colour changes on the same transition.",
+      "exit": "Returns to scale 1 on release, on the same transition.",
+      "interrupt": "A transition, so rapid presses retarget from the current scale instead of restarting. A key with aria-disabled does not compress.",
+      "reducedMotion": "No scale; only the pressed colour changes, instantly.",
+      "accessibility": "Press feedback is never the only cue: the chosen key gains a mark and the verdict is announced by the feedback panel. Keyboard shortcuts give the same press on the matching key.",
+      "className": "mn-motion-keypad-press"
+    },
+    {
+      "id": "piano-press",
+      "group": "answering",
+      "name": "Piano key press",
+      "summary": "A touched piano key dips to --mn-press-scale from its top edge, like a key going down, and comes back up on release.",
+      "appliesTo": [
+        "piano"
+      ],
+      "controller": "piano-keyboard",
+      "trigger": "Pointer down on a key, or the mapped computer key held",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "transform",
+        "background-color"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "Scales vertically to --mn-press-scale from the key's top edge and takes the pressed fill.",
+      "exit": "Returns on release on the same transition.",
+      "interrupt": "A transition: playing a quick run retargets each key independently; no key waits for another.",
+      "reducedMotion": "No dip; the pressed fill changes instantly.",
+      "accessibility": "The key's pressed state is also data-state=\"pressed\" with a mark and word once answered. In echo mode (Stand, MIDI, mic) keys take no touch, so they never dip.",
+      "className": "mn-motion-piano-press"
+    },
+    {
+      "id": "piano-echo",
+      "group": "answering",
+      "name": "Piano echo",
+      "summary": "When MIDI or the mic hears a note, the matching key takes the heard fill and its Heard mark fades in; when the note ends the fill fades back.",
+      "appliesTo": [
+        "piano",
+        "midi-status",
+        "mic-chip"
+      ],
+      "controller": "piano-keyboard",
+      "trigger": "A note-on from MIDI or a stable pitch from the mic",
+      "frequency": "constant",
+      "purpose": "state",
+      "properties": [
+        "background-color",
+        "opacity"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "The key's fill changes to the heard colour and the Heard mark fades in on --mn-motion-fast.",
+      "exit": "On note-off the fill fades back on --mn-motion-fast with --mn-easing-exit; the mark goes with it.",
+      "interrupt": "A transition: a new note retargets at once, so chords and fast passages never queue.",
+      "reducedMotion": "Fill and mark appear and disappear instantly.",
+      "accessibility": "The echo is never announced per note (that would flood a screen reader); the answer it produces is announced once by the feedback panel. The mark carries the word Heard, not just a colour.",
+      "className": "mn-motion-piano-echo"
+    },
+    {
+      "id": "answer-mark",
+      "group": "answering",
+      "name": "Answer marks land in place",
+      "summary": "After an answer, the chosen key's ✓ or ✗ mark and its word fade in where they stand; on a wrong answer the right key's Answer outline appears the same way. Right and wrong land identically.",
+      "appliesTo": [
+        "keypad",
+        "piano"
+      ],
+      "controller": "try-question",
+      "trigger": "The Question is marked",
+      "frequency": "frequent",
+      "purpose": "state",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "flash",
+      "easing": "enter",
+      "enter": "Each mark fades in once on --mn-motion-flash; nothing moves, scales or shakes.",
+      "exit": "Marks leave with the Question: the next Question mounts fresh keys without marks, instantly.",
+      "interrupt": "Pressing Next mid-fade replaces the Question at once; the fade never delays input.",
+      "reducedMotion": "Marks appear at once.",
+      "accessibility": "Every mark pairs a glyph with a word (Right, Your answer, Answer). The verdict is announced once in the feedback panel's status region, not by each mark.",
+      "className": "mn-motion-answer-mark"
+    },
+    {
+      "id": "note-mark-reveal",
+      "group": "answering",
+      "name": "Per-note mark reveal",
+      "summary": "On a multi-note answer (sight-reading, rhythm, a played passage) each note's ring, glyph and word fade in left to right, one --mn-motion-stagger apart, so the eye reads the result in musical order.",
+      "appliesTo": [
+        "note-mark",
+        "staff",
+        "score-scroll"
+      ],
+      "controller": "try-question",
+      "trigger": "A multi-note Question or a scrolling-score line is marked",
+      "frequency": "frequent",
+      "purpose": "explanation",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "Each mark fades in on --mn-motion-fast, delayed by its index × --mn-motion-stagger, capped at six steps so the last mark is never late.",
+      "exit": "Marks leave with the Question, instantly.",
+      "interrupt": "Next replaces the plate at once; marks still waiting simply never show.",
+      "reducedMotion": "Every mark appears at once.",
+      "accessibility": "The marks are decorative over the staff description; the count (\"6 of 8 right\") is announced once. Nothing depends on watching the order.",
+      "className": "mn-motion-note-mark"
+    },
+    {
+      "id": "feedback-reveal",
+      "group": "answering",
+      "name": "Feedback panel reveal",
+      "summary": "The feedback panel rises --mn-enter-offset into place below the answer with its verdict, fact and right answer already inside. The plate and keys stay exactly where they were.",
+      "appliesTo": [
+        "feedback"
+      ],
+      "controller": "try-question",
+      "trigger": "The Question is marked",
+      "frequency": "frequent",
+      "purpose": "state",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "Fades in and rises from --mn-enter-offset on --mn-motion-standard with --mn-easing-enter.",
+      "exit": "Leaves with the Question when Next is pressed, instantly, so the next plate is never late.",
+      "interrupt": "Next is focusable from the first frame; pressing it mid-enter swaps the Question at once.",
+      "reducedMotion": "The panel appears in place.",
+      "accessibility": "The verdict and fact sit in a status region that is announced once; focus moves to Next Question only after an interactive answer, never on page load. Wrong and right use the same motion.",
+      "className": "mn-motion-feedback"
+    },
+    {
+      "id": "question-swap",
+      "group": "reading",
+      "name": "Next Question swap",
+      "summary": "The next Question's prompt and plate (the mn-question layout's __prompt and __plate) fade in where the last ones were; the keypad and feedback area keep their place. Nothing slides across the staff. Pop-up Score's world signature (the bar folding up from the page on a hinge) runs on the plate's staff on top of this, once per Question; it is the world's, never the core's.",
+      "appliesTo": [
+        "staff",
+        "keypad",
+        "feedback"
+      ],
+      "controller": "try-question",
+      "trigger": "Next Question, Enter after a marked Question, or the Try starting",
+      "frequency": "frequent",
+      "purpose": "continuity",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "The Question remounts (keyed per Question) and its prompt and plate fade in on --mn-motion-standard. In Pop-up Score the plate's staff also folds up from its bottom hinge, inside @media (prefers-reduced-motion: no-preference), once.",
+      "exit": "The previous Question leaves instantly; there is no cross-fade, so two staves never overlap.",
+      "interrupt": "Answer keys are live from the first frame; answering mid-fade is accepted.",
+      "reducedMotion": "The Question appears at once; Pop-up Score's fold does not run.",
+      "accessibility": "Focus moves to the answer area (not the plate) and the prompt is announced once with the Question number. The keypad layout never changes between Questions.",
+      "className": "mn-motion-question"
+    },
+    {
+      "id": "cursor-advance",
+      "group": "reading",
+      "name": "Cursor advance",
+      "summary": "The cyan cursor glides from the note just answered to the next note on the same system; between systems or Questions it appears at its new place instead of travelling.",
+      "appliesTo": [
+        "cursor",
+        "staff"
+      ],
+      "controller": "try-question",
+      "trigger": "A note is answered in a multi-note Question, or Wait mode receives the right note",
+      "frequency": "frequent",
+      "purpose": "spatial",
+      "properties": [
+        "transform"
+      ],
+      "duration": "standard",
+      "easing": "standard",
+      "enter": "Translates along the system on --mn-motion-standard with --mn-easing-standard.",
+      "exit": "None: the cursor is always somewhere; on a new system or Question it is placed without travel.",
+      "interrupt": "A transition: a fast second answer retargets from where the cursor is.",
+      "reducedMotion": "The cursor jumps to the next note.",
+      "accessibility": "The staff description names the current note; the cursor is a boundary shape with a heavier stroke under Stand, never colour alone.",
+      "className": "mn-motion-cursor"
+    },
+    {
+      "id": "highlight-appear",
+      "group": "reading",
+      "name": "Highlight appear",
+      "summary": "The yellow highlight and its ink mark fade in behind the target note, bar or Term when a hint is asked for or a Question points at it.",
+      "appliesTo": [
+        "highlight",
+        "staff",
+        "attempt-comment"
+      ],
+      "controller": "try-question",
+      "trigger": "Hint pressed, or a Question that names a highlighted note",
+      "frequency": "frequent",
+      "purpose": "explanation",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "Fades in on --mn-motion-standard; it never pulses, grows or glows.",
+      "exit": "Leaves with the Question, instantly.",
+      "interrupt": "A second hint retargets at once.",
+      "reducedMotion": "Appears in place.",
+      "accessibility": "The highlight always carries an ink mark and is named in the staff description; a hint is announced (\"Hint: look at bar 2\") once.",
+      "className": "mn-motion-highlight"
+    },
+    {
+      "id": "play-cursor",
+      "group": "reading",
+      "name": "Scrolling-score play cursor",
+      "summary": "In a scrolling score the plate moves under a fixed play cursor at the tempo, frame by frame from the audio clock; in Wait mode it stops on the current note until it is played.",
+      "appliesTo": [
+        "score-scroll",
+        "cursor"
+      ],
+      "controller": "score-playback",
+      "trigger": "Play, after the count-in",
+      "frequency": "constant",
+      "purpose": "spatial",
+      "properties": [
+        "transform"
+      ],
+      "duration": "none",
+      "easing": "linear",
+      "enter": "The viewport's translate is written every frame from the audio clock (constant rate, the linear curve), never a CSS duration; the look-ahead mask moves with the cursor.",
+      "exit": "Stops where the music stops: Pause, Wait mode, or the final barline.",
+      "interrupt": "Pause freezes the transform at the current position; resuming continues from there.",
+      "reducedMotion": "The plate steps from note to note (and pages by system) instead of gliding; the mask steps with it.",
+      "accessibility": "Pause is always one key away (Space); the current bar and beat are available in words; Wait mode is the default under Junior.",
+      "className": "mn-motion-play-cursor"
+    },
+    {
+      "id": "count-in-pulse",
+      "group": "timing",
+      "name": "Count-in pulse",
+      "summary": "Each beat of the count-in, the current numeral takes the cursor boundary and settles from --mn-enter-scale to full size, on the beat.",
+      "appliesTo": [
+        "count-in"
+      ],
+      "controller": "count-in",
+      "trigger": "Each count-in beat from the audio clock",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "transform",
+        "border-color"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "The boundary changes instantly; the numeral settles from --mn-enter-scale on --mn-motion-fast, well inside the shortest beat.",
+      "exit": "The previous beat loses its boundary instantly.",
+      "interrupt": "Each beat restarts the settle on the new numeral; Stop ends the count-in at once.",
+      "reducedMotion": "The boundary moves from numeral to numeral; no settle.",
+      "accessibility": "The count-in is announced once (\"Count-in, 4 beats\"), never per beat; the numerals are visible and the click is audible.",
+      "className": "mn-motion-count-in"
+    },
+    {
+      "id": "metronome-beat",
+      "group": "timing",
+      "name": "Metronome beat",
+      "summary": "The current beat cell takes the cursor boundary and underline on each beat. A state change, not an animation: never a flash, never a glow. Above 180 beats a minute only the downbeat changes.",
+      "appliesTo": [
+        "metronome"
+      ],
+      "controller": "metronome",
+      "trigger": "Each beat from the audio clock while running",
+      "frequency": "constant",
+      "purpose": "state",
+      "properties": [
+        "border-color"
+      ],
+      "duration": "none",
+      "easing": "none",
+      "enter": "The current cell's boundary and underline appear instantly on the beat.",
+      "exit": "The previous cell's boundary goes instantly.",
+      "interrupt": "Not applicable: every beat is an instant state change.",
+      "reducedMotion": "Same: state changes are information.",
+      "accessibility": "Beats are never announced; tempo is named in words. Fast tempos reduce visual change to the downbeat so the display never strobes.",
+      "className": "mn-motion-metronome"
+    },
+    {
+      "id": "tap-hit",
+      "group": "timing",
+      "name": "Tap-pad hit",
+      "summary": "The tap pad compresses to --mn-press-scale on each tap and springs straight back, so the learner feels the tap register without looking away from the rhythm.",
+      "appliesTo": [
+        "tap-pad"
+      ],
+      "controller": "tap-rhythm",
+      "trigger": "Pointer down on the pad, or Space while listening",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "Scales to --mn-press-scale while pressed.",
+      "exit": "Returns on release on the same transition.",
+      "interrupt": "A transition: a quick tap retargets; the tap's time is taken on pointer down, never after the motion.",
+      "reducedMotion": "No compress; the tick on the timeline still appears.",
+      "accessibility": "Space works as well as a pointer; the tap count is visible and the result is given in words after the line.",
+      "className": "mn-motion-tap-hit"
+    },
+    {
+      "id": "tap-timing-mark",
+      "group": "timing",
+      "name": "Tap timing marks",
+      "summary": "Each tap drops a tick on the timeline where it landed; after the line, each tick's on-time, early or late glyph and offset fade in in place.",
+      "appliesTo": [
+        "tap-pad",
+        "staff"
+      ],
+      "controller": "tap-rhythm",
+      "trigger": "A tap while listening; the line is scored",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "The tick fades in on --mn-motion-fast at its position; it never slides into place.",
+      "exit": "Ticks clear with Try again, instantly.",
+      "interrupt": "Every tap adds its own tick; none waits for the last to finish.",
+      "reducedMotion": "Ticks and glyphs appear at once.",
+      "accessibility": "Timing is given in words and milliseconds after the line (\"6 of 8 on time; 2 late by about 90 ms\"), never by tick colour alone.",
+      "className": "mn-motion-tap-mark"
+    },
+    {
+      "id": "level-meter",
+      "group": "timing",
+      "name": "Mic level meter",
+      "summary": "The level meter's fill follows the input level, smoothed by a short transition; it never flashes at its peak.",
+      "appliesTo": [
+        "level-meter",
+        "calibration"
+      ],
+      "controller": "mic-permission",
+      "trigger": "Input level updates from the mic",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "The fill scales on the inline axis to the level (transform: scaleX) on --mn-motion-fast.",
+      "exit": "Falls back on the same transition as the level drops.",
+      "interrupt": "A transition: each update retargets from the current scale.",
+      "reducedMotion": "The fill jumps in quarter steps of the track.",
+      "accessibility": "role=\"meter\" with a word value (No sound yet, Quiet, Good, Too loud); the words change only when the band changes, so nothing is announced per update.",
+      "className": "mn-motion-level-meter"
+    },
+    {
+      "id": "pitch-needle",
+      "group": "timing",
+      "name": "Pitch needle",
+      "summary": "The pitch meter's needle follows the cents offset from the target, smoothed; the in-tune band never glows.",
+      "appliesTo": [
+        "pitch-meter"
+      ],
+      "controller": "mic-permission",
+      "trigger": "A pitch estimate from the mic",
+      "frequency": "constant",
+      "purpose": "feedback",
+      "properties": [
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "The needle translates to the cents offset on --mn-motion-fast.",
+      "exit": "Returns to centre on the same transition when no pitch is heard.",
+      "interrupt": "A transition: each estimate retargets.",
+      "reducedMotion": "The needle jumps to position.",
+      "accessibility": "The note name and the cents in words (\"12 cents sharp\") sit beside the needle; In tune carries a mark.",
+      "className": "mn-motion-pitch-needle"
+    },
+    {
+      "id": "listening-breath",
+      "group": "timing",
+      "name": "Listening breath",
+      "summary": "When the mic starts listening, the mic chip's icon breathes three times to --mn-opacity-ghost and comes to rest, so the learner knows it is ready to hear them.",
+      "appliesTo": [
+        "mic-chip"
+      ],
+      "controller": "mic-permission",
+      "trigger": "The mic enters the listening state",
+      "frequency": "occasional",
+      "purpose": "state",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "pulse",
+      "easing": "standard",
+      "enter": "The icon's opacity dips to --mn-opacity-ghost and back on --mn-motion-pulse, three times.",
+      "exit": "Stops at full opacity; Hearing replaces it at once.",
+      "interrupt": "Hearing a note or pausing stops the breath at once.",
+      "reducedMotion": "No breath; the chip's word Listening carries the state.",
+      "accessibility": "The chip's word (Listening, Hearing G4, Paused) is the state; the breath is never the only cue and never loops.",
+      "className": "mn-motion-listening"
+    },
+    {
+      "id": "dialog-enter",
+      "group": "presence",
+      "name": "Dialog enter and exit",
+      "summary": "A modal dialog rises --mn-enter-offset from --mn-enter-scale in the centre (docked to the bottom edge below md) while the scrim fades in; it leaves faster the same way.",
+      "appliesTo": [
+        "dialog",
+        "grown-up-gate"
+      ],
+      "controller": "modal-dialog",
+      "trigger": "showModal(); Close, Escape, or an action button",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "panel",
+      "easing": "enter",
+      "enter": "Fades in and rises from --mn-enter-offset and --mn-enter-scale on --mn-motion-panel with --mn-easing-enter; the scrim fades in on the same timing.",
+      "exit": "data-presence=\"closing\" runs the reverse on --mn-motion-fast with --mn-easing-exit, then close() runs.",
+      "interrupt": "Reopening while closing cancels the exit and the dialog stays open; focus is trapped from the first frame.",
+      "reducedMotion": "Appears and disappears at once.",
+      "accessibility": "Focus moves into the dialog on open and back to the trigger on close; motion never delays focus. Blocking alertdialogs follow the same timing.",
+      "className": "mn-motion-dialog"
+    },
+    {
+      "id": "sheet-slide",
+      "group": "presence",
+      "name": "Sheet slide",
+      "summary": "A sheet slides in from its own edge (end, start or bottom) on the drawer curve and slides back to the same edge, faster.",
+      "appliesTo": [
+        "sheet"
+      ],
+      "controller": "modal-dialog",
+      "trigger": "Opening the sheet; Close, Escape, or the scrim",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "transform",
+        "opacity"
+      ],
+      "duration": "panel",
+      "easing": "drawer",
+      "enter": "Translates in from 100% beyond its edge on --mn-motion-panel with --mn-easing-drawer; the scrim fades in.",
+      "exit": "data-presence=\"closing\" translates it back to the same edge on --mn-motion-fast with --mn-easing-exit; the scrim fades out.",
+      "interrupt": "Reopening while closing cancels the exit.",
+      "reducedMotion": "Appears and disappears at once.",
+      "accessibility": "Same focus rules as a dialog; the edge it comes from matches where its trigger sits.",
+      "className": "mn-motion-sheet"
+    },
+    {
+      "id": "popover-origin",
+      "group": "presence",
+      "name": "Toggletip from its button",
+      "summary": "A toggletip grows from --mn-enter-scale out of the corner nearest its button and shrinks back into it.",
+      "appliesTo": [
+        "popover"
+      ],
+      "controller": "toggletip",
+      "trigger": "The help button toggles; Escape or outside press closes",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "Fades in and scales from --mn-enter-scale with its transform-origin at the button's corner, on --mn-motion-fast.",
+      "exit": "data-presence=\"closing\" shrinks back on --mn-motion-fast with --mn-easing-exit.",
+      "interrupt": "Toggling again mid-exit reopens from where it is.",
+      "reducedMotion": "Appears and disappears at once.",
+      "accessibility": "The bubble's text is put into a status region on open; motion never delays it.",
+      "className": "mn-motion-popover"
+    },
+    {
+      "id": "menu-origin",
+      "group": "presence",
+      "name": "Menu from its button",
+      "summary": "A menu grows from --mn-enter-scale out of the end corner under its button and shrinks back into it when an item is chosen or it is dismissed.",
+      "appliesTo": [
+        "menu",
+        "account-menu",
+        "combobox"
+      ],
+      "controller": "menu-button",
+      "trigger": "The menu button, Enter, Space or Arrow Down; Escape, Tab or a choice closes",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "Fades in and scales from --mn-enter-scale with transform-origin at the block-start inline-end corner, on --mn-motion-fast.",
+      "exit": "data-presence=\"closing\" reverses on --mn-motion-fast with --mn-easing-exit; focus returns to the button at once, not after the motion.",
+      "interrupt": "Reopening while closing cancels the exit.",
+      "reducedMotion": "Appears and disappears at once.",
+      "accessibility": "Focus lands on the first item from the first frame; the motion never holds keyboard input.",
+      "className": "mn-motion-menu"
+    },
+    {
+      "id": "toast-replace",
+      "group": "presence",
+      "name": "Toast replace",
+      "summary": "One toast at a time. A new toast rises into place; the one it replaces fades back behind it; Dismiss sinks it the way it came.",
+      "appliesTo": [
+        "toast",
+        "toast-region"
+      ],
+      "controller": "toast",
+      "trigger": "An action that confirms with a toast; Dismiss; a newer toast",
+      "frequency": "occasional",
+      "purpose": "state",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "Rises from --mn-enter-offset and fades in on --mn-motion-standard with --mn-easing-enter, in the same grid cell as any leaving toast.",
+      "exit": "Replaced: data-presence=\"replaced\" scales to --mn-enter-scale and fades on --mn-motion-fast. Dismissed: data-presence=\"dismissed\" sinks by --mn-enter-offset and fades on --mn-motion-fast with --mn-easing-exit.",
+      "interrupt": "A third toast during a replace simply replaces the current one; leaving toasts are inert and aria-hidden.",
+      "reducedMotion": "The new toast appears and the old one disappears at once.",
+      "accessibility": "The region is a polite status; nothing leaves on a timer; focus inside a leaving toast returns to its trigger.",
+      "className": "mn-motion-toast"
+    },
+    {
+      "id": "disclosure-unfold",
+      "group": "presence",
+      "name": "Disclosure unfold",
+      "summary": "Opening a disclosure (Why?, Show steps) turns its chevron a quarter and fades its content in --mn-enter-offset below the summary.",
+      "appliesTo": [
+        "disclosure",
+        "feedback",
+        "theory-card"
+      ],
+      "controller": "disclosure",
+      "trigger": "The summary is pressed, or Enter or Space on it",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "The chevron rotates on --mn-motion-fast; the content fades in and rises from --mn-enter-offset on --mn-motion-standard.",
+      "exit": "The content closes at once with the native details element; the chevron turns back on --mn-motion-fast.",
+      "interrupt": "The chevron is a transition and retargets; the content's enter restarts on each open.",
+      "reducedMotion": "Content appears and the chevron turns at once.",
+      "accessibility": "Native details and summary carry the expanded state; nothing inside is hidden from the accessibility tree while it fades.",
+      "className": "mn-motion-disclosure"
+    },
+    {
+      "id": "tabs-switch",
+      "group": "presence",
+      "name": "Tab switch",
+      "summary": "The selected tab's underline moves by colour (the old one clears, the new one inks) and the new panel fades in; panels never slide.",
+      "appliesTo": [
+        "tabs"
+      ],
+      "controller": "tabs",
+      "trigger": "A tab is pressed, or arrow keys move selection",
+      "frequency": "occasional",
+      "purpose": "continuity",
+      "properties": [
+        "border-color",
+        "opacity"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "The underline's border colour changes on --mn-motion-fast; the panel fades in on --mn-motion-fast.",
+      "exit": "The old panel hides at once.",
+      "interrupt": "A transition: arrowing quickly across tabs retargets every underline.",
+      "reducedMotion": "Underline and panel change at once.",
+      "accessibility": "aria-selected and the bold label carry the selection; the panel is focusable and named by its tab.",
+      "className": "mn-motion-tabs"
+    },
+    {
+      "id": "skeleton-loading",
+      "group": "presence",
+      "name": "Skeleton and loaded content",
+      "summary": "While loading, skeleton shapes pulse three times and stop; when the data arrives the content fades in where the shapes were, without layout shift.",
+      "appliesTo": [
+        "skeleton",
+        "chart",
+        "attempt-row",
+        "results-table"
+      ],
+      "controller": "data-load",
+      "trigger": "A list, chart or History starts loading; it finishes",
+      "frequency": "occasional",
+      "purpose": "continuity",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "pulse",
+      "easing": "standard",
+      "enter": "Skeletons dip to --mn-opacity-ghost and back on --mn-motion-pulse, three times, then rest. Loaded content fades in on --mn-motion-standard.",
+      "exit": "Skeletons are removed when aria-busy turns false; content replaces them in the same space.",
+      "interrupt": "Data arriving mid-pulse removes the skeletons at once.",
+      "reducedMotion": "Skeletons are still; content appears at once.",
+      "accessibility": "aria-busy on the region and a visible \"Loading your History…\" carry the state; the pulse is decorative and bounded.",
+      "className": "mn-motion-skeleton"
+    },
+    {
+      "id": "try-progress-step",
+      "group": "progress",
+      "name": "Try progress step",
+      "summary": "When a Question is answered its step inks to done and the next step takes the cyan current boundary; colours change on a short transition, sizes change at once.",
+      "appliesTo": [
+        "try-progress",
+        "try-bar"
+      ],
+      "controller": "try-question",
+      "trigger": "Next Question",
+      "frequency": "frequent",
+      "purpose": "state",
+      "properties": [
+        "background-color",
+        "border-color"
+      ],
+      "duration": "standard",
+      "easing": "standard",
+      "enter": "The done step's fill and the current step's boundary transition on --mn-motion-standard.",
+      "exit": "The previous current step loses its boundary on the same transition.",
+      "interrupt": "A transition: skipping quickly retargets.",
+      "reducedMotion": "Steps change at once.",
+      "accessibility": "The progressbar's aria-valuetext (\"Question 4 of 10\") and the visible count carry the position; the count's numerals never roll.",
+      "className": "mn-motion-try-step"
+    },
+    {
+      "id": "practice-week-fill",
+      "group": "progress",
+      "name": "Practice week fill",
+      "summary": "On Home, the practice week's day marks fade in left to right one --mn-motion-stagger apart; a day just practised changes its mark in place.",
+      "appliesTo": [
+        "practice-week"
+      ],
+      "controller": "practice-week",
+      "trigger": "Home loads; a Try is finished today",
+      "frequency": "occasional",
+      "purpose": "continuity",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "Each day's mark fades in on --mn-motion-standard, delayed by its position × --mn-motion-stagger, capped at six steps.",
+      "exit": "None: the week is a page section, not an overlay.",
+      "interrupt": "Navigating away mid-fill simply leaves; nothing waits.",
+      "reducedMotion": "The week appears at once.",
+      "accessibility": "Each day reads as words (\"Tuesday, practised 12 minutes\"); a missed day is never animated, never marked as a loss.",
+      "className": "mn-motion-practice-week"
+    },
+    {
+      "id": "skill-map-focus",
+      "group": "progress",
+      "name": "Skill map focus",
+      "summary": "Arriving at the skill map scrolls the current skill into view and its Here mark fades in; moving focus along a group gives each node a quiet ring.",
+      "appliesTo": [
+        "skill-map",
+        "level-picker"
+      ],
+      "controller": "skill-map",
+      "trigger": "The skill map opens; arrow keys or a pointer move between nodes",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "opacity",
+        "outline-offset",
+        "border-color"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "The current node is scrolled into view (smooth only without reduced motion); its status mark fades in on --mn-motion-standard. Focus rings settle from zero to --mn-focus-ring-offset on --mn-motion-fast.",
+      "exit": "The ring leaves with focus, instantly.",
+      "interrupt": "A transition: arrowing quickly retargets the ring.",
+      "reducedMotion": "No smooth scroll; mark and ring appear at once.",
+      "accessibility": "Focus position is always visible; the current skill is named (\"Here: Intervals, Level 3\"); the map is a list, never a locked graph.",
+      "className": "mn-motion-skill-map"
+    },
+    {
+      "id": "milestone",
+      "group": "progress",
+      "name": "Milestone",
+      "summary": "A grade up or a Level unlocked: the milestone card fades in and its emblem settles from --mn-enter-scale, once. No confetti, no loop, no sound.",
+      "appliesTo": [
+        "milestone",
+        "try-result",
+        "grade"
+      ],
+      "controller": "try-result",
+      "trigger": "A Try result that earns a first grade A at a Level, or unlocks a Level",
+      "frequency": "rare",
+      "purpose": "delight",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "panel",
+      "easing": "enter",
+      "enter": "The card fades in on --mn-motion-standard; the emblem then rises from --mn-enter-offset and --mn-enter-scale on --mn-motion-panel with --mn-easing-enter, once.",
+      "exit": "Continue sets data-presence=\"closing\": the card fades on --mn-motion-fast with --mn-easing-exit.",
+      "interrupt": "Continue works from the first frame; nothing waits for the emblem.",
+      "reducedMotion": "The card and emblem appear at once.",
+      "accessibility": "The words carry it (\"Grade A at Level 2 for the first time\") in a status region announced once; it never blocks the next action.",
+      "className": "mn-motion-milestone"
+    },
+    {
+      "id": "banner-enter",
+      "group": "presence",
+      "name": "Banner enter",
+      "summary": "An app banner fades in place above the app bar; the page below is already laid out for it, so nothing slides.",
+      "appliesTo": [
+        "banner"
+      ],
+      "controller": "banner",
+      "trigger": "A notice is rendered (never during a Try)",
+      "frequency": "rare",
+      "purpose": "state",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "Opacity 0 to 1 on --mn-motion-standard with --mn-easing-enter.",
+      "exit": "Removed at once on Dismiss or when its condition ends; focus moves to the page h1 after Dismiss.",
+      "interrupt": "A newer notice replaces the text without replaying.",
+      "reducedMotion": "Appears at once.",
+      "accessibility": "Announced once by its status container; motion never delays the announcement or focus.",
+      "className": "mn-motion-banner"
+    },
+    {
+      "id": "bulk-tray-enter",
+      "group": "presence",
+      "name": "Bulk tray enter",
+      "summary": "The sticky \"3 selected\" tray rises --mn-enter-offset into place when the first row is ticked and drops away when the selection clears.",
+      "appliesTo": [
+        "tray"
+      ],
+      "controller": "table-selection",
+      "trigger": "Selection goes from none to some, or back",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "opacity",
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "Opacity and translateY from --mn-enter-offset on --mn-motion-fast with --mn-easing-enter.",
+      "exit": "The reverse on --mn-motion-fast with --mn-easing-exit.",
+      "interrupt": "Ticking again while leaving cancels the exit.",
+      "reducedMotion": "Appears and disappears at once.",
+      "accessibility": "The count is a status; focus never moves into the tray.",
+      "className": "mn-motion-bulk-tray"
+    },
+    {
+      "id": "page-turn",
+      "group": "reading",
+      "name": "Page turn",
+      "summary": "The next page of a paged score slides in from the side it was turned towards by --mn-enter-offset and fades in.",
+      "appliesTo": [
+        "score-pages"
+      ],
+      "controller": "score-page-turn",
+      "trigger": "A page turn by pedal key or button (pages never turn by themselves)",
+      "frequency": "occasional",
+      "purpose": "spatial",
+      "properties": [
+        "transform",
+        "opacity"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "From translateX(±enter-offset) and opacity 0 to rest on --mn-motion-standard with --mn-easing-enter.",
+      "exit": "None: the old page is hidden at once, so the plate never shows two pages.",
+      "interrupt": "A second turn restarts the animation on the newer page.",
+      "reducedMotion": "The page appears with no slide or fade.",
+      "accessibility": "The status says \"Page 2 of 3\"; direction is never motion alone.",
+      "className": "mn-motion-page-turn"
+    },
+    {
+      "id": "span-mark",
+      "group": "answering",
+      "name": "Span mark",
+      "summary": "The span bracket fades in when a run is started or changed.",
+      "appliesTo": [
+        "staff"
+      ],
+      "controller": "staff-span",
+      "trigger": "A run is started, extended or shrunk",
+      "frequency": "frequent",
+      "purpose": "feedback",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "Opacity 0 to 1 on --mn-motion-fast.",
+      "exit": "Removed at once when cleared.",
+      "interrupt": "Each change redraws the bracket; no travel between ends.",
+      "reducedMotion": "Appears at once.",
+      "accessibility": "The status line and description say the span in words.",
+      "className": "mn-motion-span-mark"
+    },
+    {
+      "id": "hint-reveal",
+      "group": "answering",
+      "name": "Hint reveal",
+      "summary": "The hint text fades in on its highlighter fill, with the plate's highlight.",
+      "appliesTo": [
+        "hint",
+        "highlight"
+      ],
+      "controller": "hint-reveal",
+      "trigger": "The learner shows a hint",
+      "frequency": "occasional",
+      "purpose": "explanation",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "fast",
+      "easing": "enter",
+      "enter": "Opacity 0 to 1 on --mn-motion-fast.",
+      "exit": "None: a shown hint stays for the Question.",
+      "interrupt": "Shown once per Question; no interruption.",
+      "reducedMotion": "Appears at once.",
+      "accessibility": "The hint text is written into a status region; the toggle says \"Hint shown\". Nothing on the plate moves except the highlight fading in.",
+      "className": "mn-motion-hint-reveal"
+    },
+    {
+      "id": "playback-bar",
+      "group": "reading",
+      "name": "Sounding bar",
+      "summary": "While a Question plays, the bar-scope cursor moves from bar to bar with the sound, as cursor-advance does for notes. It starts only from a press; nothing autoplays.",
+      "appliesTo": [
+        "playback",
+        "cursor"
+      ],
+      "controller": "question-playback",
+      "trigger": "The sound reaches the next bar after the learner pressed Play",
+      "frequency": "frequent",
+      "purpose": "spatial",
+      "properties": [
+        "transform"
+      ],
+      "duration": "fast",
+      "easing": "standard",
+      "enter": "The bracket translates to the sounding bar on --mn-motion-fast.",
+      "exit": "Removed when playback ends or stops.",
+      "interrupt": "A transition: the next bar retargets from where the bracket is.",
+      "reducedMotion": "The bracket jumps bar to bar.",
+      "accessibility": "aria-current on the sounding bar; the status says \"Playing the passage.\" once.",
+      "className": "mn-motion-playback-bar"
+    },
+    {
+      "id": "practice-log-entry",
+      "group": "progress",
+      "name": "Practice log entry",
+      "summary": "A newly added log entry fades in at the top of the list; a deleted one is removed at once and comes back in place on Undo.",
+      "appliesTo": [
+        "practice-log"
+      ],
+      "controller": "practice-log",
+      "trigger": "An entry is saved or restored",
+      "frequency": "occasional",
+      "purpose": "continuity",
+      "properties": [
+        "opacity"
+      ],
+      "duration": "standard",
+      "easing": "enter",
+      "enter": "The entry just saved or restored (data-new=\"true\", set by the renderer) fades in on --mn-motion-standard; nothing else in the list moves.",
+      "exit": "None: deletion removes the entry at once, with Undo in the status line.",
+      "interrupt": "A second save while the first fades shows the second entry at once.",
+      "reducedMotion": "The entry appears at once.",
+      "accessibility": "The status line announces \"Added to your log.\"; the motion carries no information.",
+      "className": "mn-motion-practice-log-entry"
+    }
+  ],
+  "never": [
+    {
+      "what": "Typing and keyboard shortcuts",
+      "why": "Letter and number shortcuts answer instantly. Only the matching key gives its press; nothing else animates or delays input."
+    },
+    {
+      "what": "Notation being read",
+      "why": "The staff, its notes, clefs and key signatures never move, slide, scale or reflow while the learner reads or answers. Only the cursor travels."
+    },
+    {
+      "what": "Keypad and piano layout during a Try",
+      "why": "Keys never reflow, shuffle, slide or resize after the Question appears, so muscle memory holds."
+    },
+    {
+      "what": "Numbers being read or compared",
+      "why": "Results tables, Attempt rows, statistics, grades and the Try timer change in place. Numerals never roll or count up."
+    },
+    {
+      "what": "Wrong answers",
+      "why": "A wrong answer never shakes, wobbles, buzzes (no vibration API), flashes, turns the screen red or plays a failure sound. It lands exactly like a right one, with a different mark."
+    },
+    {
+      "what": "Blocking alerts and permission cards",
+      "why": "role=alert content and the mic or MIDI permission card appear at once: they need reading now, not watching."
+    },
+    {
+      "what": "Disabled to enabled",
+      "why": "Availability changes instantly so a control never looks usable before it is."
+    },
+    {
+      "what": "Metronome and count-in as light",
+      "why": "Beats change state; they never flash, glow or strobe, and above 180 beats a minute only the downbeat changes."
+    },
+    {
+      "what": "Loops",
+      "why": "Nothing animates forever. Pulses run three times; the play cursor runs only while the music does."
+    },
+    {
+      "what": "Celebrations on ordinary answers",
+      "why": "A right answer is information, not an event. Only a grade up or a Level unlocked earns the milestone."
+    }
+  ]
+}

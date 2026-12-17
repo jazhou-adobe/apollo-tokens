@@ -4,7 +4,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'rea
 import { MusicIcon } from './icons';
 import { GLYPH } from './smufl';
 
-export type KeypadVariant = 'letters' | 'accidentals' | 'interval-size' | 'interval-number' | 'keys' | 'time-class' | 'choices' | 'verdict';
+export type KeypadVariant = 'letters' | 'accidentals' | 'interval-size' | 'interval-number' | 'interval-name' | 'chord-quality' | 'keys' | 'time-class' | 'choices' | 'verdict';
 export type KeyResult = 'correct' | 'incorrect' | 'revealed';
 
 export interface KeypadKey {
@@ -69,6 +69,28 @@ export const DEFAULT_KEYS: Partial<Record<KeypadVariant, KeypadKey[]>> = {
     { id: '6', label: '6th', kbd: '6' },
     { id: '7', label: '7th', kbd: '7' },
     { id: '8', label: 'Octave', kbd: '8' },
+  ],
+  // Ear training: name an Interval you hear by its full Interval name (the Level shows only its own names).
+  'interval-name': [
+    { id: 'm2', label: 'minor 2nd', caption: '1 semitone' },
+    { id: 'M2', label: 'major 2nd', caption: '2 semitones' },
+    { id: 'm3', label: 'minor 3rd', caption: '3 semitones' },
+    { id: 'M3', label: 'major 3rd', caption: '4 semitones' },
+    { id: 'P4', label: 'perfect 4th', caption: '5 semitones' },
+    { id: 'TT', label: 'tritone', caption: 'augmented 4th · diminished 5th' },
+    { id: 'P5', label: 'perfect 5th', caption: '7 semitones' },
+    { id: 'm6', label: 'minor 6th', caption: '8 semitones' },
+    { id: 'M6', label: 'major 6th', caption: '9 semitones' },
+    { id: 'm7', label: 'minor 7th', caption: '10 semitones' },
+    { id: 'M7', label: 'major 7th', caption: '11 semitones' },
+    { id: 'P8', label: 'octave', caption: '12 semitones' },
+  ],
+  // Ear training: name the quality of a triad you hear; the caption names how its 3rds stack.
+  'chord-quality': [
+    { id: 'major', label: 'Major', caption: 'major 3rd, then minor 3rd', kbd: '1' },
+    { id: 'minor', label: 'Minor', caption: 'minor 3rd, then major 3rd', kbd: '2' },
+    { id: 'diminished', label: 'Diminished', caption: 'two minor 3rds', kbd: '3' },
+    { id: 'augmented', label: 'Augmented', caption: 'two major 3rds', kbd: '4' },
   ],
   keys: keyGrid('major'),
   'time-class': [

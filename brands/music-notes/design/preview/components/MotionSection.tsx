@@ -1,4 +1,5 @@
 import tokens from '../../tokens/tokens.json';
+import { withBase } from '../paths';
 import { MOTION_INDEX } from '../fixtures';
 import { MotionMoments, MotionTracks, ReducedMotionNote } from './MotionDemos';
 import { Section, SubSection } from './primitives';
@@ -14,7 +15,15 @@ export function MotionSection() {
     <Section
       id="motion"
       title="Motion"
-      lead="Motion says what just happened: short, exact, never a bounce."
+      lead={
+        <>
+          Motion says what just happened: short, exact, never a bounce. Every pattern, its trigger, timing and reduced-motion fallback is in the{' '}
+          <a className="mn-link" href={withBase('/design/motion')}>
+            motion catalogue
+          </a>
+          .
+        </>
+      }
     >
       <SubSection id={MOTION_INDEX[0].id} title={MOTION_INDEX[0].label} note="Use only these. The validator rejects literal durations and curves outside tokens/.">
         <dl className="mn-preview-token-list">

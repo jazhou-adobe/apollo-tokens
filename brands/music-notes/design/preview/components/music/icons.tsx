@@ -1,7 +1,7 @@
 // Result and input-state icons for the music widgets, on the same 24-unit line grid as preview/components/Icon.tsx and
 // drawn in currentColor. Decorative by default; an icon is never the only cue (words always sit beside it).
 
-export type MusicIconName = 'buttons' | 'check' | 'cross' | 'check-outline' | 'partial' | 'dash' | 'mic' | 'mic-off' | 'cable' | 'cable-off' | 'prohibited' | 'tap' | 'headphones' | 'arrow-down';
+export type MusicIconName = 'buttons' | 'check' | 'cross' | 'check-outline' | 'partial' | 'dash' | 'mic' | 'mic-off' | 'cable' | 'cable-off' | 'prohibited' | 'tap' | 'headphones' | 'arrow-down' | 'arrow-up' | 'clock';
 
 const STROKES: Record<MusicIconName, string> = {
   buttons: 'M4 4h7v7H4V4ZM13 4h7v7h-7V4ZM4 13h7v7H4v-7ZM13 13h7v7h-7v-7Z',
@@ -18,6 +18,8 @@ const STROKES: Record<MusicIconName, string> = {
   tap: 'M9 11V5a2 2 0 0 1 4 0v6M13 10.5V9a2 2 0 0 1 4 0v4.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3 15a1.8 1.8 0 0 1 3-2l3 3.5',
   headphones: 'M4 15v-3a8 8 0 0 1 16 0v3M4 15h3v6H4v-6ZM17 15h3v6h-3v-6Z',
   'arrow-down': 'M12 5v14M6 13l6 6 6-6',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3.5 2',
 };
 
 // Filled parts (the solid half of "partly right").

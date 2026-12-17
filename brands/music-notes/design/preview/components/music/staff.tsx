@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { DYNAMIC_GLYPH, ENGRAVING, GLYPH, SIGN_GLYPH } from './smufl';
-import { engraveSystems, type BarLayout, type EngraveOptions, type NoteLayout, type StaffBar, type SystemLayout } from './engrave';
+import { engraveSystems, type BarLayout, type EngraveOptions, type NoteLayout, type NoteResult, type StaffBar, type SystemLayout } from './engrave';
 import { useKnob } from './hooks';
 import type { Clef } from './theory';
 
@@ -26,6 +26,14 @@ export interface StaffHighlight {
   /** A note in the bar; omit for the bar's Term or Sign (or the whole bar when it has none). */
   note?: number;
   label?: string;
+}
+
+/** A marked run of notes on a selectable staff in span mode: first and last note keys (`bar:index:staff`) and its words. */
+export interface StaffSpan {
+  from: string;
+  to: string;
+  /** "Bars 2–3, notes 1–5": bars of the first and last note; notes counted from the first bar's first note. */
+  words: string;
 }
 
 export interface StaffProps {
@@ -54,6 +62,10 @@ export interface StaffProps {
   proportional?: number;
   /** Selectable staff: called with the chosen notes' `bar:index` keys. */
   onSelect?: (keys: string[]) => void;
+  /** Selectable staff: pick single notes (default) or mark one span from a first to a last note (pattern spotting). */
+  selectMode?: 'notes' | 'span';
+  /** Span mode: called with the marked span, or null when it is cleared. */
+  onSpan?: (span: StaffSpan | null) => void;
   /** Extra SVG drawn on each system in staff-space units (tap ticks), given that system's layout. */
   overlay?: (system: SystemLayout) => ReactNode;
   className?: string;
@@ -84,6 +96,8 @@ export function Staff({
   noWrap = false,
   proportional,
   onSelect,
+  selectMode = 'notes',
+  onSpan,
   overlay,
   className,
 }: StaffProps) {
@@ -180,9 +194,46 @@ export function Staff({
     setSelected(next);
     onSelect?.([...next]);
   };
+  // Span mode: one marked run from an anchor note to an extent note (positions in allNotes).
+  const spanMode = selectable && selectMode === 'span';
+  const [span, setSpan] = useState<{ anchor: number; extent: number } | null>(null);
+  const spanRange: [number, number] | null = span ? [Math.min(span.anchor, span.extent), Math.max(span.anchor, span.extent)] : null;
+  const spanWords = (first: NoteLayout, last: NoteLayout) => {
+    const inFirstBar = allNotes.filter((n) => n.bar === first.bar && n.staff === first.staff);
+    const fromFirstBar = allNotes.filter((n) => n.bar >= first.bar && n.bar <= last.bar && n.staff === first.staff);
+    const firstNumber = inFirstBar.indexOf(first) + 1;
+    const lastNumber = fromFirstBar.indexOf(last) + 1;
+    const barWords = first.bar === last.bar ? `Bar ${first.bar + 1}` : `Bars ${first.bar + 1}–${last.bar + 1}`;
+    return `${barWords}, ${firstNumber === lastNumber ? `note ${firstNumber}` : `notes ${firstNumber}–${lastNumber}`}`;
+  };
+  const markSpan = (next: { anchor: number; extent: number } | null) => {
+    setSpan(next);
+    if (!next) return onSpan?.(null);
+    const first = allNotes[Math.min(next.anchor, next.extent)];
+    const last = allNotes[Math.max(next.anchor, next.extent)];
+    onSpan?.({ from: noteKey(first), to: noteKey(last), words: spanWords(first, last) });
+  };
+  const startOrClearSpan = (position: number) => markSpan(span && span.anchor === position && span.extent === position ? null : { anchor: position, extent: position });
+
   const onNoteKey = (event: KeyboardEvent<SVGGElement>, note: NoteLayout, position: number, systemIndex: number) => {
     const key = event.key;
-    if (key === 'ArrowRight' || key === 'ArrowLeft') {
+    if (spanMode && event.shiftKey && (key === 'ArrowRight' || key === 'ArrowLeft')) {
+      event.preventDefault();
+      const anchor = span?.anchor ?? position;
+      const extent = Math.max(0, Math.min(allNotes.length - 1, (span?.extent ?? position) + (key === 'ArrowRight' ? 1 : -1)));
+      markSpan({ anchor, extent });
+      moveFocus(extent);
+    } else if (spanMode && key === 'Escape' && span) {
+      event.preventDefault();
+      markSpan(null);
+    } else if (spanMode && (key === ' ' || key === 'Enter')) {
+      event.preventDefault();
+      startOrClearSpan(position);
+    } else if (spanMode && /^[1-9]$/.test(key) && Number(key) <= allNotes.length) {
+      event.preventDefault();
+      moveFocus(Number(key) - 1);
+      startOrClearSpan(Number(key) - 1);
+    } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
       event.preventDefault();
       moveFocus(position + (key === 'ArrowRight' ? 1 : -1));
     } else if (key === 'ArrowDown' || key === 'ArrowUp') {
@@ -207,6 +258,10 @@ export function Staff({
 
   const nowWords = cursor ? ` Now: ${cursor.scope === 'bar' || cursor.scope === 'question' ? `bar ${cursor.bar + 1}` : cursor.scope === 'beat' ? `bar ${cursor.bar + 1}, beat ${(cursor.note ?? 0) + 1}` : `bar ${cursor.bar + 1}, note ${(cursor.note ?? 0) + 1}`}.` : '';
   const masked = systems.some((system) => system.notes.some((note) => note.source.masked)) ? ' Covered: the notes under the mask.' : '';
+  const spanCaption = spanRange ? ` Marked: ${spanWords(allNotes[spanRange[0]], allNotes[spanRange[1]])}.` : '';
+  const selectHelp = spanMode
+    ? ' Use Left and Right to move between notes, Space or Enter to start a span, Shift with Left or Right to extend it, Escape to clear it.'
+    : ' Use Left and Right to move between notes, number keys to pick a note, Space or Enter to mark it.';
   const classes = ['mn-staff', rhythm ? 'mn-staff--rhythm' : '', grand ? 'mn-staff--grand' : '', selectable ? 'mn-staff--selectable' : '', className ?? ''].filter(Boolean).join(' ');
 
   return (
@@ -225,7 +280,8 @@ export function Staff({
           selectable={selectable}
           cursor={cursor}
           highlight={highlight}
-          selected={selected}
+          selected={spanMode ? new Set(spanRange ? allNotes.slice(spanRange[0], spanRange[1] + 1).map(noteKey) : []) : selected}
+          spanRange={spanRange}
           focusOrder={focusOrder}
           positionOf={(note) => allNotes.indexOf(note)}
           registerNote={(position, element) => {
@@ -233,9 +289,11 @@ export function Staff({
             else noteRefs.current.delete(position);
           }}
           onNoteKey={(event, note, position) => onNoteKey(event, note, position, systemIndex)}
-          onNoteClick={(note, position) => {
+          onNoteClick={(note, position, shift) => {
             setFocusOrder(position);
-            toggle(note);
+            if (!spanMode) toggle(note);
+            else if (shift && span) markSpan({ anchor: span.anchor, extent: position });
+            else startOrClearSpan(position);
           }}
           overlay={overlay}
         />
@@ -244,7 +302,8 @@ export function Staff({
         {description}
         {nowWords}
         {masked}
-        {selectable ? ' Use Left and Right to move between notes, number keys to pick a note, Space or Enter to mark it.' : ''}
+        {spanCaption}
+        {selectable ? selectHelp : ''}
       </figcaption>
     </figure>
   );
@@ -256,6 +315,7 @@ function System({
   cursor,
   highlight,
   selected,
+  spanRange,
   focusOrder,
   positionOf,
   registerNote,
@@ -268,11 +328,12 @@ function System({
   cursor?: StaffCursor;
   highlight?: StaffHighlight;
   selected: Set<string>;
+  spanRange?: [number, number] | null;
   focusOrder: number;
   positionOf: (note: NoteLayout) => number;
   registerNote: (position: number, element: SVGGElement | null) => void;
   onNoteKey: (event: KeyboardEvent<SVGGElement>, note: NoteLayout, position: number) => void;
-  onNoteClick: (note: NoteLayout, position: number) => void;
+  onNoteClick: (note: NoteLayout, position: number, shift: boolean) => void;
   overlay?: (system: SystemLayout) => ReactNode;
 }) {
   const height = system.maxY - system.minY;
@@ -286,6 +347,18 @@ function System({
   const barBottom = single ? lastLine[0] + 1 : bottom;
   const highlightBox = highlight ? highlightTarget(system, highlight) : null;
   const cursorShape = cursor ? cursorTarget(system, cursor) : null;
+  // Span bracket: from the first to the last marked note on this system; a hook only where the span starts or ends.
+  const spanNotes = spanRange ? system.notes.filter((note) => !note.rest && positionOf(note) >= spanRange[0] && positionOf(note) <= spanRange[1]) : [];
+  const spanShape = spanNotes.length
+    ? (() => {
+        const x0 = Math.min(...spanNotes.map((note) => note.box.x0)) - 0.3;
+        const x1 = Math.max(...spanNotes.map((note) => note.box.x1)) + 0.3;
+        const y = Math.min(top - 1.2, ...spanNotes.map((note) => note.box.y0 - 0.6));
+        const opens = spanNotes.some((note) => positionOf(note) === spanRange![0]);
+        const closes = spanNotes.some((note) => positionOf(note) === spanRange![1]);
+        return <path d={`M${x0} ${opens ? y + 0.8 : y}V${y}H${x1}V${closes ? y + 0.8 : y}`} />;
+      })()
+    : null;
 
   return (
     <svg className="mn-staff__system" viewBox={`0 ${system.minY} ${system.width} ${height}`} style={style} aria-hidden={selectable ? undefined : true} focusable="false">
@@ -365,10 +438,10 @@ function System({
             aria-pressed={focusable ? isSelected : undefined}
             aria-label={focusable ? `Bar ${note.bar + 1}, note ${note.index + 1}: ${note.words}` : undefined}
             onKeyDown={focusable ? (event) => onNoteKey(event, note, position) : undefined}
-            onClick={focusable ? () => onNoteClick(note, position) : undefined}
+            onClick={focusable ? (event) => onNoteClick(note, position, event.shiftKey) : undefined}
           >
             {focusable ? <rect data-part="hit" x={note.box.x0 - 0.4} y={Math.min(top - 0.5, note.box.y0 - 0.4)} width={note.box.x1 - note.box.x0 + 0.8} height={Math.max(bottom + 0.5, note.box.y1 + 0.4) - Math.min(top - 0.5, note.box.y0 - 0.4)} rx={0.25} /> : null}
-            {isSelected ? (
+            {isSelected && !spanRange ? (
               <g data-part="selected">
                 <rect x={note.box.x0 - 0.5} y={note.box.y0 - 0.5} width={note.box.x1 - note.box.x0 + 1} height={note.box.y1 - note.box.y0 + 1} rx={0.25} />
                 <path d={`M${note.box.x1 + 0.1} ${note.box.y0 - 1.3}l0.4 0.45 0.9 -1`} strokeWidth={0.22} />
@@ -434,6 +507,7 @@ function System({
         ))}
       </g>
 
+      {spanShape ? <g className="mn-staff__span">{spanShape}</g> : null}
       {cursorShape}
       {overlay?.(system)}
     </svg>
@@ -578,13 +652,18 @@ const MARK_PATHS: Record<string, string> = {
   check: 'M-0.62 0.02 -0.2 0.45 0.65 -0.5',
   cross: 'M-0.5 -0.5 0.5 0.5M0.5 -0.5 -0.5 0.5',
   dash: 'M-0.55 0H0.55',
+  up: 'M0 0.6V-0.6M-0.45 -0.15 0 -0.6 0.45 -0.15',
+  down: 'M0 -0.6V0.6M-0.45 0.15 0 0.6 0.45 0.15',
 };
+const MARK_GLYPH: Partial<Record<NoteResult, keyof typeof MARK_PATHS>> = { incorrect: 'cross', missed: 'dash', correct: 'check', 'on-time': 'check', sharp: 'up', flat: 'down' };
 
 function Mark({ note }: { note: NoteLayout }) {
   const mark = note.mark!;
   const ring = mark.result === 'correct' || mark.result === 'incorrect' || mark.result === 'on-time';
-  const glyph = mark.result === 'incorrect' ? 'cross' : mark.result === 'missed' ? 'dash' : mark.result === 'correct' || mark.result === 'on-time' ? 'check' : null;
+  // Intonation: an arrow up (sharp) or down (flat) beside "12 cents sharp"; the pitch itself was right.
+  const glyph = MARK_GLYPH[mark.result] ?? null;
   const timing = mark.result === 'early' || mark.result === 'late';
+  const measured = timing || mark.result === 'flat' || mark.result === 'sharp';
   return (
     <g className="mn-note-mark" data-result={mark.result} data-outside={mark.outside ? 'true' : undefined}>
       {ring ? <circle data-part="ring" cx={note.x + note.width / 2} cy={note.y} r={mark.ringR} /> : null}
@@ -597,7 +676,7 @@ function Mark({ note }: { note: NoteLayout }) {
           </text>
         ) : null}
       </g>
-      <text className="mn-note-mark__label" data-type={timing ? 'code' : undefined} x={mark.labelX} y={mark.labelY} fontSize={LABEL_EM} textAnchor="middle">
+      <text className="mn-note-mark__label" data-type={measured ? 'code' : undefined} x={mark.labelX} y={mark.labelY} fontSize={LABEL_EM} textAnchor="middle">
         {mark.label}
       </text>
     </g>

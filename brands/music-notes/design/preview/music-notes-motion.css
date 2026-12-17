@@ -1,0 +1,502 @@
+/*
+ * Music Notes motion recipes: one class per pattern in components/motion.json (shown live on /design/motion).
+ * Shippable: apply a recipe to the component root it names, or to an ancestor for parts a component renders itself
+ * (a keypad's keys, a staff's marks). Imported by app/globals.css in layer(components), after the component sheets.
+ *
+ * Rules every recipe follows (foundations/motion.md):
+ * - Tokens only: --mn-motion-* durations, --mn-easing-* curves, --mn-enter-offset, --mn-enter-scale, --mn-press-scale.
+ * - The curve sits on the element's animation or transition, never inside @keyframes.
+ * - Every animation is bounded (one run, or three for a pulse); nothing is infinite.
+ * - Reduced motion needs no extra rules for timing: themes.css collapses every --mn-motion-* duration to 1ms, so each
+ *   recipe jumps to its end state. The only reduced-motion blocks below remove a press scale, which would otherwise
+ *   still be visible as an instant jump.
+ * - Exits run on [data-presence='closing'] (preview/controllers/useMotion.ts keeps the element mounted until they end).
+ */
+
+/* ---------- shared keyframes: from or to a resting state, no curve inside ---------- */
+
+@keyframes mn-motion-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mn-motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mn-motion-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--mn-enter-offset)) scale(var(--mn-enter-scale));
+  }
+}
+
+@keyframes mn-motion-rise-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--mn-enter-offset)) scale(var(--mn-enter-scale));
+  }
+}
+
+@keyframes mn-motion-lift-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--mn-enter-offset));
+  }
+}
+
+@keyframes mn-motion-sink-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--mn-enter-offset));
+  }
+}
+
+@keyframes mn-motion-grow-in {
+  from {
+    opacity: 0;
+    transform: scale(var(--mn-enter-scale));
+  }
+}
+
+@keyframes mn-motion-grow-out {
+  to {
+    opacity: 0;
+    transform: scale(var(--mn-enter-scale));
+  }
+}
+
+@keyframes mn-motion-settle {
+  from {
+    transform: scale(var(--mn-enter-scale));
+  }
+}
+
+@keyframes mn-motion-breath {
+  50% {
+    opacity: var(--mn-opacity-ghost);
+  }
+}
+
+@keyframes mn-motion-from-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes mn-motion-to-end {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes mn-motion-from-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes mn-motion-to-start {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes mn-motion-from-bottom {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes mn-motion-to-bottom {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes mn-motion-turn-next {
+  from {
+    opacity: 0;
+    transform: translateX(var(--mn-enter-offset));
+  }
+}
+
+@keyframes mn-motion-turn-previous {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--mn-enter-offset) * -1));
+  }
+}
+
+/* ======================================================================================================================
+   Answering
+   ==================================================================================================================== */
+
+/* keypad-press: a held key sinks to the press scale; rapid presses retarget (transition, not animation). */
+.mn-motion-keypad-press .mn-keypad__key {
+  transition:
+    transform var(--mn-motion-fast) var(--mn-easing-standard),
+    background-color var(--mn-motion-fast) var(--mn-easing-standard),
+    border-color var(--mn-motion-fast) var(--mn-easing-standard);
+}
+.mn-motion-keypad-press .mn-keypad__key:active:not([aria-disabled='true']),
+.mn-motion-keypad-press .mn-keypad__key[data-pressing='true'] {
+  transform: scale(var(--mn-press-scale));
+}
+
+/* piano-press: the key dips from its top edge, like a key going down. Echo pianos take no touch, so never dip. */
+.mn-motion-piano-press .mn-piano__key {
+  transform-origin: top;
+  transition:
+    transform var(--mn-motion-fast) var(--mn-easing-standard),
+    background-color var(--mn-motion-fast) var(--mn-easing-standard);
+}
+:is(.mn-motion-piano-press.mn-piano, .mn-motion-piano-press .mn-piano):not([data-echo='true']) .mn-piano__key:active,
+:is(.mn-motion-piano-press.mn-piano, .mn-motion-piano-press .mn-piano):not([data-echo='true']) .mn-piano__key[data-state='pressed'] {
+  transform: scaleY(var(--mn-press-scale));
+}
+
+/* piano-echo: the heard key's fill and Heard mark fade in; note-off fades them back, a little faster in feel. */
+.mn-motion-piano-echo .mn-piano__key {
+  transition: background-color var(--mn-motion-fast) var(--mn-easing-exit);
+}
+.mn-motion-piano-echo .mn-piano__key[data-state='heard'] {
+  transition-timing-function: var(--mn-easing-enter);
+}
+.mn-motion-piano-echo .mn-piano__key[data-state='heard'] .mn-piano__mark {
+  animation: mn-motion-fade-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+
+/* answer-mark: marks land in place, once. Right and wrong are identical in motion. */
+.mn-motion-answer-mark .mn-keypad__mark,
+.mn-motion-answer-mark .mn-piano__key[data-result] .mn-piano__mark {
+  animation: mn-motion-fade-in var(--mn-motion-flash) var(--mn-easing-enter);
+}
+
+/* note-mark-reveal: left to right, one stagger apart, capped at six steps. The renderer sets --mark-index. */
+.mn-motion-note-mark .mn-note-mark {
+  animation: mn-motion-fade-in var(--mn-motion-fast) var(--mn-easing-enter) backwards;
+  animation-delay: calc(var(--mn-motion-stagger) * min(var(--mark-index, 0), 6));
+}
+
+/* feedback-reveal: the panel rises into place below the answer; it leaves with the Question, instantly. */
+.mn-motion-feedback {
+  animation: mn-motion-lift-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* ======================================================================================================================
+   Reading the staff
+   ==================================================================================================================== */
+
+/* question-swap: the Question is keyed per Question, so it remounts and its prompt and plate fade in. No slide. */
+.mn-motion-question .mn-question__prompt,
+.mn-motion-question .mn-question__plate {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* cursor-advance: the shape's translate (set inline by the staff renderer) glides to the next note. */
+.mn-motion-cursor .mn-cursor [data-part='shape'] {
+  transition: transform var(--mn-motion-standard) var(--mn-easing-standard);
+}
+/* A new system or Question places the cursor without travel. */
+.mn-motion-cursor .mn-cursor[data-placed='true'] [data-part='shape'] {
+  transition: none;
+}
+
+/* highlight-appear: fades in behind its target; never pulses or glows. */
+.mn-motion-highlight .mn-highlight {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* play-cursor: the audio clock writes --shift and --x every frame (or every note under reduced motion). A CSS
+   transition would lag behind the sound, so the moving parts have none; the linear rate lives in the clock. */
+.mn-motion-play-cursor .mn-score-scroll__viewport,
+.mn-motion-play-cursor .mn-score-scroll__play-cursor,
+.mn-motion-play-cursor .mn-score-scroll__mask {
+  transition: none;
+  will-change: transform;
+}
+:is(.mn-motion-play-cursor.mn-score-scroll, .mn-motion-play-cursor .mn-score-scroll):is([data-state='paused'], [data-state='ended']) .mn-score-scroll__viewport {
+  will-change: auto;
+}
+
+/* ======================================================================================================================
+   Time and sound
+   ==================================================================================================================== */
+
+/* count-in-pulse: the boundary moves instantly on the beat; the numeral settles from the enter scale. */
+.mn-motion-count-in .mn-count-in__beat {
+  transition: none;
+}
+.mn-motion-count-in .mn-count-in__beat[aria-current='true'] {
+  animation: mn-motion-settle var(--mn-motion-fast) var(--mn-easing-enter);
+}
+
+/* metronome-beat: a state change on the beat, never a flash or glow. */
+.mn-motion-metronome .mn-metronome__beat {
+  transition: none;
+  animation: none;
+}
+
+/* tap-hit: the pad compresses while pressed; the tap's time is taken on pointer down, not after the motion. */
+.mn-motion-tap-hit .mn-tap-pad__target {
+  transition: transform var(--mn-motion-fast) var(--mn-easing-standard);
+}
+.mn-motion-tap-hit .mn-tap-pad__target:active,
+.mn-motion-tap-hit .mn-tap-pad__target[data-pressing='true'] {
+  transform: scale(var(--mn-press-scale));
+}
+
+/* tap-timing-mark: each tick fades in where it landed; it never slides. */
+.mn-motion-tap-mark .mn-tap-pad__tick {
+  animation: mn-motion-fade-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+
+/* level-meter: the fill follows the level on the inline axis. Reduced motion steps it (preview/domain/music.css). */
+.mn-motion-level-meter .mn-level-meter__fill {
+  transition: transform var(--mn-motion-fast) var(--mn-easing-standard);
+}
+
+/* pitch-needle: follows the cents offset, smoothed. */
+.mn-motion-pitch-needle .mn-pitch-meter__needle {
+  transition: transform var(--mn-motion-fast) var(--mn-easing-standard);
+}
+
+/* listening-breath: three breaths when listening starts, then rest. */
+:is(.mn-motion-listening.mn-mic-chip, .mn-motion-listening .mn-mic-chip)[data-state='listening'] .mn-mic-chip__icon {
+  animation: mn-motion-breath var(--mn-motion-pulse) var(--mn-easing-standard) 3;
+}
+
+/* ======================================================================================================================
+   Enter and leave
+   ==================================================================================================================== */
+
+/* dialog-enter: rises from the centre; the scrim fades with it. Exit reverses, faster. */
+.mn-motion-dialog[open] {
+  animation: mn-motion-rise-in var(--mn-motion-panel) var(--mn-easing-enter);
+}
+.mn-motion-dialog[open]::backdrop {
+  animation: mn-motion-fade-in var(--mn-motion-panel) var(--mn-easing-enter);
+}
+.mn-motion-dialog[open][data-presence='closing'] {
+  animation: mn-motion-rise-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+.mn-motion-dialog[open][data-presence='closing']::backdrop {
+  animation: mn-motion-fade-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+
+/* sheet-slide: in from its own edge on the drawer curve, back to the same edge on the exit curve. */
+.mn-motion-sheet[open] {
+  animation: var(--motion-sheet-in, mn-motion-from-end) var(--mn-motion-panel) var(--mn-easing-drawer);
+}
+.mn-motion-sheet[open]::backdrop {
+  animation: mn-motion-fade-in var(--mn-motion-panel) var(--mn-easing-enter);
+}
+.mn-motion-sheet[open][data-presence='closing'] {
+  animation: var(--motion-sheet-out, mn-motion-to-end) var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+.mn-motion-sheet[open][data-presence='closing']::backdrop {
+  animation: mn-motion-fade-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+.mn-motion-sheet[data-side='start'] {
+  --motion-sheet-in: mn-motion-from-start;
+  --motion-sheet-out: mn-motion-to-start;
+}
+.mn-motion-sheet[data-side='bottom'] {
+  --motion-sheet-in: mn-motion-from-bottom;
+  --motion-sheet-out: mn-motion-to-bottom;
+}
+
+/* popover-origin: grows out of the corner nearest its button (block-start, inline-start) and shrinks back into it. */
+.mn-motion-popover {
+  transform-origin: top left;
+}
+.mn-motion-popover:dir(rtl) {
+  transform-origin: top right;
+}
+.mn-motion-popover:not([hidden]) {
+  animation: mn-motion-grow-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+.mn-motion-popover[data-presence='closing'] {
+  animation: mn-motion-grow-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+
+/* menu-origin: grows out of the block-start, inline-end corner under its button. */
+.mn-motion-menu {
+  transform-origin: top right;
+}
+.mn-motion-menu:dir(rtl) {
+  transform-origin: top left;
+}
+.mn-motion-menu:not([hidden]) {
+  animation: mn-motion-grow-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+.mn-motion-menu[data-presence='closing'] {
+  animation: mn-motion-grow-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+
+/* toast-replace: every toast shares one grid cell, so a new one rises over the one it replaces. */
+.mn-motion-toast {
+  display: grid;
+  justify-items: center;
+}
+.mn-motion-toast > .mn-toast {
+  grid-area: 1 / 1;
+  animation: mn-motion-lift-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+.mn-motion-toast > .mn-toast[data-presence='replaced'] {
+  animation: mn-motion-grow-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+.mn-motion-toast > .mn-toast[data-presence='dismissed'] {
+  animation: mn-motion-sink-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+
+/* disclosure-unfold: the chevron turns; the content fades in below the summary. Closing is native and instant. */
+.mn-motion-disclosure > summary .mn-icon {
+  transition: transform var(--mn-motion-fast) var(--mn-easing-standard);
+}
+.mn-motion-disclosure[open] > :not(summary) {
+  animation: mn-motion-lift-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* tabs-switch: the underline changes by colour; the new panel fades in. Panels never slide. */
+.mn-motion-tabs .mn-tabs__tab {
+  transition: border-color var(--mn-motion-fast) var(--mn-easing-standard);
+}
+.mn-motion-tabs .mn-tabs__panel:not([hidden]) {
+  animation: mn-motion-fade-in var(--mn-motion-fast) var(--mn-easing-standard);
+}
+
+/* skeleton-loading: three bounded breaths while busy; loaded content fades in where the shapes were. */
+.mn-motion-skeleton .mn-skeleton {
+  animation: mn-motion-breath var(--mn-motion-pulse) var(--mn-easing-standard) 3;
+}
+.mn-motion-skeleton:not([aria-busy='true']) > :not(.mn-skeleton) {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* ======================================================================================================================
+   Progress and milestones
+   ==================================================================================================================== */
+
+/* try-progress-step: colours transition; the current step's taller size changes at once. */
+.mn-motion-try-step .mn-try-progress__step {
+  transition:
+    background-color var(--mn-motion-standard) var(--mn-easing-standard),
+    border-color var(--mn-motion-standard) var(--mn-easing-standard);
+}
+
+/* practice-week-fill: day marks fade in left to right, one stagger apart, capped at six steps. */
+.mn-motion-practice-week .mn-practice-week__day [data-part='mark'] {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter) backwards;
+}
+.mn-motion-practice-week .mn-practice-week__day:nth-child(2) [data-part='mark'] {
+  animation-delay: var(--mn-motion-stagger);
+}
+.mn-motion-practice-week .mn-practice-week__day:nth-child(3) [data-part='mark'] {
+  animation-delay: calc(var(--mn-motion-stagger) * 2);
+}
+.mn-motion-practice-week .mn-practice-week__day:nth-child(4) [data-part='mark'] {
+  animation-delay: calc(var(--mn-motion-stagger) * 3);
+}
+.mn-motion-practice-week .mn-practice-week__day:nth-child(5) [data-part='mark'] {
+  animation-delay: calc(var(--mn-motion-stagger) * 4);
+}
+.mn-motion-practice-week .mn-practice-week__day:nth-child(6) [data-part='mark'] {
+  animation-delay: calc(var(--mn-motion-stagger) * 5);
+}
+.mn-motion-practice-week .mn-practice-week__day:nth-child(n + 7) [data-part='mark'] {
+  animation-delay: calc(var(--mn-motion-stagger) * 6);
+}
+
+/* skill-map-focus: the current node's mark fades in; focus rings settle out to their offset. */
+.mn-motion-skill-map .mn-skill-map__node {
+  transition:
+    outline-offset var(--mn-motion-fast) var(--mn-easing-standard),
+    border-color var(--mn-motion-fast) var(--mn-easing-standard);
+}
+.mn-motion-skill-map .mn-skill-map__node:not(:focus-visible) {
+  outline-offset: 0;
+}
+.mn-motion-skill-map .mn-skill-map__node[data-state='current'] .mn-skill-map__status {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* milestone: the card fades in; the emblem rises and settles once after it. Continue fades the card out. */
+.mn-motion-milestone {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+.mn-motion-milestone .mn-milestone__emblem {
+  animation: mn-motion-rise-in var(--mn-motion-panel) var(--mn-easing-enter) backwards;
+  animation-delay: var(--mn-motion-stagger);
+}
+.mn-motion-milestone[data-presence='closing'] {
+  animation: mn-motion-fade-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+
+/* ======================================================================================================================
+   Notices, selection, paged scores, hints, playback and the practice log
+   ==================================================================================================================== */
+
+/* banner-enter: the page is already laid out for the banner, so it only fades in place. Dismiss removes it at once. */
+.mn-motion-banner {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* bulk-tray-enter: the "3 selected" tray rises into place when the first row is ticked and sinks when cleared. */
+.mn-motion-bulk-tray:not([hidden]) {
+  animation: mn-motion-lift-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+.mn-motion-bulk-tray[data-presence='closing'] {
+  animation: mn-motion-sink-out var(--mn-motion-fast) var(--mn-easing-exit) forwards;
+}
+
+/* page-turn: the new page arrives from the side it was turned towards; the old page is hidden at once. */
+.mn-motion-page-turn .mn-score-pages__page[data-turn='next'] {
+  animation: mn-motion-turn-next var(--mn-motion-standard) var(--mn-easing-enter);
+}
+.mn-motion-page-turn .mn-score-pages__page[data-turn='previous'] {
+  animation: mn-motion-turn-previous var(--mn-motion-standard) var(--mn-easing-enter);
+}
+.mn-motion-page-turn:dir(rtl) .mn-score-pages__page[data-turn='next'] {
+  animation-name: mn-motion-turn-previous;
+}
+.mn-motion-page-turn:dir(rtl) .mn-score-pages__page[data-turn='previous'] {
+  animation-name: mn-motion-turn-next;
+}
+
+/* span-mark: the span bracket fades in on each change; it never travels between ends. */
+.mn-motion-span-mark .mn-staff__span {
+  animation: mn-motion-fade-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+
+/* hint-reveal: the hint text and the plate's highlight fade in together; a shown hint stays for the Question. */
+.mn-motion-hint-reveal .mn-hint__text:not([hidden]),
+.mn-motion-hint-reveal .mn-highlight {
+  animation: mn-motion-fade-in var(--mn-motion-fast) var(--mn-easing-enter);
+}
+
+/* playback-bar: the bar-scope cursor retargets to the sounding bar; it appears only after a press. */
+.mn-motion-playback-bar .mn-cursor [data-part='shape'] {
+  transition: transform var(--mn-motion-fast) var(--mn-easing-standard);
+}
+
+/* practice-log-entry: the renderer marks the entry just saved or restored with data-new; nothing else in the list moves. */
+.mn-motion-practice-log-entry .mn-practice-log__entry[data-new='true'] {
+  animation: mn-motion-fade-in var(--mn-motion-standard) var(--mn-easing-enter);
+}
+
+/* ---------- reduced motion: no press scale (the colour change still shows) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mn-motion-keypad-press .mn-keypad__key:active:not([aria-disabled='true']),
+  .mn-motion-keypad-press .mn-keypad__key[data-pressing='true'],
+  :is(.mn-motion-piano-press.mn-piano, .mn-motion-piano-press .mn-piano):not([data-echo='true']) .mn-piano__key:active,
+  :is(.mn-motion-piano-press.mn-piano, .mn-motion-piano-press .mn-piano):not([data-echo='true']) .mn-piano__key[data-state='pressed'],
+  .mn-motion-tap-hit .mn-tap-pad__target:active,
+  .mn-motion-tap-hit .mn-tap-pad__target[data-pressing='true'] {
+    transform: none;
+  }
+}

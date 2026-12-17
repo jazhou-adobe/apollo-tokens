@@ -1,6 +1,6 @@
 # Progress widgets
 
-How Music Notes shows where a learner is and how they are doing: the **Level picker** and **Trainer tile** before a Try, **Try progress** during it, the **Try result** with its **grade**, **Attempt rows** in History, the **practice week** with its gentle streak, rare **milestones**, the **skill map**, and **charts** for Statistics.
+How Music Notes shows where a learner is and how they are doing: the **Level picker**, **Trainer tile** and **theory card** before a Try, **Try progress** during it, the **Try result** with its **grade**, **Attempt rows** in History, the **practice week** with its gentle streak, the learner's own **practice log**, rare **milestones**, the **skill map**, and **charts** for Statistics.
 
 Shared rules:
 
@@ -88,6 +88,18 @@ The gentle streak: which days this week had practice.
 - Accessible as a list: "Monday, practised 15 minutes; Tuesday, not yet; …".
 - Junior: same, with a warmer summary ("3 days of practice this week"). Stand: not shown.
 
+## Practice log — `.mn-practice-log`
+
+The learner's own notes of instrument practice done away from the Trainers (coverage G-22). Per the brief ("Practice minutes"), a log entry **never** adds to practice minutes or the practice week: those count only time spent in Trainers. The widget says so in words every time it is shown, not in a tooltip.
+
+- Anatomy: `.mn-practice-log__title` ("Practice log"); `.mn-practice-log__note` (always visible, before the form: "For your own record. Logged practice doesn't change your practice minutes or this week's practice days; those count time in Trainers."); `.mn-practice-log__form` (a date, minutes as an `mn-number-stepper` 1–300, "What you practised" as an `mn-input` such as "D major scale, Minuet in G", an optional one-line note, and the primary "Add to log"); `.mn-practice-log__entries` (a list of `.mn-practice-log__entry`, newest first: date in words, minutes in `numeral-md` with "min", what was practised, and icon buttons "Edit entry, Thu 16 Oct" / "Delete entry, Thu 16 Oct"); `.mn-practice-log__total` ("Logged this week: 95 minutes. Not counted in practice minutes.").
+- `data-state` on the root: `empty` ("Nothing logged yet. Add the practice you do on your instrument, if you like to keep a record."), `ready`, `adding` (`aria-busy` on the form; the button keeps its label with a spinner), `invalid` (field errors naming the fix: "Enter minutes from 1 to 300."), `saved` (status line "Added to your log." and the new entry first, with focus left on the form), `saved-offline` ("Saved on this device. It will sync later."). Status words go in the log's own `role="status"` line. Deleting an entry says "Entry deleted." there with an Undo button; no dialog.
+- Tokens: `surface-panel` / `surface-panel-foreground`, `border`, `radius-md`, `density-inset`, `density-gap`; the note uses `muted` / `muted-foreground` with an info icon (shape and words, never colour alone); entries use `border` rules and `type-numeral-md-*` for minutes. No `cursor`, `highlight`, `correct` or `milestone`: logging earns nothing.
+- Never: XP, a badge for logging, a running streak, nudges to log more, a target in minutes. The log is never shown to a teacher unless the learner shares it (out of scope here).
+- **Accepts**: buttons, keyboard (Enter submits the form; the minutes stepper takes arrow keys).
+- Junior: minutes as chips (10, 15, 20, 30 min) instead of the stepper; "What you practised" optional; the note in one short sentence ("This is just for you. It doesn't change your practice days."). Stand: not shown.
+- **Never colour alone**: every state is words; the note has an icon.
+
 ## Milestone — `.mn-milestone`
 
 A rare celebration: a grade up (first A at a Level), a Level reached, a learner's own goal met for the first time.
@@ -104,10 +116,23 @@ The curriculum path: Trainers and Levels grouped by skill and exam grade.
 - Anatomy: `.mn-skill-map__group` (a skill or grade: "Reading notes", "Intervals", "AMEB Grade 2") holding `.mn-skill-map__node`s (one per Trainer Level, with emblem, name and `.mn-skill-map__status`). Nodes are joined by thin `border` rules in reading order; the map is a list, not a free graph.
 - Node `data-state`: `not-started` ("Not started", outline), `in-progress` ("Best: C", half-filled outline), `secure` ("Secure: A twice", filled `foreground` disc with ✓), `needs-review` ("Worth a review", `highlight` fill behind the node's status with a key-black arrow), `current` (`cursor` boundary: "You are here").
 - Never locked: every node opens its Trainer start. A suggested next node says "Suggested next".
-- A node opens its Trainer start, which holds the theory card for that skill.
+- A node opens its Trainer start, which holds the [theory card](#theory-card--mn-theory-card) for that skill; a node's "About this skill" link opens the same card in a sheet or popover without leaving the map.
 - **Accepts**: buttons, keyboard (tree navigation: arrows within a group, Tab between groups).
 - Junior: one group visible at a time, nodes larger. Stand: not shown.
 - **Never colour alone**: status words and shapes (outline, half, filled with ✓, arrow).
+
+## Theory card — `.mn-theory-card`
+
+One screen that explains a skill before practising it (coverage G-07): what the idea is, one small plate showing it, and the musical fact to remember. It sits on Trainer start (under the head, in a disclosure "About Intervals", open on the learner's first visit to that Trainer, closed afterwards) and opens from a skill-map node (the node's "About this skill" link opens the same card in a `bottom` sheet below `md`, a popover from `md`).
+
+- Anatomy: `.mn-theory-card__title` ("What's an Interval?"); optional `.mn-theory-card__grade` (an `mn-badge` "AMEB Grade 2 theory" when the skill maps to an exam grade); `.mn-theory-card__explain` (two or three sentences at `measure` in the teacher's voice, glossary words as written: "An Interval is the distance between two notes. Count the letter names from the lower note to the higher, both included: E up to C is a 6th."); `.mn-theory-card__plate` (a `<figure>` holding a small `mn-staff`, at most two bars, with an optional `mn-highlight` on the part being explained and a `figcaption` naming the fact: "E to C is a minor 6th up: 8 semitones."); optional `.mn-theory-card__listen` (for ear-training skills, the Question playback button "Play this Interval", hidden when the skill is silent); `.mn-theory-card__terms` (a `<dl>` of at most three glossary words used on the card, each a term and its meaning); `.mn-theory-card__actions` (on a skill-map node: "Open Intervals" to the Trainer start; on Trainer start the card has no action of its own, Start Try stays the page's primary).
+- Variants: `.mn-theory-card--inline` (Trainer start, inside an `mn-disclosure`; text, then the plate); `.mn-theory-card--sheet` (from a skill-map node, in a sheet or popover; title becomes the dialog name).
+- `data-state`: `open`, `collapsed` (inline only: the disclosure's summary "About Intervals" with `aria-expanded="false"`), `loading` (the plate as an `mn-skeleton` of shape `staff` with "Loading the example…"; text already shown), `error` (the text stays; the plate slot says "The example didn't load." with Try again).
+- Tokens: `surface-card` / `surface-card-foreground`, `border`, `radius-md`, `density-inset`; the plate on `score` with `score-foreground` ink; `highlight` / `highlight-foreground` only behind the highlighted part of the plate, always with its key-black ink arrow and a label; `.mn-crop-marks` frame the card (it is a proof of one idea).
+- One card per skill, one plate per card; no quiz, no score, no "mark as read".
+- **Accepts**: buttons, keyboard (the disclosure toggles with Enter or Space; Escape closes the sheet or popover).
+- Junior: two sentences at most, note names shown on the plate, terms list hidden; open by default every time until the learner closes it. Stand: shown collapsed on Trainer start (the stand screen starts with Level and route); when opened the plate is at Stand `staff-space`.
+- **Never colour alone**: the highlighted part always has the ink arrow and a label; the fact is in the caption in words.
 
 ## Chart — `.mn-chart`
 
@@ -121,8 +146,8 @@ Statistics and History figures: accuracy over time, time per Question, accuracy 
 
 ## Agent recipe
 
-1. Before a Try: `mn-trainer-tile` → Trainer start with `mn-level-picker`.
+1. Before a Try: `mn-trainer-tile` → Trainer start with `mn-theory-card` (collapsed after the first visit) and `mn-level-picker`.
 2. During: `mn-try-progress` in the Try bar; no running score unless turned on.
 3. After: `mn-try-result` with `mn-grade`, the explanation and the breakdown; `mn-milestone` only for rare events.
-4. Over time: `mn-attempt-row`s, `mn-practice-week`, `mn-chart` with a finding sentence and a table, and `mn-skill-map`.
+4. Over time: `mn-attempt-row`s, `mn-practice-week`, `mn-chart` with a finding sentence and a table, and `mn-skill-map`. Instrument practice outside Trainers goes in `mn-practice-log`, which never feeds `mn-practice-week` or practice minutes.
 5. No rankings, no loss copy, no locks.

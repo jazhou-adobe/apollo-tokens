@@ -5,7 +5,7 @@ Read [brief.md](brief.md) first; it outranks everything else. The full screen-bu
 ## Building a screen
 
 1. Name the actor (child, teen exam student, adult learner, teacher), the goal and the setting (desk, in hand, on a music stand). Pick one blueprint from `patterns/` (learner, teacher or system).
-2. Set `data-theme` on `<html>` only: `music-notes-light` (default) or `music-notes-dark`. Add `data-knob="junior"` for children 7–12 or `data-knob="stand"` when the device sits on a music stand, never both. Put `data-density="compact"` on teacher pages only, never on a Try or a learner page.
+2. Set `data-theme` on `<html>` only: the owner's default for new sub-apps is the `music-notes-pop-up-score` world (Recital programme colours; `data-palette` picks `night`, `conservatoire` or `original`); the core themes are `music-notes-light` (the preview's default) and `music-notes-dark`. Add `data-knob="junior"` for children 7–12 or `data-knob="stand"` when the device sits on a music stand, never both. Put `data-density="compact"` on teacher pages only, never on a Try or a learner page.
 3. Compose from `.mn-*` components and the music, progress and teacher widgets (`components/*.md`, live at `/design`). Use only classes in the Class index; state goes on ARIA or `data-*` attributes, never on a class. Never hand-roll a staff, keypad, piano, meter, tap pad, dialog, menu or chart.
 4. Use semantic tokens (`--mn-*` or the Tailwind bridge's semantic utilities) only. No hex, colour functions, px/rem/ms literals, unitless weights or line heights, raw easings, Tailwind arbitrary values or palette utilities outside `tokens/`. No `background-clip: text`, no `backdrop-filter`.
 5. Three inks, one job each: key black is the music and the type, `cursor` (cyan) is where the learner is now, `highlight` (yellow) is what to look at and always sits under an ink mark. `correct` and `incorrect` always carry a ✓ or ✗ mark and words; `listening` is live mic or MIDI only; `milestone` is a rare celebration only; `incorrect` is never `destructive`.
@@ -21,7 +21,9 @@ A new or retired world touches `tokens/worlds/<slug>.{json,css}`, `WORLD_FILES` 
 
 ## Checks before you hand off
 
-Run `npm run check` (validator, its tests, type check, build). Then open the changed pages at `http://localhost:3400/music-notes/design` in Light and Dark, with each knob, at desk and phone widths, by keyboard and with reduced motion.
+Run `npm run check` (validator, its tests, type check, build). Then open the changed pages at `http://localhost:3400/music-notes/design` (and `/design/specs`, `/design/pages`, `/design/behavior`, `/design/motion` when you change the JSON specs) in Light, Dark and Pop-up Score, with each knob, at desk and phone widths, by keyboard and with reduced motion.
+
+Machine-readable specs live beside the docs and must change with them: `components/specs/*.json` (one per family), `components/controllers.json`, `components/motion.json`, `patterns/page-structures.json`, all typed by `preview/spec-types.ts`. Adopting the system in a sub-app: `governance.md` → Adoption guidance and `.skills/apply-apollo-theme` at the repository root.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

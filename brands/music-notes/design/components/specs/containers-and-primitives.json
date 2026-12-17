@@ -1,0 +1,2713 @@
+{
+  "$description": "Machine-readable specs for components/containers-and-primitives.md: containers, ornaments, actions and primitives. Selectors and bindings follow preview/music-notes-components.css; the focus ring is the global :focus-visible rule in app/globals.css.",
+  "family": "Containers and primitives",
+  "components": [
+    {
+      "id": "card",
+      "name": "Card",
+      "category": "container",
+      "summary": "One self-contained object a person scans on its own: a Question, a Trainer tile body, an Attempt detail, a student.",
+      "element": "article | div | li",
+      "className": "mn-card",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-card",
+          "required": true,
+          "description": "The flat proof-sheet surface; positioned so a stretched heading link and crop marks sit against it."
+        },
+        {
+          "part": "crop-marks",
+          "selector": ".mn-card > .mn-crop-marks",
+          "required": false,
+          "description": "Four corner marks outside the card; first child; only on a Question card, a Try result, a milestone or a sign-in card."
+        },
+        {
+          "part": "head",
+          "selector": ".mn-card__head",
+          "required": false,
+          "description": "Heading row: heading, optional meta line, optional badge, and the check icon when selected."
+        },
+        {
+          "part": "heading",
+          "selector": ".mn-card__head > :first-child",
+          "required": false,
+          "description": "The h2–h4 naming the object; grows to fill the row."
+        },
+        {
+          "part": "meta",
+          "selector": ".mn-card__head > p",
+          "required": false,
+          "description": "One line of secondary facts (\"Level 2 · 10 Questions\"), wrapped onto its own line under the heading."
+        },
+        {
+          "part": "link",
+          "selector": ".mn-card__head a",
+          "required": false,
+          "description": "The heading link, stretched over the whole card so the card is one tab stop."
+        },
+        {
+          "part": "selected-mark",
+          "selector": ".mn-card[aria-current=\"true\"] .mn-card__head > .mn-icon",
+          "required": false,
+          "description": "Check icon that pairs with the heavy boundary when the card is the chosen one."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-card__body",
+          "required": false,
+          "description": "Content: copy, a plate, a stat row, a table."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-card__actions",
+          "required": false,
+          "description": "Action row; at most one primary button; sits above the stretched link."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "as",
+          "type": "enum",
+          "values": [
+            "article",
+            "div",
+            "li"
+          ],
+          "default": "article",
+          "required": false,
+          "dom": "Root element",
+          "description": "Element carrying .mn-card.",
+          "rules": [
+            "article for an object that stands alone; li when the card is an item in a shelf list; div inside a larger object."
+          ]
+        },
+        {
+          "name": "title",
+          "type": "node",
+          "required": false,
+          "dom": "Child h2–h4 as the first child of .mn-card__head",
+          "description": "Names the object.",
+          "rules": [
+            "Name the object, not the action (\"Intervals\", not \"Start\")."
+          ]
+        },
+        {
+          "name": "headingLevel",
+          "type": "enum",
+          "values": [
+            "2",
+            "3",
+            "4"
+          ],
+          "default": "3",
+          "required": false,
+          "dom": "Tag of the heading: h2, h3 or h4",
+          "description": "Heading level that fits the page outline.",
+          "rules": [
+            "Never skip a level relative to the surrounding section."
+          ]
+        },
+        {
+          "name": "meta",
+          "type": "node",
+          "required": false,
+          "dom": "Child p inside .mn-card__head",
+          "description": "Secondary facts in one line."
+        },
+        {
+          "name": "badge",
+          "type": "node",
+          "required": false,
+          "dom": "Child .mn-badge inside .mn-card__head",
+          "description": "One status word with an icon (\"Assigned\", \"Due Friday\").",
+          "rules": [
+            "At most one badge; never a reward badge."
+          ]
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "href of an <a> wrapping the heading text",
+          "description": "Makes the whole card open the object.",
+          "rules": [
+            "The link text is the heading; the card never also has an onClick.",
+            "Actions in .mn-card__actions stay separate buttons with their own names."
+          ]
+        },
+        {
+          "name": "current",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-current=\"true\" on the root, plus a check .mn-icon in the head",
+          "description": "Marks the chosen card in a set (the selected student, the chosen Trainer).",
+          "rules": [
+            "Always with the check icon; never colour alone; never cyan."
+          ]
+        },
+        {
+          "name": "cropped",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "Empty span.mn-crop-marks[aria-hidden=\"true\"] as the first child",
+          "description": "Proof-sheet corner ornament.",
+          "rules": [
+            "At most one crop-marked container per screen region.",
+            "Never in every card of a list."
+          ]
+        },
+        {
+          "name": "actions",
+          "type": "node",
+          "required": false,
+          "dom": "Child div.mn-card__actions holding .mn-button / .mn-icon-button",
+          "description": "What the person can do with this object.",
+          "rules": [
+            "At most one primary button."
+          ]
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "dom": "Child div.mn-card__body",
+          "description": "Card content."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-busy=\"true\" on the root, with skeleton children and a visible \"Loading…\" line",
+          "description": "The card is loading its content."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "root",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "hover on a linked card (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "aria-current=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-heavy",
+          "when": "aria-current=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "heading link :focus-visible (:has)"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "heading link :focus-visible (:has)"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "heading link :focus-visible (:has)"
+        },
+        {
+          "part": "head",
+          "property": "row-gap",
+          "token": "space-1"
+        },
+        {
+          "part": "head",
+          "property": "column-gap",
+          "token": "space-3"
+        },
+        {
+          "part": "body",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "crop-marks",
+          "property": "background-color",
+          "token": "foreground"
+        },
+        {
+          "part": "crop-marks",
+          "property": "height (rule thickness)",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "crop-marks",
+          "property": "offset outside the corner",
+          "token": "space-2"
+        },
+        {
+          "part": "crop-marks",
+          "property": "mark length",
+          "token": "space-3"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Thin border boundary on surface-card; no shadow."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over a linked card (fine pointer only)",
+          "visual": "Boundary thickens to border-width-thick; inset trimmed so content never moves."
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus on the heading link",
+          "visual": "Focus ring drawn around the whole card."
+        },
+        {
+          "id": "selected",
+          "trigger": "The card is the chosen one in a set",
+          "visual": "Heavy foreground boundary plus a check icon in the head.",
+          "aria": "aria-current=\"true\""
+        },
+        {
+          "id": "loading",
+          "trigger": "Content is loading",
+          "visual": "Skeleton rows in the body shape, visible \"Loading…\" words.",
+          "aria": "aria-busy=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Larger inset and gap through density-inset and density-gap; cards keep crop marks.",
+        "stand": "Unchanged; only the Question card is used mid-Try, and it keeps its crop marks while all other crop marks hide."
+      },
+      "a11y": [
+        "The heading link is the only tab stop for a linked card; trailing actions are separate, named buttons.",
+        "Selected is aria-current=\"true\" with a check icon and a heavy boundary, never colour alone.",
+        "Focus ring wraps the whole card when the stretched link has focus.",
+        "Crop marks are aria-hidden and carry no meaning."
+      ],
+      "usage": {
+        "do": [
+          "Use one card per self-contained object.",
+          "Stretch the heading link when the whole card opens the object.",
+          "Give every card that holds data a loading, empty and error state."
+        ],
+        "dont": [
+          "Nest cards more than one level deep.",
+          "Crop-mark every card in a list.",
+          "Use cyan, highlight or a side stripe to mark a selected card.",
+          "Add a shadow to a card that is not sticky."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "crop-marks",
+      "name": "Crop marks",
+      "category": "content",
+      "summary": "The proof's ornament: four L-shaped corner marks just outside a container.",
+      "element": "span",
+      "className": "mn-crop-marks",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-crop-marks",
+          "required": true,
+          "description": "Empty, absolutely positioned element covering the container plus the crop reach; draws eight short rules as solid background layers."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "host",
+          "type": "enum",
+          "values": [
+            "card",
+            "panel",
+            "question",
+            "try-result",
+            "milestone",
+            "sign-in"
+          ],
+          "default": "card",
+          "required": false,
+          "dom": "Parent element carrying the marks (the marks are its first child)",
+          "description": "Which container is framed.",
+          "rules": [
+            "At most one crop-marked container per screen region.",
+            "The host must be positioned (mn-card and mn-panel are)."
+          ]
+        },
+        {
+          "name": "ariaHidden",
+          "type": "boolean",
+          "default": true,
+          "required": true,
+          "dom": "aria-hidden=\"true\" on the root",
+          "description": "Hides the ornament from assistive technology.",
+          "rules": [
+            "Always true; crop marks carry no meaning."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color (rules)",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "rule thickness",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "offset from the corner",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "rule length",
+          "token": "space-3"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "Host rendered",
+          "visual": "Four L-shaped ink marks just outside the corners."
+        },
+        {
+          "id": "hidden-in-stand",
+          "trigger": "data-knob=\"stand\" on the root, host is not the Question",
+          "visual": "display none; nothing extra to read at distance."
+        }
+      ],
+      "knobs": {
+        "junior": "Keeps them.",
+        "stand": "Keeps them on the Question card only; hidden everywhere else."
+      },
+      "a11y": [
+        "aria-hidden=\"true\"; never focusable; pointer-events none.",
+        "Never signals state; result, selection and errors use marks and words elsewhere."
+      ],
+      "usage": {
+        "do": [
+          "Frame the Question card, the Try result, a milestone or a sign-in panel.",
+          "Let a world restyle them (cut-paper edges) through tokens."
+        ],
+        "dont": [
+          "Use more than one per screen region.",
+          "Use them to mean selected, correct or new.",
+          "Place them on every card in a list."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "register-mark",
+      "name": "Register mark",
+      "category": "content",
+      "summary": "A circle with a cross-hair at a section opening: beside a page title or a shelf heading.",
+      "element": "svg",
+      "className": "mn-register-mark",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-register-mark",
+          "required": true,
+          "description": "Inline SVG: one circle and a cross-hair, stroked in currentColor."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "placement",
+          "type": "enum",
+          "values": [
+            "page-head",
+            "shelf-head"
+          ],
+          "default": "shelf-head",
+          "required": false,
+          "dom": "Parent: .mn-page__head or .mn-shelf__head",
+          "description": "Where the section opens.",
+          "rules": [
+            "One per section opening."
+          ]
+        },
+        {
+          "name": "ariaHidden",
+          "type": "boolean",
+          "default": true,
+          "required": true,
+          "dom": "aria-hidden=\"true\" focusable=\"false\" on the svg",
+          "description": "Decorative."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "Section opening rendered",
+          "visual": "Ink register mark before the heading."
+        },
+        {
+          "id": "hidden-in-stand",
+          "trigger": "data-knob=\"stand\", inside .mn-question",
+          "visual": "display none during a Try."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Hidden during a Try."
+      },
+      "a11y": [
+        "aria-hidden; never focusable; never the only cue for anything."
+      ],
+      "usage": {
+        "do": [
+          "Place one beside a page title or a shelf heading."
+        ],
+        "dont": [
+          "Use it as a bullet, list marker, or status.",
+          "Use more than one per section opening."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "panel",
+      "name": "Panel",
+      "category": "container",
+      "summary": "A major section or workspace: the Question area, a settings group, a teacher's student detail.",
+      "element": "section | div",
+      "className": "mn-panel",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-panel",
+          "required": true,
+          "description": "Bounded workspace surface; positioned for crop marks."
+        },
+        {
+          "part": "crop-marks",
+          "selector": ".mn-panel > .mn-crop-marks",
+          "required": false,
+          "description": "Optional corner marks; first child."
+        },
+        {
+          "part": "head",
+          "selector": ".mn-panel__head",
+          "required": true,
+          "description": "Heading with optional description on the start side, optional toolbar on the end side."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-panel__body",
+          "required": true,
+          "description": "The workspace content."
+        },
+        {
+          "part": "foot",
+          "selector": ".mn-panel__foot",
+          "required": false,
+          "description": "Actions or summary under a thin rule."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "as",
+          "type": "enum",
+          "values": [
+            "section",
+            "div"
+          ],
+          "default": "section",
+          "required": false,
+          "dom": "Root element",
+          "description": "Element carrying .mn-panel.",
+          "rules": [
+            "section with an accessible name from its heading when it is a page region."
+          ]
+        },
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "h2/h3 inside .mn-panel__head",
+          "description": "Names the workspace."
+        },
+        {
+          "name": "description",
+          "type": "node",
+          "required": false,
+          "dom": "p after the heading inside .mn-panel__head",
+          "description": "One sentence on what the workspace is for."
+        },
+        {
+          "name": "toolbar",
+          "type": "node",
+          "required": false,
+          "dom": "Child of .mn-panel__head after the heading block",
+          "description": "Compact actions (icon buttons, a filter).",
+          "rules": [
+            "Ghost or icon buttons only; the primary action goes in the foot."
+          ]
+        },
+        {
+          "name": "foot",
+          "type": "node",
+          "required": false,
+          "dom": "Child div.mn-panel__foot",
+          "description": "Primary action or totals."
+        },
+        {
+          "name": "cropped",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "span.mn-crop-marks first child",
+          "description": "Proof ornament."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-busy=\"true\" on the root",
+          "description": "The workspace is loading."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "head",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "body",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "foot",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "foot",
+          "property": "padding-block-start",
+          "token": "space-3"
+        },
+        {
+          "part": "foot",
+          "property": "border-block-start-color",
+          "token": "border"
+        },
+        {
+          "part": "foot",
+          "property": "border-block-start-width",
+          "token": "border-width-thin"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Surface-panel fill with a thin border."
+        },
+        {
+          "id": "loading",
+          "trigger": "Content loading",
+          "visual": "Skeletons in the body; visible loading words.",
+          "aria": "aria-busy=\"true\""
+        },
+        {
+          "id": "error",
+          "trigger": "Content failed",
+          "visual": "An .mn-alert in the body saying what still works."
+        }
+      ],
+      "knobs": {
+        "junior": "Larger inset and gap through density tokens.",
+        "stand": "Larger inset and gap through density tokens."
+      },
+      "a11y": [
+        "A section panel is labelled by its heading (aria-labelledby).",
+        "Toolbar icon buttons name what they act on."
+      ],
+      "usage": {
+        "do": [
+          "Use for the main workspace of a page region.",
+          "Put the region primary action in the foot."
+        ],
+        "dont": [
+          "Nest a panel in a panel.",
+          "Use a panel for a single object (use a card)."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "shelf",
+      "name": "Shelf",
+      "category": "container",
+      "summary": "A labelled collection: Trainer tiles, recent Attempts, students, assignments.",
+      "element": "section",
+      "className": "mn-shelf",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-shelf",
+          "required": true,
+          "description": "Shelf surface holding a head and a list."
+        },
+        {
+          "part": "head",
+          "selector": ".mn-shelf__head",
+          "required": true,
+          "description": "Heading with optional register mark and optional filter or sort."
+        },
+        {
+          "part": "register-mark",
+          "selector": ".mn-shelf__head > .mn-register-mark",
+          "required": false,
+          "description": "Section-opening ornament."
+        },
+        {
+          "part": "items",
+          "selector": ".mn-shelf__items",
+          "required": true,
+          "description": "An unstyled list laid out as an auto-filling grid of cards."
+        },
+        {
+          "part": "empty",
+          "selector": ".mn-shelf > .mn-empty-state",
+          "required": false,
+          "description": "Shown instead of the list when there are no items."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "h2/h3 inside .mn-shelf__head",
+          "description": "Names the collection."
+        },
+        {
+          "name": "tools",
+          "type": "node",
+          "required": false,
+          "dom": "Children of .mn-shelf__head after the heading",
+          "description": "Filter chips, sort select or a \"See all\" link."
+        },
+        {
+          "name": "items",
+          "type": "list",
+          "required": false,
+          "dom": "ul.mn-shelf__items of li children (usually .mn-card)",
+          "description": "The collection."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-busy=\"true\" on the root with skeleton items",
+          "description": "Loading state."
+        },
+        {
+          "name": "emptyState",
+          "type": "node",
+          "required": true,
+          "dom": ".mn-empty-state replacing .mn-shelf__items",
+          "description": "What shows with no items.",
+          "rules": [
+            "Every shelf has an empty state: what is missing, why it matters, one action."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-shelf"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-shelf-foreground"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "head",
+          "property": "row-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "head",
+          "property": "column-gap",
+          "token": "space-3"
+        },
+        {
+          "part": "items",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "items",
+          "property": "min column width (× 4)",
+          "token": "space-16"
+        }
+      ],
+      "states": [
+        {
+          "id": "populated",
+          "trigger": "Items loaded",
+          "visual": "Grid of item cards."
+        },
+        {
+          "id": "loading",
+          "trigger": "Items loading",
+          "visual": "Skeleton cards in the grid shape with visible words.",
+          "aria": "aria-busy=\"true\""
+        },
+        {
+          "id": "empty",
+          "trigger": "No items",
+          "visual": "Dashed empty state with one action."
+        },
+        {
+          "id": "error",
+          "trigger": "Items failed to load",
+          "visual": "An .mn-alert with a retry action."
+        }
+      ],
+      "knobs": {
+        "junior": "Larger gaps; fewer columns as cards grow.",
+        "stand": "Not used during a Try."
+      },
+      "a11y": [
+        "A section labelled by its heading; items are a real list so counts are announced.",
+        "Loading uses aria-busy plus visible words."
+      ],
+      "usage": {
+        "do": [
+          "Group like items under one heading.",
+          "Show loading, empty and error states."
+        ],
+        "dont": [
+          "Scroll a shelf sideways.",
+          "Leave a shelf blank when it has no items."
+        ]
+      },
+      "controllers": [
+        "data-load"
+      ]
+    },
+    {
+      "id": "tray",
+      "name": "Tray",
+      "category": "container",
+      "summary": "Temporary tools or actions: shortcut hints, the assignment summary bar, the settings save bar.",
+      "element": "div",
+      "className": "mn-tray",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-tray",
+          "required": true,
+          "description": "A bar with a label and compact actions; optionally sticky."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-tray__label",
+          "required": true,
+          "description": "What the tray is about (\"3 students selected\", \"Unsaved changes\")."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-tray__actions",
+          "required": false,
+          "description": "Compact action group, including an optional dismiss."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Child span.mn-tray__label",
+          "description": "The tray summary."
+        },
+        {
+          "name": "actions",
+          "type": "node",
+          "required": false,
+          "dom": "Child div.mn-tray__actions",
+          "description": "Compact buttons.",
+          "rules": [
+            "At most one primary button."
+          ]
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-sticky=\"true\" on the root",
+          "description": "Sticks to the bottom of the scroll area.",
+          "rules": [
+            "Never covers the plate; never sticky on a Try screen."
+          ]
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "An .mn-icon-button aria-label=\"Close\" in .mn-tray__actions",
+          "description": "The person can close it."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-tray"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-tray-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "row-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-raised",
+          "when": "data-sticky=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "box-shadow",
+          "token": "elevation-raised",
+          "when": "data-sticky=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "inset-block-end",
+          "token": "space-2",
+          "when": "data-sticky=\"true\""
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "label",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "inline",
+          "trigger": "Rendered in flow",
+          "visual": "Bordered bar in the layout."
+        },
+        {
+          "id": "sticky",
+          "trigger": "data-sticky=\"true\"",
+          "visual": "Sticks above the bottom edge with raised elevation."
+        },
+        {
+          "id": "saving",
+          "trigger": "Primary action running",
+          "visual": "Primary button busy (\"Saving…\").",
+          "aria": "aria-busy=\"true\" on the button"
+        }
+      ],
+      "knobs": {
+        "junior": "Rows grow with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "The label is plain text read before the actions.",
+        "A sticky tray never hides focused content: pages set scroll padding."
+      ],
+      "usage": {
+        "do": [
+          "Use for a save bar or a selection summary."
+        ],
+        "dont": [
+          "Put permanent content or main navigation in a tray.",
+          "Let a tray cover the plate."
+        ]
+      },
+      "controllers": [
+        "form-submit",
+        "table-selection"
+      ]
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "category": "action",
+      "summary": "Runs an action: the one main action in a region, its alternative, a quiet toolbar action, or a destructive one.",
+      "element": "button | a",
+      "className": "mn-button",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-button",
+          "required": true,
+          "description": "The control; variant modifiers .mn-button--secondary, .mn-button--ghost, .mn-button--destructive."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-button__icon",
+          "required": false,
+          "description": "Leading .mn-icon; the cross on destructive, the check when a toggle is pressed."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-button > span",
+          "required": true,
+          "description": "Verb-first text naming the result."
+        },
+        {
+          "part": "kbd",
+          "selector": ".mn-button .mn-kbd",
+          "required": false,
+          "description": "Shortcut cap (\"↵\") after the label; hidden on touch and under Junior."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "primary",
+            "secondary",
+            "ghost",
+            "destructive"
+          ],
+          "default": "primary",
+          "required": false,
+          "dom": "Class: none (primary), mn-button--secondary, mn-button--ghost, mn-button--destructive",
+          "description": "Visual weight and job.",
+          "rules": [
+            "One primary per region.",
+            "Destructive names the object and carries the cross icon."
+          ]
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm",
+            "lg"
+          ],
+          "default": "default",
+          "required": false,
+          "dom": "data-size on the root (omitted for default)",
+          "description": "Target size.",
+          "rules": [
+            "sm keeps button-min-target on learner pages, Junior and Stand; only inside [data-density=\"compact\"] does it drop to control-size-sm."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Text content of the inner span",
+          "description": "What happens.",
+          "rules": [
+            "Verb-first and names the result (\"Save assignment\", \"Next Question\"); never \"OK\", \"Yes\" or \"Submit\"."
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "dom": "Leading svg.mn-icon.mn-button__icon",
+          "description": "Optional icon before the label.",
+          "rules": [
+            "An IconName from preview/components/Icon.tsx.",
+            "Decorative: aria-hidden."
+          ]
+        },
+        {
+          "name": "kbd",
+          "type": "string",
+          "required": false,
+          "dom": "Trailing kbd.mn-kbd",
+          "description": "Shortcut hint (\"↵\").",
+          "rules": [
+            "Never the only way to learn the action."
+          ]
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "Renders <a class=\"mn-button\" href> instead of <button>",
+          "description": "Navigation styled as a button.",
+          "rules": [
+            "Use an anchor only when it navigates; never for an action."
+          ]
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "values": [
+            "button",
+            "submit",
+            "reset"
+          ],
+          "default": "button",
+          "required": false,
+          "dom": "type attribute on <button>",
+          "description": "Form behaviour."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "dom": "aria-pressed on the root; check icon when true",
+          "description": "Makes it a toggle button.",
+          "rules": [
+            "The label stays fixed; only aria-pressed and the check change."
+          ]
+        },
+        {
+          "name": "disabledReason",
+          "type": "string",
+          "required": false,
+          "dom": "aria-disabled=\"true\" and aria-describedby pointing at visible reason text",
+          "description": "Disabled with a reason.",
+          "rules": [
+            "Never disable without a visible reason; prefer aria-disabled so it stays focusable."
+          ]
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-busy=\"true\" on the root and the label changes to the ongoing verb (\"Saving…\")",
+          "description": "Work in progress."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "primary"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "primary-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "primary"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "min-inline-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "density-control-padding-block"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-control-padding-inline"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "secondary",
+          "when": "variant=secondary"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "secondary-foreground",
+          "when": "variant=secondary"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "secondary-foreground",
+          "when": "variant=secondary"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground",
+          "when": "variant=ghost"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "accent",
+          "when": "variant=ghost, hover"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "accent-foreground",
+          "when": "variant=ghost, hover"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "destructive",
+          "when": "variant=destructive"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "destructive-foreground",
+          "when": "variant=destructive"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "variant=destructive"
+        },
+        {
+          "part": "root",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thin",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "text-underline-offset",
+          "token": "space-1",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "transform (scale)",
+          "token": "press-scale",
+          "when": ":active"
+        },
+        {
+          "part": "root",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "root",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "aria-pressed=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "opacity",
+          "token": "opacity-disabled",
+          "when": "aria-disabled=\"true\" or :disabled"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-1",
+          "when": "data-size=\"sm\""
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-3",
+          "when": "data-size=\"sm\""
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "control-size-sm",
+          "when": "data-size=\"sm\" inside [data-density=\"compact\"]"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "control-size-lg",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-6",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-lg-size",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "icon",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "icon",
+          "property": "margin-inline-start (negative)",
+          "token": "space-1"
+        },
+        {
+          "part": "kbd",
+          "property": "margin-inline-start",
+          "token": "space-1"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Filled by variant; thin boundary."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over (fine pointer)",
+          "visual": "Label underlines as well as colour; ghost gains the accent fill."
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Focus ring at focus-ring-width, offset focus-ring-offset."
+        },
+        {
+          "id": "pressed-active",
+          "trigger": "Pointer or key down",
+          "visual": "Scales to press-scale on motion-fast."
+        },
+        {
+          "id": "toggled",
+          "trigger": "Toggle button turned on",
+          "visual": "Thick boundary and a check icon; label unchanged.",
+          "aria": "aria-pressed=\"true\""
+        },
+        {
+          "id": "disabled",
+          "trigger": "Action unavailable",
+          "visual": "opacity-disabled, not-allowed cursor, visible reason beside it.",
+          "aria": "aria-disabled=\"true\" aria-describedby=\"<reason id>\""
+        },
+        {
+          "id": "busy",
+          "trigger": "Action running",
+          "visual": "Progress cursor; label reads the ongoing verb (\"Saving…\").",
+          "aria": "aria-busy=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "button-min-target rises to the Junior target, so every size grows; the kbd cap hides.",
+        "stand": "button-min-target rises; the primary Try action (\"Next Question\") also answers to pedal keys (Space, Return)."
+      },
+      "a11y": [
+        "Native <button>; Enter and Space activate on release (APG Button).",
+        "Disabled keeps focus via aria-disabled with the reason linked by aria-describedby.",
+        "Busy sets aria-busy and changes the words; the spinner is never the only cue.",
+        "Toggles use aria-pressed with a fixed label and a check icon."
+      ],
+      "usage": {
+        "do": [
+          "One primary per region.",
+          "Name the result: \"Delete assignment\", \"Next Question\".",
+          "Show \"Saving…\" with aria-busy while work runs."
+        ],
+        "dont": [
+          "Use a button as an answer key (use the keypad).",
+          "Use cursor, highlight, correct, incorrect, listening or milestone as a button fill.",
+          "Write \"OK\", \"Yes\" or \"Submit\".",
+          "Disable a button without saying why."
+        ]
+      },
+      "controllers": [
+        "async-action",
+        "toggle-button",
+        "form-submit",
+        "leave-guard",
+        "clipboard-copy",
+        "onboarding-steps"
+      ]
+    },
+    {
+      "id": "icon-button",
+      "name": "Icon button",
+      "category": "action",
+      "summary": "A square button holding one icon, named for what it acts on: \"Replay the notes\", \"More actions for Maya\", \"Close\".",
+      "element": "button",
+      "className": "mn-icon-button",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-icon-button",
+          "required": true,
+          "description": "Square ghost button at the current target size."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-icon-button > .mn-icon",
+          "required": true,
+          "description": "The one icon; aria-hidden."
+        },
+        {
+          "part": "tooltip",
+          "selector": ".mn-icon-button + .mn-tooltip",
+          "required": false,
+          "description": "Label tooltip repeating the aria-label on hover and focus (fine pointer)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "aria-label on the root (and title / a label tooltip)",
+          "description": "Names the action and its object.",
+          "rules": [
+            "Names what it acts on: \"More actions for Maya\", not \"More\"."
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": true,
+          "dom": "Child svg.mn-icon",
+          "description": "The pictogram.",
+          "rules": [
+            "An IconName from preview/components/Icon.tsx."
+          ]
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm"
+          ],
+          "default": "default",
+          "required": false,
+          "dom": "data-size on the root",
+          "description": "Target size.",
+          "rules": [
+            "sm drops to control-size-sm only inside [data-density=\"compact\"]; elsewhere it stays at button-min-target."
+          ]
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "required": false,
+          "dom": "aria-expanded and aria-haspopup=\"menu\" when it opens a menu",
+          "description": "Menu or toggletip trigger state."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "disabled attribute",
+          "description": "Unavailable."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "accent",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "accent-foreground",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "transform (scale)",
+          "token": "press-scale",
+          "when": ":active"
+        },
+        {
+          "part": "root",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "root",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "aria-expanded=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "opacity",
+          "token": "opacity-disabled",
+          "when": ":disabled"
+        },
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "control-size-sm",
+          "when": "data-size=\"sm\" inside [data-density=\"compact\"]"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "control-size-sm",
+          "when": "data-size=\"sm\" inside [data-density=\"compact\"]"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "icon",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "icon",
+          "property": "block-size",
+          "token": "icon-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Transparent ghost square with the icon."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over (fine pointer)",
+          "visual": "Accent fill and a border boundary."
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Focus ring."
+        },
+        {
+          "id": "pressed-active",
+          "trigger": "Pointer or key down",
+          "visual": "Scales to press-scale."
+        },
+        {
+          "id": "expanded",
+          "trigger": "Its menu or toggletip is open",
+          "visual": "Foreground boundary.",
+          "aria": "aria-expanded=\"true\""
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "opacity-disabled.",
+          "aria": "disabled"
+        }
+      ],
+      "knobs": {
+        "junior": "Grows with button-min-target.",
+        "stand": "Grows with button-min-target; never the primary Try action."
+      },
+      "a11y": [
+        "aria-label names the action and its object.",
+        "Paired label tooltip is aria-hidden (repeats the name); touch never relies on it.",
+        "Menu triggers carry aria-haspopup, aria-expanded and aria-controls."
+      ],
+      "usage": {
+        "do": [
+          "Use for toolbar, row overflow and Close.",
+          "Pair with a label tooltip."
+        ],
+        "dont": [
+          "Use for an answer or the primary Try action.",
+          "Leave it unnamed or named only \"More\"."
+        ]
+      },
+      "controllers": [
+        "async-action",
+        "menu-button",
+        "tooltip"
+      ]
+    },
+    {
+      "id": "icon",
+      "name": "Icon",
+      "category": "content",
+      "summary": "An inline SVG pictogram drawn in currentColor; the ✓ and ✗ result glyphs are icons used by result marks.",
+      "element": "svg",
+      "className": "mn-icon",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-icon",
+          "required": true,
+          "description": "Inline svg sized to icon-size, stroked or filled in currentColor."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "Path data chosen by name",
+          "description": "Which pictogram.",
+          "rules": [
+            "An IconName from preview/components/Icon.tsx."
+          ]
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "aria-hidden=\"true\" focusable=\"false\"",
+          "description": "Hidden from assistive technology when words sit beside it."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "dom": "role=\"img\" and aria-label when not decorative",
+          "description": "Accessible name for a standalone meaningful icon.",
+          "rules": [
+            "Prefer visible words; an icon is never the only label of a state."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "icon-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "currentColor glyph at icon-size."
+        }
+      ],
+      "knobs": {
+        "junior": "icon-size grows with the knob tokens.",
+        "stand": "icon-size grows with the knob tokens."
+      },
+      "a11y": [
+        "Decorative icons are aria-hidden; a meaningful standalone icon has role=\"img\" and a label.",
+        "Never the only signal of a state."
+      ],
+      "usage": {
+        "do": [
+          "Pair every state icon with words."
+        ],
+        "dont": [
+          "Draw a new icon outside Icon.tsx.",
+          "Colour an icon to carry meaning alone."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "alert",
+      "name": "Alert",
+      "category": "feedback",
+      "summary": "An inline message in the page feedback slot: what happened, what still works, what to do.",
+      "element": "div",
+      "className": "mn-alert",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-alert",
+          "required": true,
+          "description": "Bordered message; the tone sits on every edge."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-alert__mark",
+          "required": true,
+          "description": "Icon disc filled with the tone colour (info, check, warning, cross)."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-alert__body",
+          "required": true,
+          "description": "Title, message and optional action."
+        },
+        {
+          "part": "action",
+          "selector": ".mn-alert__body .mn-button",
+          "required": false,
+          "description": "One recovery action (\"Try again\")."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "info",
+            "success",
+            "warning",
+            "destructive"
+          ],
+          "default": "info",
+          "required": false,
+          "dom": "data-tone on the root (omitted for info)",
+          "description": "Tone of the message.",
+          "rules": [
+            "destructive for blocking errors only; a wrong answer is never an alert."
+          ]
+        },
+        {
+          "name": "role",
+          "type": "enum",
+          "values": [
+            "status",
+            "alert"
+          ],
+          "default": "status",
+          "required": false,
+          "dom": "role on the root",
+          "description": "Urgency.",
+          "rules": [
+            "role=\"alert\" only for blocking errors; role=\"status\" otherwise."
+          ]
+        },
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "strong first child of .mn-alert__body",
+          "description": "What happened."
+        },
+        {
+          "name": "message",
+          "type": "node",
+          "required": false,
+          "dom": "p inside .mn-alert__body",
+          "description": "What still works and what to do.",
+          "rules": [
+            "\"We couldn't load piano sounds. You can still answer with the buttons. Try again.\""
+          ]
+        },
+        {
+          "name": "action",
+          "type": "node",
+          "required": false,
+          "dom": ".mn-button inside .mn-alert__body",
+          "description": "Recovery action."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "info"
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "info"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "info-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "success",
+          "when": "data-tone=\"success\""
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "success",
+          "when": "data-tone=\"success\""
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "success-foreground",
+          "when": "data-tone=\"success\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "warning",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "warning",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "warning-foreground",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "data-tone=\"destructive\""
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "destructive",
+          "when": "data-tone=\"destructive\""
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "destructive-foreground",
+          "when": "data-tone=\"destructive\""
+        },
+        {
+          "part": "mark",
+          "property": "inline-size",
+          "token": "control-size-sm"
+        },
+        {
+          "part": "mark",
+          "property": "block-size",
+          "token": "control-size-sm"
+        },
+        {
+          "part": "mark",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "body",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "body",
+          "property": "padding-block-start",
+          "token": "space-1"
+        },
+        {
+          "part": "body",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "body",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        }
+      ],
+      "states": [
+        {
+          "id": "info",
+          "trigger": "No tone",
+          "visual": "Info border and info mark.",
+          "aria": "role=\"status\""
+        },
+        {
+          "id": "success",
+          "trigger": "data-tone=\"success\"",
+          "visual": "Success border and check mark.",
+          "aria": "role=\"status\""
+        },
+        {
+          "id": "warning",
+          "trigger": "data-tone=\"warning\"",
+          "visual": "Warning border and warning mark.",
+          "aria": "role=\"status\""
+        },
+        {
+          "id": "error",
+          "trigger": "data-tone=\"destructive\", blocking",
+          "visual": "Destructive border and cross mark.",
+          "aria": "role=\"alert\""
+        },
+        {
+          "id": "offline",
+          "trigger": "Connection lost",
+          "visual": "Warning alert with the offline icon: what still works and that progress saves when back.",
+          "aria": "role=\"status\""
+        }
+      ],
+      "knobs": {
+        "junior": "One short sentence plus the action.",
+        "stand": "Mid-Try, input loss pauses the Question inline in the answer area, not as a page alert."
+      },
+      "a11y": [
+        "role=\"status\" by default; role=\"alert\" only when it blocks the task.",
+        "Tone is a mark, a thick border and words, never colour alone.",
+        "Injected into .mn-page__feedback, which is empty at first paint, so it is announced."
+      ],
+      "usage": {
+        "do": [
+          "Say what happened, what still works and what to do.",
+          "Put it in the page feedback slot."
+        ],
+        "dont": [
+          "Use an alert for a wrong answer (use the feedback panel).",
+          "Use role=\"alert\" for non-blocking notes.",
+          "Use a coloured side stripe."
+        ]
+      },
+      "controllers": [
+        "data-load",
+        "connectivity"
+      ]
+    },
+    {
+      "id": "divider",
+      "name": "Divider",
+      "category": "layout",
+      "summary": "A thin rule inside a card, panel or menu when spacing alone does not separate.",
+      "element": "hr",
+      "className": "mn-divider",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-divider",
+          "required": true,
+          "description": "An <hr> drawn as a single top border."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "role=\"none\" on the hr when purely visual (otherwise a native separator)",
+          "description": "Whether it is a semantic thematic break."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "border-block-start-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "margin-block",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "margin-block",
+          "token": "space-1",
+          "when": "inside .mn-menu"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "One thin rule."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "No change."
+      },
+      "a11y": [
+        "Native hr is a separator; menus use it before destructive items."
+      ],
+      "usage": {
+        "do": [
+          "Prefer spacing first.",
+          "Separate destructive menu items with one."
+        ],
+        "dont": [
+          "Stack several rules that read like a staff.",
+          "Use as a side stripe."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "spinner",
+      "name": "Spinner",
+      "category": "feedback",
+      "summary": "The busy icon beside visible words (\"Loading piano sounds…\").",
+      "element": "svg",
+      "className": "mn-spinner",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-spinner",
+          "required": true,
+          "description": "An arc icon that rotates; aria-hidden; the words beside it carry the meaning."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Visible text sibling inside a role=\"status\" wrapper",
+          "description": "What is loading.",
+          "rules": [
+            "Words are mandatory; the spinner is never alone."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-pulse"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-linear"
+        }
+      ],
+      "states": [
+        {
+          "id": "spinning",
+          "trigger": "Work running",
+          "visual": "Rotates once per motion-pulse beside the words."
+        },
+        {
+          "id": "reduced-motion",
+          "trigger": "prefers-reduced-motion: reduce",
+          "visual": "Still; the words stay."
+        }
+      ],
+      "knobs": {
+        "junior": "Same.",
+        "stand": "Never on the plate during a Try."
+      },
+      "a11y": [
+        "The svg is aria-hidden; the words are in a role=\"status\" container.",
+        "Inside a button use aria-busy instead.",
+        "Stops under reduced motion."
+      ],
+      "usage": {
+        "do": [
+          "Pair with words.",
+          "Use skeletons for whole pages."
+        ],
+        "dont": [
+          "Put a spinner on the plate during a Try.",
+          "Use a spinner as the only loading cue."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "visually-hidden",
+      "name": "Visually hidden",
+      "category": "content",
+      "summary": "Text for assistive technology only: full unit words, plate descriptions, \"(opens in a new tab)\".",
+      "element": "span",
+      "className": "mn-visually-hidden",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-visually-hidden",
+          "required": true,
+          "description": "Clipped to a one-pixel box out of view, still in the accessibility tree."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "children",
+          "type": "node",
+          "required": true,
+          "dom": "Text content",
+          "description": "The words for assistive technology.",
+          "rules": [
+            "Never wrap a focusable control."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "margin (negative)",
+          "token": "border-width-thin"
+        }
+      ],
+      "states": [
+        {
+          "id": "hidden",
+          "trigger": "Always",
+          "visual": "Invisible; read by screen readers."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "No change."
+      },
+      "a11y": [
+        "Read by assistive technology; never hides a focusable control (use .mn-skip-link for that)."
+      ],
+      "usage": {
+        "do": [
+          "Spell out units (\"milliseconds\").",
+          "Provide the visually hidden h1 on a Question screen."
+        ],
+        "dont": [
+          "Hide a focusable element.",
+          "Hide the only copy of information sighted people also need."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "banner",
+      "name": "App banner",
+      "category": "feedback",
+      "summary": "A page-wide notice about the app (a new version, sync paused): stays until dismissed, never timed, never during a Try.",
+      "element": "div",
+      "className": "mn-banner",
+      "doc": "components/containers-and-primitives.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-banner",
+          "required": true,
+          "description": "Full-width row above the app bar; data-tone; role=\"status\" when it arrives after load."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-banner__mark",
+          "required": true,
+          "description": "Tone icon disc."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-banner__body",
+          "required": true,
+          "description": "Title and one sentence."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-banner__title",
+          "required": true,
+          "description": "What happened."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-banner__actions",
+          "required": false,
+          "description": "One action (\"Reload now\")."
+        },
+        {
+          "part": "dismiss",
+          "selector": ".mn-banner__dismiss",
+          "required": true,
+          "description": "Icon button \"Dismiss: <title>\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "info",
+            "warning",
+            "destructive"
+          ],
+          "default": "info",
+          "required": false,
+          "dom": "data-tone (none for info)",
+          "description": "Tone."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-banner__title",
+          "description": "What happened."
+        },
+        {
+          "name": "message",
+          "type": "node",
+          "required": false,
+          "dom": "p in .mn-banner__body",
+          "description": "What still works, what to do."
+        },
+        {
+          "name": "action",
+          "type": "node",
+          "required": false,
+          "dom": ".mn-banner__actions",
+          "description": "One action."
+        },
+        {
+          "name": "live",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "role=\"status\" on a container rendered empty first",
+          "description": "Announce a banner that arrives after load."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "info"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "warning",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "data-tone=\"destructive\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "info"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "info-foreground"
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "warning",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "warning-foreground",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "destructive",
+          "when": "data-tone=\"destructive\""
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "destructive-foreground",
+          "when": "data-tone=\"destructive\""
+        },
+        {
+          "part": "mark",
+          "property": "inline-size",
+          "token": "control-size-sm"
+        },
+        {
+          "part": "mark",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "body",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "dismiss",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "dismiss",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "dismiss",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "App condition starts (new version, offline sync, service notice)",
+          "visual": "Banner above the app bar with tone border, mark and words.",
+          "aria": "role=\"status\" when inserted after load"
+        },
+        {
+          "id": "dismissed",
+          "trigger": "Dismiss pressed",
+          "visual": "Removed; focus to the page heading."
+        },
+        {
+          "id": "resolved",
+          "trigger": "Condition ends (back online)",
+          "visual": "Removed without moving focus."
+        },
+        {
+          "id": "deferred",
+          "trigger": "Arrives during a Try",
+          "visual": "Not shown until the Try result."
+        }
+      ],
+      "knobs": {
+        "junior": "Same words, one sentence.",
+        "stand": "Never on a Try screen."
+      },
+      "a11y": [
+        "Tone carried by a thick border on every edge, the mark and the words.",
+        "Never timed (SC 2.2.1); the dismiss button names the banner.",
+        "Announced once with role=\"status\" when it arrives."
+      ],
+      "usage": {
+        "do": [
+          "Use for app-wide conditions.",
+          "Offer one action."
+        ],
+        "dont": [
+          "Show a consent banner (there is no non-essential storage).",
+          "Show it during a Try or let it leave on a timer."
+        ]
+      },
+      "controllers": [
+        "banner"
+      ]
+    }
+  ]
+}

@@ -35,8 +35,14 @@ export function useReducedMotion() {
 // Sounds are made on the device after a user gesture; nothing plays until the learner presses something.
 let audio: AudioContext | null = null;
 
-function beep(frequency: number, seconds: number, level: number) {
+function context() {
   audio ??= new AudioContext();
+  if (audio.state === 'suspended') void audio.resume();
+  return audio;
+}
+
+function beep(frequency: number, seconds: number, level: number) {
+  audio = context();
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
   oscillator.type = 'triangle';
@@ -56,4 +62,47 @@ export function click(accent: boolean) {
 /** A short piano-key tone for a MIDI note number. */
 export function tone(midi: number) {
   beep(440 * 2 ** ((midi - 69) / 12), 0.6, 0.2);
+}
+
+/** One sounding step of a Question: its notes sound together (a chord) for `seconds`; no notes is a rest. */
+export interface SoundStep {
+  midis: number[];
+  seconds: number;
+}
+
+/**
+ * Plays steps one after another on the device (call only from a user gesture: nothing autoplays). `onStep` gets each
+ * step's index as it starts; `onEnd` runs after the last. Returns a stop function that silences everything at once.
+ */
+export function playSteps(steps: SoundStep[], onStep: (index: number) => void, onEnd: () => void): () => void {
+  const ctx = context();
+  const out = ctx.createGain();
+  out.gain.value = 0.18;
+  out.connect(ctx.destination);
+  const timers: number[] = [];
+  let at = ctx.currentTime + 0.05;
+  let delay = 50;
+  steps.forEach((step, index) => {
+    for (const midi of step.midis) {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = 'triangle';
+      oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(1 / Math.max(1, step.midis.length), at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + step.seconds * 0.95);
+      oscillator.connect(gain).connect(out);
+      oscillator.start(at);
+      oscillator.stop(at + step.seconds);
+    }
+    timers.push(window.setTimeout(() => onStep(index), delay));
+    at += step.seconds;
+    delay += step.seconds * 1000;
+  });
+  timers.push(window.setTimeout(onEnd, delay));
+  return () => {
+    timers.forEach((timer) => window.clearTimeout(timer));
+    out.gain.setValueAtTime(0, ctx.currentTime);
+    out.disconnect();
+  };
 }

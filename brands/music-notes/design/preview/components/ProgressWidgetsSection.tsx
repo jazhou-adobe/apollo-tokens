@@ -5,6 +5,7 @@ import { ClassSwitcher, AssignmentBuilder, AssignmentList, AssignmentRow, Result
 import { SkillMap } from './progress/skill-map';
 import { AttemptList, BarChart, ChartState, Grade, LineChart, Milestone, PracticeWeek, TileGrid, TryProgress, TryResult } from './progress/widgets';
 import { LevelPicker } from './progress/level-picker';
+import { AttemptComment, AttemptCommentSummary, IntervalsTheoryCard, PracticeLog } from './progress/coverage';
 import { ACCURACY_TREND, ASSIGNMENTS, ATTEMPTS, BREAKDOWN, INTERVAL_LEVELS, PRACTICE_WEEK, PRACTICE_WEEK_TODAY_OPEN, SKILL_GROUPS, TIME_BY_NAME, TRAINERS } from './progress/fixtures';
 
 // The "Progress and teacher widgets" section of /design: every widget in components/progress-widgets.md and
@@ -18,8 +19,10 @@ export const PROGRESS_WIDGET_INDEX: { id: string; label: string }[] = [
   { id: 'pw-try-result', label: 'Try result' },
   { id: 'pw-attempt-row', label: 'Attempt row' },
   { id: 'pw-practice-week', label: 'Practice week' },
+  { id: 'pw-practice-log', label: 'Practice log' },
   { id: 'pw-milestone', label: 'Milestone' },
   { id: 'pw-skill-map', label: 'Skill map' },
+  { id: 'pw-theory-card', label: 'Theory card' },
   { id: 'pw-chart', label: 'Chart' },
   { id: 'tw-class-switcher', label: 'Class switcher' },
   { id: 'tw-roster', label: 'Roster' },
@@ -28,6 +31,7 @@ export const PROGRESS_WIDGET_INDEX: { id: string; label: string }[] = [
   { id: 'tw-assignment-row', label: 'Assignment row' },
   { id: 'tw-share-code', label: 'Share code' },
   { id: 'tw-results-table', label: 'Results table' },
+  { id: 'tw-attempt-comment', label: 'Attempt comment' },
 ];
 
 /** The two wrong Questions of the example Try, as small plates with their marks and ghost notes. */
@@ -140,12 +144,62 @@ export function ProgressWidgetsSection() {
         </div>
       </SubSection>
 
+      <SubSection id="pw-practice-log" title="Practice log" note="The learner's own record of practice on the instrument. The note beside the form says, every time, that logged practice never changes practice minutes or the practice week. Add an entry, delete one and Undo.">
+        <div className="mn-preview-stack" data-gap="loose">
+          <StateLabel>Ready (interactive)</StateLabel>
+          <PracticeLog />
+          <div className="mn-preview-grid" data-cols="3">
+            <div className="mn-preview-stack">
+              <StateLabel>Empty</StateLabel>
+              <PracticeLog state="empty" headingLevel="h4" />
+            </div>
+            <div className="mn-preview-stack">
+              <StateLabel>Invalid</StateLabel>
+              <PracticeLog state="invalid" headingLevel="h4" />
+            </div>
+            <div className="mn-preview-stack">
+              <StateLabel>Saved offline</StateLabel>
+              <PracticeLog state="saved-offline" headingLevel="h4" />
+            </div>
+          </div>
+        </div>
+      </SubSection>
+
       <SubSection id="pw-milestone" title="Milestone" note="Rare: a first A at a Level, a Level reached, your own goal met. Inline above the grade, one at a time, never a modal or a sound. The emblem enters once.">
         <Milestone emblem="intervals" title="First A at Level 2" fact="You named all ten Intervals, including the augmented 2nds." />
       </SubSection>
 
       <SubSection id="pw-skill-map" title="Skill map" note="Groups by skill and exam grade, read in order. Status in words and shapes: outline, half, filled with a check, the highlighter arrow for a review, the cyan boundary for where you are. Never locked.">
         <SkillMap groups={SKILL_GROUPS} label="Skill map example" />
+      </SubSection>
+
+      <SubSection id="pw-theory-card" title="Theory card" note="One idea, one small plate, the fact in the caption. Inline on Trainer start in a disclosure (open on the first visit, collapsed after); from a skill-map node in a sheet with a link to the Trainer. The highlighted note carries its ink arrow and label.">
+        <div className="mn-preview-stack" data-gap="loose">
+          <div className="mn-preview-grid" data-cols="2">
+            <div className="mn-preview-stack">
+              <StateLabel>Inline, open (first visit)</StateLabel>
+              <IntervalsTheoryCard headingLevel="h4" />
+            </div>
+            <div className="mn-preview-stack">
+              <StateLabel>Sheet, from a skill-map node</StateLabel>
+              <IntervalsTheoryCard variant="sheet" headingLevel="h4" />
+            </div>
+          </div>
+          <div className="mn-preview-grid" data-cols="3">
+            <div className="mn-preview-stack">
+              <StateLabel>Inline, collapsed</StateLabel>
+              <IntervalsTheoryCard state="collapsed" headingLevel="h4" />
+            </div>
+            <div className="mn-preview-stack">
+              <StateLabel>Plate loading</StateLabel>
+              <IntervalsTheoryCard variant="sheet" state="loading" headingLevel="h4" />
+            </div>
+            <div className="mn-preview-stack">
+              <StateLabel>Plate error</StateLabel>
+              <IntervalsTheoryCard variant="sheet" state="error" headingLevel="h4" />
+            </div>
+          </div>
+        </div>
       </SubSection>
 
       <SubSection id="pw-chart" title="Chart" note="A finding sentence, a plot with markers, dashes and direct labels, a legend when there are two series, and the same numbers in a table.">
@@ -287,6 +341,46 @@ export function ProgressWidgetsSection() {
           </div>
         </SubSection>
       </div>
+
+      <SubSection id="tw-attempt-comment" title="Attempt comment" note="The teacher marks one bar (highlight, ink arrow and Bar label) and writes one sentence; the learner sees it on the Attempt and, until opened, on Home. Teacher states are compact; the learner views use learner density.">
+        <div className="mn-preview-stack" data-gap="loose">
+          <div data-density="compact" className="mn-preview-stack" data-gap="loose">
+            <StateLabel>Teacher, editing (interactive: mark a bar, type, Save)</StateLabel>
+            <AttemptComment headingLevel="h4" />
+            <div className="mn-preview-grid" data-cols="2">
+              <div className="mn-preview-stack">
+                <StateLabel>Empty</StateLabel>
+                <AttemptComment state="empty" headingLevel="h4" />
+              </div>
+              <div className="mn-preview-stack">
+                <StateLabel>Invalid</StateLabel>
+                <AttemptComment state="invalid" headingLevel="h4" />
+              </div>
+              <div className="mn-preview-stack">
+                <StateLabel>Failed</StateLabel>
+                <LandmarkScope name="Attempt comment, Failed">
+                  <AttemptComment state="failed" headingLevel="h4" />
+                </LandmarkScope>
+              </div>
+              <div className="mn-preview-stack">
+                <StateLabel>Saved</StateLabel>
+                <AttemptComment state="saved" headingLevel="h4" />
+              </div>
+            </div>
+          </div>
+          <div className="mn-preview-grid" data-cols="2">
+            <div className="mn-preview-stack">
+              <StateLabel>Learner, on the Attempt</StateLabel>
+              <AttemptComment mode="view" headingLevel="h4" />
+            </div>
+            <div className="mn-preview-stack">
+              <StateLabel>Learner, on Home: unread, then read</StateLabel>
+              <AttemptCommentSummary />
+              <AttemptCommentSummary unread={false} />
+            </div>
+          </div>
+        </div>
+      </SubSection>
     </Section>
   );
 }

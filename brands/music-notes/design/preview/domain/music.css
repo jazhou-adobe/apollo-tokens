@@ -1316,3 +1316,643 @@ button.mn-mic-chip:focus-visible {
     transform: none;
   }
 }
+
+/* ======================================================================================================================
+   Coverage additions (research/coverage-gaps.md): intonation marks (G-05), span marking (G-14), paged score (G-06),
+   expected-vs-played roll (G-20), ear-training keypads, hint control (G-08), Question playback (G-01), instrument
+   picker (G-03), string fingerboard (G-02), and notation print rules (G-13).
+   ==================================================================================================================== */
+
+/* ---------- Note mark: intonation (flat / sharp). The arrow is ink inside the tolerance, incorrect outside it ---------- */
+.mn-note-mark[data-outside='true'] .mn-note-mark__glyph path {
+  stroke: var(--mn-incorrect);
+}
+
+/* ---------- Selectable staff, span mode: one bracket from the first to the last marked note ---------- */
+.mn-staff__span {
+  pointer-events: none;
+  animation: mn-music-fade var(--mn-motion-fast) var(--mn-easing-enter);
+}
+.mn-staff__span path {
+  fill: none;
+  stroke: var(--mn-foreground);
+  stroke-width: var(--mn-border-width-heavy);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Paged score: one page at a time; pages break between phrases ---------- */
+@keyframes mn-score-pages-next {
+  from {
+    opacity: 0;
+    transform: translateX(var(--mn-enter-offset));
+  }
+}
+@keyframes mn-score-pages-previous {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--mn-enter-offset) * -1));
+  }
+}
+.mn-score-pages {
+  display: grid;
+  gap: var(--mn-density-gap);
+  min-inline-size: 0;
+}
+.mn-score-pages__page {
+  display: grid;
+  min-inline-size: 0;
+  border-radius: var(--mn-radius-sm);
+}
+.mn-score-pages__page[hidden] {
+  display: none;
+}
+.mn-score-pages__page:focus-visible {
+  outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+  outline-offset: var(--mn-focus-ring-offset);
+}
+.mn-score-pages__page[data-turn='next'] {
+  animation: mn-score-pages-next var(--mn-motion-standard) var(--mn-easing-enter);
+}
+.mn-score-pages__page[data-turn='previous'] {
+  animation: mn-score-pages-previous var(--mn-motion-standard) var(--mn-easing-enter);
+}
+.mn-score-pages__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mn-space-2) var(--mn-space-3);
+}
+.mn-score-pages__status {
+  margin: 0;
+  font-family: var(--mn-type-numeral-md-family);
+  font-size: var(--mn-type-numeral-md-size);
+  line-height: var(--mn-type-numeral-md-line-height);
+  font-weight: var(--mn-type-numeral-md-weight);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+[data-knob='stand'] .mn-score-pages__status {
+  font-size: var(--mn-type-numeral-lg-size);
+  line-height: var(--mn-type-numeral-lg-line-height);
+}
+
+/* ---------- Expected-vs-played roll: written notes outlined, played notes filled, on shared pitch rows and beats ---------- */
+.mn-performance-roll {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--mn-space-3) var(--mn-space-4);
+  min-inline-size: 0;
+  margin: 0;
+}
+.mn-performance-roll__staff {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.mn-performance-roll__lane {
+  --row-h: calc(var(--mn-staff-space) * 3);
+  --mark-h: calc(var(--mn-staff-space) * 2.5);
+  flex: 999 1 calc(var(--mn-staff-space) * 24);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--mn-space-2);
+  padding: var(--mn-space-3);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+  min-inline-size: 0;
+}
+.mn-performance-roll__lane > [data-part='pitches'] {
+  display: grid;
+  grid-auto-rows: var(--row-h);
+  align-items: center;
+  padding-block-start: var(--mark-h);
+  font-family: var(--mn-type-code-family);
+  font-size: var(--mn-type-body-sm-size);
+  font-weight: var(--mn-type-code-weight);
+}
+.mn-performance-roll__lane > [data-part='plot'] {
+  position: relative;
+  block-size: calc(var(--mark-h) + var(--row-h) * var(--rows));
+  margin-inline-end: var(--mn-space-6);
+}
+.mn-performance-roll__lane [data-part='beat'] {
+  position: absolute;
+  inset-block: var(--mark-h) 0;
+  inset-inline-start: calc(var(--x) / var(--total) * 100%);
+  inline-size: var(--mn-border-width-thin);
+  background: var(--mn-border);
+}
+.mn-performance-roll__expected,
+.mn-performance-roll__played,
+.mn-performance-roll__mark {
+  position: absolute;
+  box-sizing: border-box;
+  inset-inline-start: calc(var(--x) / var(--total) * 100%);
+}
+.mn-performance-roll__expected {
+  inset-block-start: calc(var(--mark-h) + var(--row) * var(--row-h));
+  inline-size: calc(var(--w) / var(--total) * 100%);
+  block-size: var(--row-h);
+  padding-inline: var(--mn-space-1);
+  border: var(--mn-border-width-thick) solid var(--mn-surface-card-foreground);
+  border-radius: var(--mn-radius-sm);
+  font-family: var(--mn-type-code-family);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  font-weight: var(--mn-type-code-weight);
+}
+.mn-performance-roll__expected[data-result='wrong-pitch'] {
+  border-style: dashed;
+  border-color: var(--mn-incorrect);
+}
+.mn-performance-roll__expected[data-result='missed'] {
+  border-style: dashed;
+}
+.mn-performance-roll__played {
+  inset-block-start: calc(var(--mark-h) + var(--row) * var(--row-h) + var(--row-h) * 0.62);
+  inline-size: max(var(--mn-border-width-heavy), calc(var(--w) / var(--total) * 100%));
+  block-size: calc(var(--row-h) * 0.26);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-chart-1);
+}
+.mn-performance-roll__played[data-result='extra'] {
+  outline: var(--mn-border-width-thick) dashed var(--mn-incorrect);
+}
+/* Marks sit in one strip above the rows, at each written note's onset. */
+.mn-performance-roll__mark {
+  inset-block-start: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-1);
+  block-size: var(--mark-h);
+  font-family: var(--mn-type-code-family);
+  font-size: var(--mn-type-body-sm-size);
+  font-weight: var(--mn-type-code-weight);
+  white-space: nowrap;
+}
+.mn-performance-roll__mark .mn-icon,
+.mn-performance-roll__list .mn-icon {
+  color: var(--mn-incorrect);
+}
+.mn-performance-roll__mark[data-result='right'] .mn-icon,
+.mn-performance-roll__list [data-result='right'] .mn-icon {
+  color: var(--mn-correct);
+}
+.mn-performance-roll__legend {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-2) var(--mn-space-4);
+  margin: 0;
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-performance-roll__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+}
+.mn-performance-roll__legend [data-part='key-expected'],
+.mn-performance-roll__legend [data-part='key-played'] {
+  display: inline-block;
+  inline-size: var(--mn-space-6);
+  block-size: var(--mn-space-3);
+  border-radius: var(--mn-radius-sm);
+}
+.mn-performance-roll__legend [data-part='key-expected'] {
+  border: var(--mn-border-width-thick) solid var(--mn-foreground);
+}
+.mn-performance-roll__legend [data-part='key-played'] {
+  background: var(--mn-chart-1);
+}
+.mn-performance-roll__list {
+  flex-basis: 100%;
+  display: grid;
+  gap: var(--mn-space-1);
+  margin: 0;
+  list-style: decimal;
+  padding-inline-start: var(--mn-space-6);
+  font-size: var(--mn-type-body-size);
+  line-height: var(--mn-type-body-line-height);
+}
+.mn-performance-roll__list .mn-icon {
+  display: inline-block;
+  margin-inline-end: var(--mn-space-1);
+  vertical-align: middle;
+}
+
+/* ---------- Ear-training keypads ---------- */
+/* Flex rows that wrap: equal keys grow to fill a line, never narrower than keypad-key-size, so a narrow column takes fewer per line. */
+.mn-keypad--chord-quality .mn-keypad__key,
+.mn-keypad--interval-name .mn-keypad__key {
+  flex: 1 1 calc(var(--mn-keypad-key-size) * 2);
+}
+
+/* ---------- Hint control: off / available / shown, with what it costs said before use ---------- */
+.mn-hint {
+  display: grid;
+  justify-items: start;
+  gap: var(--mn-space-2);
+  min-inline-size: 0;
+}
+.mn-hint__toggle {
+  gap: var(--mn-space-2);
+}
+.mn-hint__grade {
+  margin: 0;
+  color: var(--mn-muted-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-hint__text {
+  margin: 0;
+  padding: var(--mn-space-2) var(--mn-space-3);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-highlight);
+  color: var(--mn-highlight-foreground);
+  font-size: var(--mn-type-body-size);
+  line-height: var(--mn-type-body-line-height);
+  animation: mn-music-fade var(--mn-motion-fast) var(--mn-easing-enter);
+}
+.mn-hint__text > [data-part='label'] {
+  font-weight: var(--mn-font-weight-heavy);
+}
+
+/* ---------- Question playback: Play, the reading countdown, the replay count ---------- */
+.mn-playback {
+  display: grid;
+  gap: var(--mn-density-gap);
+  min-inline-size: 0;
+}
+.mn-playback__status {
+  margin: 0;
+  font-size: var(--mn-type-body-size);
+  line-height: var(--mn-type-body-line-height);
+}
+.mn-playback[data-state='loading'] .mn-playback__status {
+  color: var(--mn-muted-foreground);
+}
+.mn-playback__countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mn-space-2);
+  margin: 0;
+  padding: var(--mn-space-3);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-panel);
+  color: var(--mn-surface-panel-foreground);
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-playback__countdown > :first-child {
+  font-family: var(--mn-type-numeral-xl-family);
+  font-size: var(--mn-type-numeral-xl-size);
+  line-height: var(--mn-type-numeral-xl-line-height);
+  font-weight: var(--mn-type-numeral-xl-weight);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mn-playback__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-2) var(--mn-space-3);
+}
+.mn-playback__controls > .mn-switch {
+  inline-size: auto;
+}
+.mn-playback__count {
+  color: var(--mn-muted-foreground);
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---------- Instrument picker and profile ---------- */
+.mn-instrument-picker {
+  display: grid;
+  gap: var(--mn-space-3);
+  min-inline-size: 0;
+}
+.mn-instrument-picker > p {
+  margin: 0;
+}
+.mn-instrument-picker__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--mn-keypad-key-size) * 4)), 1fr));
+  gap: var(--mn-space-2);
+}
+.mn-instrument-picker__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mn-space-2);
+  min-block-size: var(--mn-control-size-lg);
+  padding: var(--mn-space-3) var(--mn-space-4);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.mn-instrument-picker__option [data-part='text'] {
+  display: grid;
+  gap: var(--mn-space-1);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-instrument-picker__option strong {
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-instrument-picker__option[aria-checked='true'] {
+  border-color: var(--mn-foreground);
+  outline: var(--mn-border-width-heavy) solid var(--mn-foreground);
+  outline-offset: calc(var(--mn-border-width-heavy) * -1);
+}
+.mn-instrument-picker__option:focus-visible {
+  outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+  outline-offset: var(--mn-focus-ring-offset);
+}
+.mn-instrument-picker__profile {
+  display: grid;
+  gap: var(--mn-space-3);
+  padding: var(--mn-density-inset);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+  min-inline-size: 0;
+}
+.mn-instrument-picker__transposition {
+  margin: 0;
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+.mn-instrument-picker__profile [data-part='examples'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-3) var(--mn-space-4);
+}
+.mn-instrument-picker__profile [data-part='example'] {
+  display: grid;
+  justify-items: start;
+  gap: var(--mn-space-1);
+  min-inline-size: 0;
+}
+.mn-instrument-picker__profile [data-part='example'] > p {
+  margin: 0;
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-instrument-picker__profile [data-part='facts'] {
+  display: grid;
+  gap: var(--mn-space-2);
+  margin: 0;
+}
+.mn-instrument-picker__profile [data-part='facts'] dt {
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-instrument-picker__profile [data-part='facts'] dd {
+  margin: 0;
+}
+.mn-instrument-picker__range {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mn-instrument-picker__judging {
+  margin: 0;
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
+/* ---------- String fingerboard: strings as rows, the open string then each stop; the nut after Open ---------- */
+.mn-fingerboard {
+  --disc: calc(var(--mn-button-min-target) * 0.6);
+  display: grid;
+  gap: var(--mn-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.mn-fingerboard__label {
+  margin: 0;
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-fingerboard__board {
+  display: grid;
+  max-inline-size: 100%;
+  padding: var(--mn-space-2);
+  overflow-x: auto;
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-score);
+  color: var(--mn-score-foreground);
+}
+.mn-fingerboard__board[data-overflow='true']:focus-visible {
+  outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+  outline-offset: var(--mn-focus-ring-offset);
+}
+.mn-fingerboard__positions,
+.mn-fingerboard__string {
+  display: grid;
+  grid-template-columns: calc(var(--mn-button-min-target) * 0.75) repeat(var(--stops), minmax(var(--mn-button-min-target), 1fr));
+}
+.mn-fingerboard__positions > * {
+  padding: var(--mn-space-1);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  font-weight: var(--mn-type-label-weight);
+  text-align: center;
+}
+.mn-fingerboard__string > [data-part='name'] {
+  display: grid;
+  grid-template-rows: var(--disc);
+  align-items: center;
+  justify-items: center;
+  padding-block-start: var(--mn-space-1);
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-fingerboard__stop {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--disc) auto auto;
+  justify-items: center;
+  align-content: start;
+  gap: var(--mn-space-1);
+  box-sizing: border-box;
+  min-block-size: var(--mn-button-min-target);
+  padding: var(--mn-space-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--mn-score-foreground);
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+/* The string runs through every stop at the disc's centre. */
+.mn-fingerboard__stop::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(var(--mn-space-1) + var(--disc) / 2 - var(--mn-border-width-thick) / 2);
+  block-size: var(--mn-border-width-thick);
+  background: var(--mn-staff-line);
+}
+.mn-fingerboard__stop > * {
+  position: relative;
+}
+.mn-fingerboard__stop[data-stop='0'] {
+  border-inline-end: var(--mn-border-width-heavy) solid var(--mn-score-foreground);
+}
+.mn-fingerboard[data-instrument='guitar'] .mn-fingerboard__stop:not([data-stop='0']) {
+  border-inline-end: var(--mn-border-width-thin) solid var(--mn-staff-line);
+}
+button.mn-fingerboard__stop {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.mn-fingerboard__stop:hover:not([aria-disabled='true']) {
+    outline: var(--mn-border-width-thin) solid var(--mn-border);
+    outline-offset: calc(var(--mn-border-width-thin) * -1);
+  }
+}
+button.mn-fingerboard__stop:focus-visible {
+  outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+  outline-offset: calc(var(--mn-focus-ring-width) * -1);
+}
+button.mn-fingerboard__stop[aria-disabled='true'] {
+  cursor: default;
+}
+.mn-fingerboard__finger {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  inline-size: var(--disc);
+  block-size: var(--disc);
+  border-radius: var(--mn-radius-pill);
+  background: var(--mn-score-foreground);
+  color: var(--mn-score);
+  font-family: var(--mn-type-numeral-md-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-font-weight-heavy);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mn-fingerboard__finger[data-open='true'] {
+  border: var(--mn-border-width-thick) solid var(--mn-score-foreground);
+  background: var(--mn-score);
+  color: var(--mn-score-foreground);
+}
+.mn-fingerboard__stop > [data-part='note'] {
+  grid-row: 2;
+  padding-inline: var(--mn-space-1);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-score);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mn-fingerboard__mark {
+  grid-row: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-1);
+  padding-inline: var(--mn-space-1);
+  background: var(--mn-score);
+  font-weight: var(--mn-type-label-weight);
+  white-space: nowrap;
+}
+.mn-fingerboard__stop[data-result='correct'],
+.mn-fingerboard__stop[data-result='revealed'] {
+  outline: var(--mn-border-width-heavy) solid var(--mn-correct);
+  outline-offset: calc(var(--mn-border-width-heavy) * -1);
+}
+.mn-fingerboard__stop[data-result='incorrect'] {
+  outline: var(--mn-border-width-heavy) dashed var(--mn-incorrect);
+  outline-offset: calc(var(--mn-border-width-heavy) * -1);
+}
+.mn-fingerboard__stop[data-result='correct'] .mn-fingerboard__finger {
+  background: var(--mn-correct);
+  color: var(--mn-correct-foreground);
+}
+.mn-fingerboard__stop[data-result='correct'] .mn-fingerboard__mark .mn-icon,
+.mn-fingerboard__stop[data-result='revealed'] .mn-fingerboard__mark .mn-icon {
+  color: var(--mn-correct);
+}
+.mn-fingerboard__stop[data-result='incorrect'] .mn-fingerboard__mark .mn-icon {
+  color: var(--mn-incorrect);
+}
+.mn-fingerboard__stop[data-state='heard'] {
+  outline: var(--mn-border-width-thick) solid var(--mn-listening);
+  outline-offset: calc(var(--mn-border-width-thick) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mn-score-pages__page[data-turn],
+  .mn-staff__span,
+  .mn-hint__text {
+    animation: none;
+  }
+}
+
+/* ---------- Print (foundations/print.md): notation at full contrast on white; controls and the cursor never print ---------- */
+@media print {
+  .mn-staff,
+  .mn-score-scroll > [data-part='plate'],
+  .mn-fingerboard__board,
+  .mn-performance-roll__lane {
+    overflow: visible;
+    background: Canvas;
+    color: CanvasText;
+    break-inside: avoid;
+  }
+  .mn-staff text,
+  .mn-staff__clef,
+  .mn-staff__key-signature,
+  .mn-staff__time-signature,
+  .mn-staff__accidental,
+  .mn-staff__bar,
+  .mn-staff__barline *,
+  .mn-staff [data-part='beam'] {
+    fill: CanvasText;
+  }
+  .mn-staff__lines line,
+  .mn-staff__ledger,
+  .mn-staff__note [data-part='stem'],
+  .mn-staff__ghost ellipse {
+    stroke: CanvasText;
+  }
+  .mn-cursor,
+  .mn-score-scroll__play-cursor,
+  .mn-score-scroll__mask,
+  .mn-score-scroll__controls,
+  .mn-playback__controls,
+  .mn-score-pages__controls,
+  .mn-hint__toggle,
+  .mn-shortcut-hints,
+  .mn-piano__range {
+    display: none !important;
+  }
+  /* A paged score prints every page, one plate after another. */
+  .mn-score-pages__page[hidden] {
+    display: grid !important;
+  }
+  .mn-score-pages__page {
+    break-inside: avoid;
+  }
+}

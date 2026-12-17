@@ -8,6 +8,10 @@ import { DensitySwitch, KnobSwitch, ThemeSwitcher } from './ThemeSwitcher';
 // `current`); withBase adds the basePath when rendering.
 export const REFERENCE_PAGES = [
   { href: '/design', label: 'Design system' },
+  { href: '/design/specs', label: 'Component specs' },
+  { href: '/design/pages', label: 'Page structures' },
+  { href: '/design/behavior', label: 'Controller logic' },
+  { href: '/design/motion', label: 'Motion' },
   { href: '/specimen', label: 'Try specimen' },
   { href: '/overview', label: 'Every theme and knob' },
   { href: '/worlds', label: 'Seeded worlds' },

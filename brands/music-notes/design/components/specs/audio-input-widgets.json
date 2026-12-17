@@ -1,0 +1,2905 @@
+{
+  "$description": "Machine-readable specs for the audio input widgets in components/audio-input-widgets.md: input source, permission, MIDI and mic status, meters, calibration, metronome, count-in and tap pad. Types: preview/spec-types.ts (ComponentSpecs). Tokens are named without the --mn- prefix.",
+  "family": "audio-input-widgets",
+  "components": [
+    {
+      "id": "input-source",
+      "name": "Input source",
+      "category": "audio",
+      "summary": "Chooses how to answer (buttons, keyboard letters, on-screen piano, MIDI keyboard, microphone, tap) on Trainer start and in settings: a radio group of large option cards, each with its readiness in words.",
+      "element": "div",
+      "className": "mn-input-source",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-input-source",
+          "required": true,
+          "description": "role=\"radiogroup\" labelled \"Answer with\"."
+        },
+        {
+          "part": "option",
+          "selector": ".mn-input-source__option",
+          "required": true,
+          "description": "A large radio card (role=\"radio\") with an icon, a name and one line (\"MIDI keyboard — most exact for pitch and timing\")."
+        },
+        {
+          "part": "text",
+          "selector": ".mn-input-source__option [data-part='text']",
+          "required": true,
+          "description": "Name (strong) and description."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-input-source__status",
+          "required": true,
+          "description": "Readiness in words: \"Ready\", \"Not set up\", \"Not available in this browser\", \"Ask a grown-up to set this up\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "options",
+          "type": "list",
+          "required": true,
+          "dom": "One .mn-input-source__option per supported route",
+          "description": "The routes this Trainer supports.",
+          "rules": [
+            "Only routes the Trainer supports (a rhythm Trainer: Tap and Keyboard Space; Intervals: Buttons, Keyboard, Piano, MIDI).",
+            "Buttons is always offered."
+          ]
+        },
+        {
+          "name": "value",
+          "type": "enum",
+          "values": [
+            "buttons",
+            "keyboard",
+            "piano",
+            "midi",
+            "mic",
+            "tap"
+          ],
+          "default": "buttons",
+          "required": true,
+          "dom": "aria-checked=\"true\" on the chosen option",
+          "description": "The chosen route."
+        },
+        {
+          "name": "status",
+          "type": "list",
+          "required": false,
+          "dom": "Text of .mn-input-source__status per option",
+          "description": "Readiness words per route."
+        },
+        {
+          "name": "unavailable",
+          "type": "list",
+          "required": false,
+          "dom": "aria-disabled=\"true\" on the option with its reason as status",
+          "description": "Routes that can't be used here, with why.",
+          "rules": [
+            "An unavailable option stays listed with its reason."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "option",
+          "property": "min-block-size",
+          "token": "control-size-lg"
+        },
+        {
+          "part": "option",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "option",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "option",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "option",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "option",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "option",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "option",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "option",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "aria-checked=true"
+        },
+        {
+          "part": "option",
+          "property": "outline-color",
+          "token": "foreground",
+          "when": "aria-checked=true"
+        },
+        {
+          "part": "option",
+          "property": "outline-width",
+          "token": "border-width-heavy",
+          "when": "aria-checked=true"
+        },
+        {
+          "part": "option",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "aria-disabled=true"
+        },
+        {
+          "part": "option",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "option",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "option",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "text",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "text",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "text",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "status",
+          "property": "color",
+          "token": "muted-foreground"
+        }
+      ],
+      "states": [
+        {
+          "id": "unselected",
+          "trigger": "Default",
+          "visual": "Card with icon, name, line and status.",
+          "aria": "role=\"radio\" aria-checked=\"false\"."
+        },
+        {
+          "id": "selected",
+          "trigger": "Option chosen (click, Space, arrows)",
+          "visual": "border-width-heavy foreground boundary and a check.",
+          "aria": "aria-checked=\"true\"."
+        },
+        {
+          "id": "focus",
+          "trigger": "Roving focus",
+          "visual": "ring outline.",
+          "aria": "One tab stop; arrows move and select."
+        },
+        {
+          "id": "unavailable",
+          "trigger": "Route not usable here",
+          "visual": "muted-foreground text with the reason as status.",
+          "aria": "aria-disabled=\"true\"; the reason is the status words."
+        },
+        {
+          "id": "permission-open",
+          "trigger": "MIDI or Microphone chosen",
+          "visual": "An mn-permission-card in explain opens inline under the group (not a dialog)."
+        }
+      ],
+      "knobs": {
+        "junior": "Buttons preselected; Mic and MIDI listed but say \"Ask a grown-up to set this up\" when blocked.",
+        "stand": "Hands-free routes listed first, with \"Recommended on a music stand\" on MIDI and Mic; the chosen route is remembered for Stand."
+      },
+      "a11y": [
+        "role=\"radiogroup\" with role=\"radio\" cards; arrows move within the group.",
+        "Check glyph, heavy boundary and status words: never colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Show only the routes the Trainer supports.",
+          "Open the permission card inline when MIDI or Mic is chosen."
+        ],
+        "dont": [
+          "Ask for permission on page load.",
+          "Hide an unavailable route without saying why.",
+          "Remove Buttons."
+        ]
+      },
+      "controllers": [
+        "input-source"
+      ]
+    },
+    {
+      "id": "permission-card",
+      "name": "Permission card",
+      "category": "audio",
+      "summary": "The pre-prompt and recovery card for mic and MIDI, inline on Trainer start, settings and the permission blueprint: why and what happens to the sound, then the browser prompt, then success or fix steps.",
+      "element": "section",
+      "className": "mn-permission-card",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-permission-card",
+          "required": true,
+          "description": "Section with data-state, data-tone (info | warning), aria-busy while requesting."
+        },
+        {
+          "part": "disc",
+          "selector": ".mn-permission-card > [data-part='disc']",
+          "required": true,
+          "description": "Icon disc (mic or cable), aria-hidden: info, or warning for denied, blocked, unsupported, insecure."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-permission-card > [role='status']",
+          "required": true,
+          "description": "Live region holding title, reason and steps; announces state changes."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-permission-card__title",
+          "required": true,
+          "description": "Heading with tabindex=\"-1\" that receives focus on state change (\"Use your microphone\")."
+        },
+        {
+          "part": "reason",
+          "selector": ".mn-permission-card__reason",
+          "required": true,
+          "description": "Why and what happens to the sound (\"Sound is analysed on this device and never recorded or sent.\")."
+        },
+        {
+          "part": "steps",
+          "selector": ".mn-permission-card__steps",
+          "required": false,
+          "description": "Ordered fix steps for this browser and device, when denied or blocked."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-permission-card__actions",
+          "required": true,
+          "description": "Primary \"Continue\" / \"Try again\" / \"Calibrate\"; secondary \"Use buttons instead\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "device",
+          "type": "enum",
+          "values": [
+            "mic",
+            "midi"
+          ],
+          "required": true,
+          "dom": "Title, reason and icon copy",
+          "description": "Which permission."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "explain",
+            "requesting",
+            "granted",
+            "denied",
+            "blocked",
+            "unsupported",
+            "insecure"
+          ],
+          "default": "explain",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Where the permission flow is."
+        },
+        {
+          "name": "focusOnChange",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "Focus moves to .mn-permission-card__title on each state change",
+          "description": "Move focus to the title when the state changes."
+        },
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "info",
+            "warning"
+          ],
+          "default": "info",
+          "required": false,
+          "dom": "data-tone on the root (derived from state)",
+          "description": "Disc colour.",
+          "rules": [
+            "warning for denied, blocked, unsupported and insecure; never destructive."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "disc",
+          "property": "inline-size",
+          "token": "avatar-size-md"
+        },
+        {
+          "part": "disc",
+          "property": "block-size",
+          "token": "avatar-size-md"
+        },
+        {
+          "part": "disc",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "disc",
+          "property": "background",
+          "token": "info"
+        },
+        {
+          "part": "disc",
+          "property": "color",
+          "token": "info-foreground"
+        },
+        {
+          "part": "disc",
+          "property": "background",
+          "token": "warning",
+          "when": "data-tone=warning"
+        },
+        {
+          "part": "disc",
+          "property": "color",
+          "token": "warning-foreground",
+          "when": "data-tone=warning"
+        },
+        {
+          "part": "status",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "title",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "title",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "reason",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "steps",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "steps",
+          "property": "padding-inline-start",
+          "token": "space-5"
+        },
+        {
+          "part": "steps",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "steps",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "explain",
+          "trigger": "The learner chose mic or MIDI",
+          "visual": "Why, and what will appear next; Continue · Use buttons instead."
+        },
+        {
+          "id": "requesting",
+          "trigger": "Continue pressed; the browser prompt is open",
+          "visual": "\"Waiting for your browser…\"; Cancel.",
+          "aria": "aria-busy=\"true\"."
+        },
+        {
+          "id": "granted",
+          "trigger": "Permission granted",
+          "visual": "\"Microphone on.\" with an mn-mic-chip and an mn-level-meter; Calibrate · Done.",
+          "aria": "Announced in role=\"status\"; focus to the title."
+        },
+        {
+          "id": "denied",
+          "trigger": "Permission refused",
+          "visual": "Warning disc, \"Microphone access is off for this site.\" and steps for this browser; Try again · Use buttons instead."
+        },
+        {
+          "id": "blocked",
+          "trigger": "A device setting or parental controls block it",
+          "visual": "Warning disc and \"A grown-up can allow it in Settings.\"; Use buttons instead."
+        },
+        {
+          "id": "unsupported",
+          "trigger": "No Web MIDI in this browser",
+          "visual": "Warning disc, alternatives named; Use on-screen piano · Use microphone."
+        },
+        {
+          "id": "insecure",
+          "trigger": "Page not on https",
+          "visual": "\"MIDI needs a secure (https) connection.\"; Use on-screen piano."
+        }
+      ],
+      "knobs": {
+        "junior": "Shorter reason; the blocked state names \"a grown-up\".",
+        "stand": "Shown on Trainer start only, never mid-Try."
+      },
+      "a11y": [
+        "Focus moves to the title when the state changes; the change is announced in role=\"status\".",
+        "Every state has words and an icon; warning never uses destructive.",
+        "The browser prompt is only ever triggered by Continue."
+      ],
+      "usage": {
+        "do": [
+          "Explain before any browser prompt.",
+          "Always offer \"Use buttons instead\"."
+        ],
+        "dont": [
+          "Show as a dialog.",
+          "Claim an accuracy figure.",
+          "Ask on page load."
+        ]
+      },
+      "controllers": [
+        "mic-permission",
+        "midi-connection"
+      ]
+    },
+    {
+      "id": "midi-status",
+      "name": "MIDI status",
+      "category": "audio",
+      "summary": "The state of the MIDI connection in words: full form in settings and Trainer start, compact pill in the Try bar. Disconnect mid-Try pauses the Question inline.",
+      "element": "div",
+      "className": "mn-midi-status",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-midi-status",
+          "required": true,
+          "description": "role=\"status\" with data-state and data-compact; aria-busy while requesting."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-midi-status > .mn-icon",
+          "required": true,
+          "description": "Cable, cable-off or prohibited sign; warning disc for disconnected and denied."
+        },
+        {
+          "part": "device",
+          "selector": ".mn-midi-status__device",
+          "required": false,
+          "description": "Device name (\"P-45 (example device)\") when connected or hearing (full form)."
+        },
+        {
+          "part": "message",
+          "selector": ".mn-midi-status__message",
+          "required": true,
+          "description": "State in words (\"Connected\", \"Heard G4\", \"Disconnected. The Question is paused.\")."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-midi-status__actions",
+          "required": false,
+          "description": "Connect, Choose device, Test, Reconnect, Use buttons instead."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "not-set-up",
+            "requesting",
+            "connected",
+            "hearing",
+            "disconnected",
+            "denied",
+            "unsupported",
+            "fallback"
+          ],
+          "default": "not-set-up",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Connection state."
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-compact=\"true\"",
+          "description": "Try-bar pill form: \"MIDI\" and the device's short name."
+        },
+        {
+          "name": "device",
+          "type": "string",
+          "required": false,
+          "dom": "Text of .mn-midi-status__device",
+          "description": "Device name."
+        },
+        {
+          "name": "heard",
+          "type": "string",
+          "required": false,
+          "dom": "Message while hearing",
+          "description": "The note currently down (\"G4\")."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-tray",
+          "when": "data-compact=true"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-tray-foreground",
+          "when": "data-compact=true"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-pill",
+          "when": "data-compact=true"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "control-size-sm",
+          "when": "data-compact=true"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-label-size",
+          "when": "data-compact=true"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-label-weight",
+          "when": "data-compact=true"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "listening",
+          "when": "data-state=hearing"
+        },
+        {
+          "part": "icon",
+          "property": "background",
+          "token": "warning",
+          "when": "data-state=disconnected|denied"
+        },
+        {
+          "part": "icon",
+          "property": "color",
+          "token": "warning-foreground",
+          "when": "data-state=disconnected|denied"
+        },
+        {
+          "part": "icon",
+          "property": "border-radius",
+          "token": "radius-pill",
+          "when": "data-state=disconnected|denied"
+        },
+        {
+          "part": "device",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "message",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "not-set-up",
+          "trigger": "No device chosen",
+          "visual": "\"No MIDI keyboard set up\" with Connect."
+        },
+        {
+          "id": "requesting",
+          "trigger": "Connect pressed",
+          "visual": "\"Waiting for your browser…\".",
+          "aria": "aria-busy=\"true\"."
+        },
+        {
+          "id": "connected",
+          "trigger": "Access granted and a device is present",
+          "visual": "Cable icon and \"Connected: <device>\"; compact shows \"MIDI\" and the short name."
+        },
+        {
+          "id": "hearing",
+          "trigger": "A key is down",
+          "visual": "listening boundary and \"Heard G4\".",
+          "aria": "Status text updates; not announced per note."
+        },
+        {
+          "id": "disconnected",
+          "trigger": "The device goes away mid-Try",
+          "visual": "Warning cable-off icon, \"Disconnected. The Question is paused.\" with Reconnect and \"Answer with buttons\".",
+          "aria": "Announced once in role=\"status\"."
+        },
+        {
+          "id": "denied",
+          "trigger": "Access refused",
+          "visual": "Warning icon and words as the permission card."
+        },
+        {
+          "id": "unsupported",
+          "trigger": "No Web MIDI",
+          "visual": "Prohibited icon and alternatives."
+        },
+        {
+          "id": "fallback",
+          "trigger": "The learner chose buttons after a problem",
+          "visual": "\"Answering with buttons\" with \"Reconnect MIDI\"."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Compact form in the Try bar reads at distance with the raised type-label-size."
+      },
+      "inputs": [
+        "midi"
+      ],
+      "a11y": [
+        "role=\"status\"; every state has words and an icon (cable, cable-off, prohibited).",
+        "listening / listening-foreground only while hearing.",
+        "Disconnect pauses inline, never a dialog; the Try continues either way."
+      ],
+      "usage": {
+        "do": [
+          "Show the compact form in the Try bar whenever MIDI is the route.",
+          "Offer buttons on any failure."
+        ],
+        "dont": [
+          "Open a dialog on disconnect.",
+          "Use listening for anything but a live key."
+        ]
+      },
+      "controllers": [
+        "midi-connection"
+      ]
+    },
+    {
+      "id": "mic-chip",
+      "name": "Mic chip",
+      "category": "audio",
+      "summary": "A compact listening indicator for the Try bar and the permission card: microphone icon, a word and a boundary. Also a toggle to pause listening outside Stand.",
+      "element": "span | button",
+      "className": "mn-mic-chip",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-mic-chip",
+          "required": true,
+          "description": "Pill with data-state: role=\"status\" span, or a button with aria-pressed when it toggles."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-mic-chip__icon",
+          "required": true,
+          "description": "Microphone, with a slash when off or denied."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-mic-chip__label",
+          "required": true,
+          "description": "\"Listening\", \"Hearing G4\", \"Too quiet\", \"Mic off\", \"Paused\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "off",
+            "listening",
+            "hearing",
+            "too-quiet",
+            "paused",
+            "denied"
+          ],
+          "default": "off",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Listening state."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "dom": "Label text while hearing",
+          "description": "Detected note (\"G4\")."
+        },
+        {
+          "name": "onToggle",
+          "type": "node",
+          "required": false,
+          "dom": "Renders a <button> with aria-pressed (paused) and aria-label \"Pause listening, <label>\"",
+          "description": "Makes the chip a pause toggle.",
+          "rules": [
+            "Read-only under Stand during a Try (pause via \"Stop for now\")."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "control-size-sm"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target",
+          "when": "as button"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "button:focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "button:focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "listening",
+          "when": "data-state=listening|hearing"
+        },
+        {
+          "part": "root",
+          "property": "background",
+          "token": "listening",
+          "when": "data-state=hearing"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "listening-foreground",
+          "when": "data-state=hearing"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "data-state=off|paused|denied"
+        }
+      ],
+      "states": [
+        {
+          "id": "off",
+          "trigger": "Mic not in use",
+          "visual": "Slashed icon and \"Mic off\" in muted-foreground."
+        },
+        {
+          "id": "listening",
+          "trigger": "Live, no note",
+          "visual": "listening boundary and \"Listening\".",
+          "aria": "role=\"status\" text."
+        },
+        {
+          "id": "hearing",
+          "trigger": "A pitch is detected",
+          "visual": "listening fill with listening-foreground text and the note name."
+        },
+        {
+          "id": "too-quiet",
+          "trigger": "Input below the usable band",
+          "visual": "\"Too quiet\"."
+        },
+        {
+          "id": "paused",
+          "trigger": "Between Questions, while feedback shows, or toggled",
+          "visual": "\"Paused\" in muted-foreground.",
+          "aria": "aria-pressed=\"true\" on the toggle."
+        },
+        {
+          "id": "denied",
+          "trigger": "Permission refused",
+          "visual": "Slashed icon and \"Mic off\" words with the denied reason elsewhere."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "type-label-size rises; read-only during a Try."
+      },
+      "a11y": [
+        "No glowing or pulsing dot: state is the icon, the word and the boundary.",
+        "As a toggle its name says the action and current state."
+      ],
+      "usage": {
+        "do": [
+          "Show in the Try bar whenever the mic is the route."
+        ],
+        "dont": [
+          "Pulse, glow or flash.",
+          "Let Stand learners need a touch mid-Try."
+        ]
+      },
+      "controllers": [
+        "mic-permission"
+      ]
+    },
+    {
+      "id": "level-meter",
+      "name": "Level meter",
+      "category": "audio",
+      "summary": "The mic input-activity meter: is sound reaching the app? A track, a fill and words for the band.",
+      "element": "div",
+      "className": "mn-level-meter",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-level-meter",
+          "required": true,
+          "description": "Wrapper with data-state and data-hearing."
+        },
+        {
+          "part": "track",
+          "selector": ".mn-level-meter__track",
+          "required": true,
+          "description": "role=\"meter\" with aria-valuetext in words; height meter-height on muted."
+        },
+        {
+          "part": "fill",
+          "selector": ".mn-level-meter__fill",
+          "required": true,
+          "description": "Current level in foreground (listening while hearing a pitched note)."
+        },
+        {
+          "part": "tick",
+          "selector": ".mn-level-meter__track > [data-part='tick']",
+          "required": true,
+          "description": "Tick marks at the band edges."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-level-meter__label",
+          "required": true,
+          "description": "Words: \"Quiet\", \"Good\", \"Too loud — move the device back\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "silent",
+            "too-quiet",
+            "good",
+            "clipping"
+          ],
+          "required": true,
+          "dom": "data-state on the root; aria-valuetext",
+          "description": "Input band."
+        },
+        {
+          "name": "level",
+          "type": "number",
+          "required": false,
+          "dom": "aria-valuenow (0–100) and the fill's --level",
+          "description": "Current level 0–1."
+        },
+        {
+          "name": "hearingPitch",
+          "type": "boolean",
+          "required": false,
+          "dom": "data-hearing=\"true\"",
+          "description": "A pitched note is heard (fill turns listening)."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "track",
+          "property": "block-size",
+          "token": "meter-height"
+        },
+        {
+          "part": "track",
+          "property": "background",
+          "token": "muted"
+        },
+        {
+          "part": "track",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "track",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "track",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "fill",
+          "property": "background",
+          "token": "foreground"
+        },
+        {
+          "part": "fill",
+          "property": "background",
+          "token": "listening",
+          "when": "data-hearing=true"
+        },
+        {
+          "part": "fill",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "fill",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "tick",
+          "property": "background",
+          "token": "foreground"
+        },
+        {
+          "part": "tick",
+          "property": "inline-size",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "label",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight",
+          "when": "data-state=clipping"
+        }
+      ],
+      "states": [
+        {
+          "id": "silent",
+          "trigger": "No input",
+          "visual": "Empty fill, \"Quiet\".",
+          "aria": "aria-valuetext \"Quiet\"."
+        },
+        {
+          "id": "too-quiet",
+          "trigger": "Input below the good band",
+          "visual": "Short fill below the first tick, \"Too quiet\"."
+        },
+        {
+          "id": "good",
+          "trigger": "Input inside the band",
+          "visual": "Fill between the ticks, \"Good\"; listening fill when a pitch is heard."
+        },
+        {
+          "id": "clipping",
+          "trigger": "Input above the band",
+          "visual": "Full fill, bold \"Too loud — move the device back\".",
+          "aria": "Announced only on a change of band."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "No change (not shown under the plate in a Try)."
+      },
+      "a11y": [
+        "role=\"meter\" with aria-valuetext in words; announced only on a band change.",
+        "No peak flash; ticks and words carry the band."
+      ],
+      "usage": {
+        "do": [
+          "Show in settings, the permission card and calibration."
+        ],
+        "dont": [
+          "Show under the plate during a Try (only in the mic chip's disclosure).",
+          "Flash at peaks."
+        ]
+      },
+      "controllers": [
+        "mic-permission",
+        "calibration"
+      ]
+    },
+    {
+      "id": "pitch-meter",
+      "name": "Pitch meter",
+      "category": "audio",
+      "summary": "What note the mic hears and how in tune it is: note name, a cents scale from flat to sharp with a centre band, a needle and words. For calibration, the instrument check and the intonation line in feedback.",
+      "element": "div",
+      "className": "mn-pitch-meter",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-pitch-meter",
+          "required": true,
+          "description": "Wrapper with data-state."
+        },
+        {
+          "part": "note",
+          "selector": ".mn-pitch-meter__note",
+          "required": true,
+          "description": "Detected note in numeral-lg (\"A4\"), aria-hidden (the meter's valuetext names it)."
+        },
+        {
+          "part": "scale",
+          "selector": ".mn-pitch-meter__scale",
+          "required": true,
+          "description": "role=\"meter\" (−50 to +50 cents) at meter-height with a centre band, centre tick and \"Flat\" / \"Sharp\" ends."
+        },
+        {
+          "part": "band",
+          "selector": ".mn-pitch-meter__scale > [data-part='band']",
+          "required": true,
+          "description": "The in-tune band edges as foreground ticks."
+        },
+        {
+          "part": "needle",
+          "selector": ".mn-pitch-meter__needle",
+          "required": false,
+          "description": "foreground rule at border-width-heavy; absent with no note."
+        },
+        {
+          "part": "cents",
+          "selector": ".mn-pitch-meter__cents",
+          "required": true,
+          "description": "\"+12 cents, a little sharp\" in words, with ✓ \"In tune\" when inside the band."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "none",
+            "flat",
+            "in-tune",
+            "sharp"
+          ],
+          "default": "none",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Tuning state."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "default": "A4",
+          "required": false,
+          "dom": "Text of .mn-pitch-meter__note and aria-valuetext",
+          "description": "Detected note."
+        },
+        {
+          "name": "cents",
+          "type": "number",
+          "default": 0,
+          "required": false,
+          "dom": "aria-valuenow and the needle's --cents",
+          "description": "Offset in cents, −50 to +50."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "note",
+          "property": "font-family",
+          "token": "type-numeral-lg-family"
+        },
+        {
+          "part": "note",
+          "property": "font-size",
+          "token": "type-numeral-lg-size"
+        },
+        {
+          "part": "note",
+          "property": "line-height",
+          "token": "type-numeral-lg-line-height"
+        },
+        {
+          "part": "note",
+          "property": "font-weight",
+          "token": "type-numeral-lg-weight"
+        },
+        {
+          "part": "scale",
+          "property": "block-size",
+          "token": "meter-height"
+        },
+        {
+          "part": "scale",
+          "property": "background",
+          "token": "muted"
+        },
+        {
+          "part": "scale",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "scale",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "scale",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "band",
+          "property": "border-inline-color",
+          "token": "foreground"
+        },
+        {
+          "part": "band",
+          "property": "border-inline-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "needle",
+          "property": "background",
+          "token": "foreground"
+        },
+        {
+          "part": "needle",
+          "property": "inline-size",
+          "token": "border-width-heavy"
+        },
+        {
+          "part": "needle",
+          "property": "transition-duration",
+          "token": "motion-standard"
+        },
+        {
+          "part": "needle",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "cents",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "cents",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "cents",
+          "property": "color",
+          "token": "correct",
+          "when": "data-state=in-tune (icon)"
+        }
+      ],
+      "states": [
+        {
+          "id": "none",
+          "trigger": "No pitch",
+          "visual": "\"Play a note\"; no needle.",
+          "aria": "aria-valuetext \"Play a note\"."
+        },
+        {
+          "id": "flat",
+          "trigger": "Pitch below the band",
+          "visual": "Needle left of the band, \"−18 cents, a little flat\".",
+          "aria": "aria-valuetext \"A4, 18 cents flat\"."
+        },
+        {
+          "id": "in-tune",
+          "trigger": "Pitch inside the band",
+          "visual": "Needle inside the band, ✓ and \"In tune\"."
+        },
+        {
+          "id": "sharp",
+          "trigger": "Pitch above the band",
+          "visual": "Needle right of the band, \"+12 cents, a little sharp\"."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "No change."
+      },
+      "a11y": [
+        "role=\"meter\" with aria-valuetext naming note and cents.",
+        "Band edges are tick marks and the words name the state; the scale is never a red/green gradient."
+      ],
+      "usage": {
+        "do": [
+          "Use for calibration, the instrument check and the intonation line."
+        ],
+        "dont": [
+          "Colour the scale as a gradient.",
+          "Claim an accuracy figure."
+        ]
+      },
+      "controllers": [
+        "mic-permission",
+        "calibration"
+      ]
+    },
+    {
+      "id": "calibration",
+      "name": "Calibration",
+      "category": "audio",
+      "summary": "Mic and latency set-up: three steps (play any note, play A, tap along to eight clicks) then the result in words and the timing offset applied to every timed route.",
+      "element": "section",
+      "className": "mn-calibration",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-calibration",
+          "required": true,
+          "description": "Section with data-state and aria-busy while measuring."
+        },
+        {
+          "part": "steps",
+          "selector": ".mn-calibration__steps",
+          "required": true,
+          "description": "Ordered list: 1 \"Play any note\" with an mn-level-meter; 2 \"Play A\" with an mn-pitch-meter; 3 \"Tap along to 8 clicks\" with an mn-tap-pad."
+        },
+        {
+          "part": "result",
+          "selector": ".mn-calibration__result",
+          "required": false,
+          "description": "role=\"status\" result in words and code type: \"Timing offset: 42 ms, now corrected.\""
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-calibration__actions",
+          "required": true,
+          "description": "Start, Retry, Done, Skip."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "instructions",
+            "measuring",
+            "result",
+            "failed"
+          ],
+          "default": "instructions",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Calibration phase."
+        },
+        {
+          "name": "offset",
+          "type": "number",
+          "required": false,
+          "dom": "Number in the result's code text",
+          "description": "Measured latency offset in milliseconds; corrects all tap and mic timing."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "steps",
+          "property": "gap",
+          "token": "space-5"
+        },
+        {
+          "part": "steps",
+          "property": "padding-inline-start",
+          "token": "space-6"
+        },
+        {
+          "part": "result",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "result",
+          "property": "font-family",
+          "token": "type-code-family",
+          "when": "code"
+        },
+        {
+          "part": "result",
+          "property": "font-size",
+          "token": "type-code-size",
+          "when": "code"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "instructions",
+          "trigger": "Opened",
+          "visual": "The three steps and the headphones tip; Start · Skip."
+        },
+        {
+          "id": "measuring",
+          "trigger": "Start",
+          "visual": "The current step's meter or tap pad is live; metronome running.",
+          "aria": "aria-busy=\"true\"."
+        },
+        {
+          "id": "result",
+          "trigger": "All steps succeeded",
+          "visual": "\"Your setup hears notes well. Timing offset: 42 ms, now corrected.\"; Done.",
+          "aria": "role=\"status\" announces the result."
+        },
+        {
+          "id": "failed",
+          "trigger": "Not enough taps or no pitch",
+          "visual": "\"We couldn't hear enough taps. Try tapping on the clicks, or skip and use buttons.\"; Retry · Skip.",
+          "aria": "role=\"status\"."
+        }
+      ],
+      "knobs": {
+        "junior": "A grown-up path (\"Ask a grown-up to help set up\").",
+        "stand": "Steps readable at distance; Space starts and taps."
+      },
+      "inputs": [
+        "mic",
+        "midi",
+        "tap",
+        "keyboard"
+      ],
+      "a11y": [
+        "Results and failures in words in role=\"status\".",
+        "Every step offers Skip; buttons remain an alternative."
+      ],
+      "usage": {
+        "do": [
+          "Calibrate before the first mic or tap Try.",
+          "Say a headphones tip in one line."
+        ],
+        "dont": [
+          "Claim accuracy figures.",
+          "Block the Trainer behind calibration."
+        ]
+      },
+      "controllers": [
+        "calibration",
+        "metronome",
+        "tap-rhythm"
+      ]
+    },
+    {
+      "id": "metronome",
+      "name": "Metronome",
+      "category": "audio",
+      "summary": "Tempo and beat for rhythm Trainers, sight-reading lines and tap calibration: tempo readout with a stepper, numbered beat cells (current beat bordered in cursor), and a sound toggle.",
+      "element": "div",
+      "className": "mn-metronome",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-metronome",
+          "required": true,
+          "description": "Panel with data-state."
+        },
+        {
+          "part": "tempo",
+          "selector": ".mn-metronome__tempo",
+          "required": true,
+          "description": "♩ = 72 in numeral-lg (glyph aria-hidden) with visually hidden \"Tempo: 72 crotchet beats a minute\"; an mn-number-stepper on Trainer start."
+        },
+        {
+          "part": "beats",
+          "selector": ".mn-metronome__beats",
+          "required": true,
+          "description": "<ol> labelled \"Beats in the bar, beat 2\"."
+        },
+        {
+          "part": "beat",
+          "selector": ".mn-metronome__beat",
+          "required": true,
+          "description": "One numbered cell per beat; beat 1 larger (data-downbeat); the current beat has aria-current."
+        },
+        {
+          "part": "toggle",
+          "selector": ".mn-metronome__toggle",
+          "required": true,
+          "description": "Sound on/off button (aria-pressed) and the click pattern select."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "stopped",
+            "count-in",
+            "running",
+            "muted"
+          ],
+          "default": "stopped",
+          "required": false,
+          "dom": "data-state on the root",
+          "description": "Metronome phase."
+        },
+        {
+          "name": "tempo",
+          "type": "number",
+          "default": 72,
+          "required": false,
+          "dom": "Tempo text; spinbutton aria-valuenow",
+          "description": "Beats a minute (from the Level and the stepper)."
+        },
+        {
+          "name": "beats",
+          "type": "number",
+          "default": 4,
+          "required": false,
+          "dom": "Count of .mn-metronome__beat",
+          "description": "Beats in the bar."
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "aria-pressed on .mn-metronome__toggle",
+          "description": "Click sound on."
+        },
+        {
+          "name": "pattern",
+          "type": "enum",
+          "values": [
+            "every-beat",
+            "two-and-four",
+            "once-a-bar",
+            "silent-after-count-in"
+          ],
+          "default": "every-beat",
+          "required": false,
+          "dom": "Value of the Clicks select",
+          "description": "Which beats click."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "tempo",
+          "property": "font-family",
+          "token": "type-numeral-lg-family"
+        },
+        {
+          "part": "tempo",
+          "property": "font-size",
+          "token": "type-numeral-lg-size"
+        },
+        {
+          "part": "tempo",
+          "property": "line-height",
+          "token": "type-numeral-lg-line-height"
+        },
+        {
+          "part": "tempo",
+          "property": "font-weight",
+          "token": "type-numeral-lg-weight"
+        },
+        {
+          "part": "tempo",
+          "property": "font-family",
+          "token": "font-music",
+          "when": "♩ glyph"
+        },
+        {
+          "part": "beats",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "beat",
+          "property": "block-size",
+          "token": "meter-height"
+        },
+        {
+          "part": "beat",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "beat",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "beat",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "beat",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "beat",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "beat",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "beat",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "beat",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "beat",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "beat",
+          "property": "border-color",
+          "token": "cursor",
+          "when": "aria-current=true"
+        },
+        {
+          "part": "beat",
+          "property": "background",
+          "token": "cursor",
+          "when": "aria-current=true ::after bar"
+        },
+        {
+          "part": "toggle",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "stopped",
+          "trigger": "Not running",
+          "visual": "Beats idle; tempo and stepper editable."
+        },
+        {
+          "id": "count-in",
+          "trigger": "Start pressed before a timed passage",
+          "visual": "Beats step through one bar with an mn-count-in."
+        },
+        {
+          "id": "running",
+          "trigger": "Count-in done",
+          "visual": "The current beat takes the cursor boundary and an underline bar; beat 1 is larger; above 180 beats a minute only the downbeat changes.",
+          "aria": "aria-current=\"true\" on the current beat; no per-beat announcement."
+        },
+        {
+          "id": "muted",
+          "trigger": "Sound toggled off",
+          "visual": "Visual beats only; \"Sound off\" in words.",
+          "aria": "aria-pressed=\"false\" on the toggle."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Tempo numerals at the raised type-numeral-lg-size; Space and pedal start and stop."
+      },
+      "a11y": [
+        "The ♩ glyph is aria-hidden beside visually hidden words.",
+        "Beats change state on each beat; never flash or glow.",
+        "Tempo stepper is a spinbutton with Up/Down, PageUp/PageDown, Home/End."
+      ],
+      "usage": {
+        "do": [
+          "Take tempo from the Level and the stepper."
+        ],
+        "dont": [
+          "Offer tap-tempo (T).",
+          "Flash beats."
+        ]
+      },
+      "controllers": [
+        "metronome"
+      ]
+    },
+    {
+      "id": "count-in",
+      "name": "Count-in",
+      "category": "audio",
+      "summary": "The visible \"get ready\" before anything is played or tapped: one bar of counted beats above the plate. Every timed route starts with one, even when the metronome is muted.",
+      "element": "div",
+      "className": "mn-count-in",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-count-in",
+          "required": true,
+          "description": "Panel with data-state, inside the answer area above the plate; never covers notation."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-count-in__label",
+          "required": true,
+          "description": "\"Get ready: one bar of 4\" (or \"Press Space or Start to begin\")."
+        },
+        {
+          "part": "beat",
+          "selector": ".mn-count-in__beat",
+          "required": true,
+          "description": "One count per beat in an aria-hidden <ol>; the current one in numeral-xl with the cursor boundary."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "waiting",
+            "counting",
+            "done"
+          ],
+          "default": "waiting",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Count-in phase."
+        },
+        {
+          "name": "beats",
+          "type": "number",
+          "default": 4,
+          "required": false,
+          "dom": "Count of .mn-count-in__beat",
+          "description": "Beats to count."
+        },
+        {
+          "name": "current",
+          "type": "number",
+          "default": 0,
+          "required": false,
+          "dom": "aria-current=\"true\" on that beat (visual only)",
+          "description": "The beat being counted."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "beat",
+          "property": "min-inline-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "beat",
+          "property": "padding",
+          "token": "space-2"
+        },
+        {
+          "part": "beat",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "beat",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "beat",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "beat",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "beat",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "beat",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "beat",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "beat",
+          "property": "border-color",
+          "token": "cursor",
+          "when": "aria-current=true"
+        },
+        {
+          "part": "beat",
+          "property": "color",
+          "token": "surface-panel-foreground",
+          "when": "aria-current=true"
+        },
+        {
+          "part": "beat",
+          "property": "font-family",
+          "token": "type-numeral-xl-family",
+          "when": "aria-current=true"
+        },
+        {
+          "part": "beat",
+          "property": "font-size",
+          "token": "type-numeral-xl-size",
+          "when": "aria-current=true"
+        },
+        {
+          "part": "beat",
+          "property": "line-height",
+          "token": "type-numeral-xl-line-height",
+          "when": "aria-current=true"
+        },
+        {
+          "part": "beat",
+          "property": "font-weight",
+          "token": "type-numeral-xl-weight",
+          "when": "aria-current=true"
+        }
+      ],
+      "states": [
+        {
+          "id": "waiting",
+          "trigger": "Before start",
+          "visual": "\"Press Space or Start to begin\"."
+        },
+        {
+          "id": "counting",
+          "trigger": "Start, Space or a pedal",
+          "visual": "The current count large with the cursor boundary, the others small; the first note or tap is expected on the beat after the last count.",
+          "aria": "Announced once (\"Count-in, 4 beats\") in a visually hidden role=\"status\", never per beat."
+        },
+        {
+          "id": "done",
+          "trigger": "Last count passes",
+          "visual": "The count-in hands over to running."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "type-numeral-xl-size raised; Space and pedal start it."
+      },
+      "a11y": [
+        "One announcement for the whole count-in; the beat list is aria-hidden.",
+        "Current beat is size + boundary shape, not colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Start every timed passage with one, also when the metronome is muted."
+        ],
+        "dont": [
+          "Cover the notation.",
+          "Announce every beat."
+        ]
+      },
+      "controllers": [
+        "count-in"
+      ]
+    },
+    {
+      "id": "tap-pad",
+      "name": "Tap pad",
+      "category": "audio",
+      "summary": "Tap-the-rhythm against the metronome: a big pad, a rhythm-staff timeline with one tick per tap, and a summary in words. The only control that activates on press, because timing needs the press moment.",
+      "element": "div",
+      "className": "mn-tap-pad",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-tap-pad",
+          "required": true,
+          "description": "Wrapper with data-state (and data-compact in calibration)."
+        },
+        {
+          "part": "target",
+          "selector": ".mn-tap-pad__target",
+          "required": true,
+          "description": "The tap <button> at tap-pad-size; activates on pointer down; Space/Enter also tap."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-tap-pad__label",
+          "required": true,
+          "description": "\"Tap\", \"Tap with Space\", \"Tapping…\"."
+        },
+        {
+          "part": "timeline",
+          "selector": ".mn-tap-pad__timeline",
+          "required": true,
+          "description": "An mn-staff--rhythm strip of the written rhythm with a beat line."
+        },
+        {
+          "part": "tick",
+          "selector": ".mn-tap-pad__tick",
+          "required": false,
+          "description": "One per tap on the timeline with data-result and an offset in code type."
+        },
+        {
+          "part": "summary",
+          "selector": ".mn-tap-pad__summary",
+          "required": true,
+          "description": "role=\"status\": \"9 of 11 on time · 1 early · 1 missed\"; offsets in a disclosure."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "waiting",
+            "count-in",
+            "listening",
+            "scored"
+          ],
+          "default": "waiting",
+          "required": false,
+          "dom": "data-state on the root",
+          "description": "Tap phase."
+        },
+        {
+          "name": "rhythm",
+          "type": "list",
+          "required": true,
+          "dom": "Bars of the timeline staff",
+          "description": "The written rhythm."
+        },
+        {
+          "name": "tempo",
+          "type": "number",
+          "default": 72,
+          "required": false,
+          "dom": "Metronome tempo",
+          "description": "Beats a minute."
+        },
+        {
+          "name": "window",
+          "type": "number",
+          "required": false,
+          "dom": "Stated on Trainer start",
+          "description": "The \"on time\" window from the Level, in milliseconds.",
+          "rules": [
+            "Wider at Junior Levels."
+          ]
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-compact=\"true\"",
+          "description": "Smaller pad inside calibration."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "target",
+          "property": "inline-size",
+          "token": "tap-pad-size"
+        },
+        {
+          "part": "target",
+          "property": "block-size",
+          "token": "tap-pad-size"
+        },
+        {
+          "part": "target",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "target",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "target",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "target",
+          "property": "border-width",
+          "token": "border-width-heavy"
+        },
+        {
+          "part": "target",
+          "property": "border-radius",
+          "token": "radius-lg"
+        },
+        {
+          "part": "target",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "target",
+          "property": "transform",
+          "token": "press-scale",
+          "when": "active"
+        },
+        {
+          "part": "target",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "target",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "target",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "target",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "target",
+          "property": "border-color",
+          "token": "listening",
+          "when": "data-state=listening"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "tick",
+          "property": "stroke",
+          "token": "score-foreground"
+        },
+        {
+          "part": "tick",
+          "property": "stroke",
+          "token": "correct",
+          "when": "data-result=on-time"
+        },
+        {
+          "part": "tick",
+          "property": "stroke",
+          "token": "incorrect",
+          "when": "data-result=extra, or data-outside=true"
+        },
+        {
+          "part": "tick",
+          "property": "font-family",
+          "token": "type-code-family"
+        },
+        {
+          "part": "tick",
+          "property": "font-weight",
+          "token": "type-code-weight"
+        },
+        {
+          "part": "summary",
+          "property": "font-size",
+          "token": "type-body-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "waiting",
+          "trigger": "Before start",
+          "visual": "Pad with \"Tap\"; Start button."
+        },
+        {
+          "id": "count-in",
+          "trigger": "Start",
+          "visual": "An mn-count-in counts one bar.",
+          "aria": "Announced once."
+        },
+        {
+          "id": "listening",
+          "trigger": "Count-in done",
+          "visual": "listening boundary and \"Tapping…\"; each tap adds a tick.",
+          "aria": "No per-tap announcement."
+        },
+        {
+          "id": "scored",
+          "trigger": "Last beat passes",
+          "visual": "Ticks with glyphs and offsets: on-time ✓ on the beat line, early \"−85 ms\", late \"+120 ms\", extra ✗ \"Extra tap\"; missed notes carry an mn-note-mark \"Missed\"; summary in words.",
+          "aria": "role=\"status\" announces the summary once."
+        },
+        {
+          "id": "pressed",
+          "trigger": "Pointer down on the pad",
+          "visual": "Compressed by press-scale on motion-fast."
+        }
+      ],
+      "knobs": {
+        "junior": "tap-pad-size rises (8 → 10rem); on-time window from the Level; summary in words only, offsets in the disclosure.",
+        "stand": "tap-pad-size rises (12rem) but taps come from Space, a pedal or MIDI; timeline and summary readable at distance."
+      },
+      "inputs": [
+        "tap",
+        "keyboard",
+        "midi",
+        "mic"
+      ],
+      "a11y": [
+        "A real <button>; Space/Enter tap, MIDI note-on counts as a tap, mic onset optional.",
+        "Ticks have position, glyph and offset words; the summary counts each kind in words.",
+        "Timing corrected by the calibration offset."
+      ],
+      "usage": {
+        "do": [
+          "Count in before every tap passage.",
+          "State the on-time window on Trainer start."
+        ],
+        "dont": [
+          "Activate any other control on press.",
+          "Show only coloured ticks."
+        ]
+      },
+      "controllers": [
+        "tap-rhythm",
+        "count-in"
+      ]
+    },
+    {
+      "id": "playback",
+      "name": "Question playback",
+      "category": "audio",
+      "summary": "Plays a plate, starting pitch, tonic chord, Interval, chord, melody or rhythm on the device after a press only; loading / ready / reading (silent countdown) / playing (bar cursor on the sounding bar) / ended; counted replays; Slower; Space and pedal.",
+      "element": "section",
+      "className": "mn-playback",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-playback",
+          "required": true,
+          "description": "<section> named by what it plays; data-state and data-content; owns the scoped keys."
+        },
+        {
+          "part": "plate",
+          "selector": ".mn-playback .mn-staff",
+          "required": false,
+          "description": "The plate played (omitted when the Question is heard, not read); the sounding bar carries the bar-scope mn-cursor."
+        },
+        {
+          "part": "countdown",
+          "selector": ".mn-playback__countdown",
+          "required": false,
+          "description": "Inner hearing: seconds left in numeral-xl (aria-hidden) beside \"seconds to read silently\"."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-playback__status",
+          "required": true,
+          "description": "role=\"status\": one sentence per state."
+        },
+        {
+          "part": "controls",
+          "selector": ".mn-playback__controls",
+          "required": true,
+          "description": "The primary button (Play / Start / Play it now / Stop / Replay) with its key cap, and the Slower switch."
+        },
+        {
+          "part": "count",
+          "selector": ".mn-playback__count",
+          "required": false,
+          "description": "\"Replays left: 1 of 2\" or \"No replays left\"; describes the Replay button."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "aria-label of the section",
+          "description": "What it plays (\"Play the Interval\")."
+        },
+        {
+          "name": "content",
+          "type": "enum",
+          "values": [
+            "plate",
+            "pitch",
+            "chord",
+            "interval",
+            "melody",
+            "rhythm"
+          ],
+          "required": true,
+          "dom": "data-content on the root",
+          "description": "What sounds."
+        },
+        {
+          "name": "notes",
+          "type": "list",
+          "required": false,
+          "dom": "Sound only",
+          "description": "Steps of pitches sounding together ([[\"C4\"],[\"A4\"]], [[\"C4\",\"E4\",\"G4\"]]); ignored when bars are set."
+        },
+        {
+          "name": "bars",
+          "type": "list",
+          "required": false,
+          "dom": "The inner .mn-staff",
+          "description": "The plate that is played; omit when the Question is heard, not read."
+        },
+        {
+          "name": "replays",
+          "type": "number",
+          "default": 2,
+          "required": false,
+          "dom": ".mn-playback__count; Replay aria-disabled when used up",
+          "description": "Replays the Level allows after the first play."
+        },
+        {
+          "name": "readSeconds",
+          "type": "number",
+          "required": false,
+          "dom": ".mn-playback__countdown in data-state=reading",
+          "description": "Inner hearing: silent reading time before the plate plays."
+        },
+        {
+          "name": "tonic",
+          "type": "list",
+          "required": false,
+          "dom": "Sound only",
+          "description": "Inner hearing: the key chord played before reading."
+        },
+        {
+          "name": "tempo",
+          "type": "number",
+          "default": 72,
+          "required": false,
+          "dom": "Sound only",
+          "description": "Crotchet beats a minute."
+        },
+        {
+          "name": "slower",
+          "type": "boolean",
+          "required": false,
+          "dom": "role=\"switch\" aria-checked on \"Slower\"",
+          "description": "Plays at two thirds of the tempo.",
+          "rules": [
+            "On by default under Junior.",
+            "Never changes the grade."
+          ]
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "loading",
+            "ready",
+            "reading",
+            "playing",
+            "ended"
+          ],
+          "default": "ready",
+          "required": false,
+          "dom": "data-state on the root",
+          "description": "Phase."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "status",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "data-state=loading"
+        },
+        {
+          "part": "countdown",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "countdown",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "countdown",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "countdown",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "countdown",
+          "property": "font-size",
+          "token": "type-numeral-xl-size",
+          "when": "the seconds"
+        },
+        {
+          "part": "controls",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "count",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "plate",
+          "property": "stroke",
+          "token": "cursor",
+          "when": "data-state=playing: the sounding bar's bracket"
+        }
+      ],
+      "states": [
+        {
+          "id": "loading",
+          "trigger": "Sound is being prepared",
+          "visual": "Play disabled; \"Getting the sound ready…\".",
+          "aria": "aria-busy=\"true\" on the section."
+        },
+        {
+          "id": "ready",
+          "trigger": "Question shown; nothing has played",
+          "visual": "Play (Start for inner hearing) with a Space cap; \"Press Play or Space to hear the Interval.\""
+        },
+        {
+          "id": "reading",
+          "trigger": "Inner hearing: after Start (and the tonic chord)",
+          "visual": "Countdown in numeral-xl; the button says \"Play it now\".",
+          "aria": "The status is said once, not per second."
+        },
+        {
+          "id": "playing",
+          "trigger": "Play, Start's countdown end, Replay, Space or pedal",
+          "visual": "Stop button; on a plate the sounding bar has the bar-scope cursor bracket labelled \"Playing\".",
+          "aria": "aria-current=\"true\" on the sounding bar."
+        },
+        {
+          "id": "ended",
+          "trigger": "The last step sounded",
+          "visual": "Replay (secondary) with \"Replays left: 1 of 2\"; disabled with \"No replays left\" when used up.",
+          "aria": "The Replay button is described by the count."
+        }
+      ],
+      "knobs": {
+        "junior": "Slower on by default; at least three replays at Junior Levels; short status words.",
+        "stand": "Space and pedals play and replay; key caps hidden; the cursor label is dropped and the bracket is border-width-heavy."
+      },
+      "a11y": [
+        "Nothing autoplays: sound starts only from Play, Space on the region, a pedal, or the feedback's Replay.",
+        "Keys are scoped to the region: Space plays/stops/replays when the region (not a button) has focus; Left or Page Up replays after it ended.",
+        "States are the button's words and icon, the status sentence and the count; the sounding bar is a bracket, never a fill behind notation."
+      ],
+      "usage": {
+        "do": [
+          "Put it at the top of a listening Question and focus Play.",
+          "Count replays per Question from the Level.",
+          "Wire the feedback's Replay to it."
+        ],
+        "dont": [
+          "Autoplay on a new Question or on page load.",
+          "Shade the sounding bar with a fill behind notation.",
+          "Upload or record audio."
+        ]
+      },
+      "controllers": [
+        "question-playback"
+      ]
+    },
+    {
+      "id": "instrument-picker",
+      "name": "Instrument profile",
+      "category": "input",
+      "summary": "Radio group of the brief's instruments with the chosen instrument's profile: default clefs, written-vs-sounding transposition in words with written and sounding plates, typical written range, and how mic and MIDI judge the written note.",
+      "element": "div",
+      "className": "mn-instrument-picker",
+      "doc": "components/audio-input-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-instrument-picker",
+          "required": true,
+          "description": "Wrapper with data-state (choosing | chosen)."
+        },
+        {
+          "part": "options",
+          "selector": ".mn-instrument-picker__options",
+          "required": true,
+          "description": "role=\"radiogroup\" labelled \"Your instrument\"."
+        },
+        {
+          "part": "option",
+          "selector": ".mn-instrument-picker__option",
+          "required": true,
+          "description": "Radio card: name, clefs, \"Sounds as written / a tone lower / an octave lower\"; aria-checked; a check icon when chosen."
+        },
+        {
+          "part": "profile",
+          "selector": ".mn-instrument-picker__profile",
+          "required": true,
+          "description": "The chosen instrument: transposition sentence, written and sounding plates, clefs and range, judging sentence."
+        },
+        {
+          "part": "transposition",
+          "selector": ".mn-instrument-picker__transposition",
+          "required": true,
+          "description": "\"Clarinet in B♭ sounds a tone lower than written.\""
+        },
+        {
+          "part": "range",
+          "selector": ".mn-instrument-picker__range",
+          "required": true,
+          "description": "\"Written range: E3 to C7.\" (illustrative; Levels use less)."
+        },
+        {
+          "part": "judging",
+          "selector": ".mn-instrument-picker__judging",
+          "required": true,
+          "description": "\"Mic and MIDI judge the written note: when you play written C5, the mic hears B♭4, and your C5 is marked right.\""
+        }
+      ],
+      "attributes": [
+        {
+          "name": "value",
+          "type": "enum",
+          "values": [
+            "piano",
+            "violin",
+            "cello",
+            "guitar",
+            "flute",
+            "clarinet",
+            "trumpet"
+          ],
+          "required": false,
+          "dom": "aria-checked on the chosen option",
+          "description": "The instrument."
+        },
+        {
+          "name": "defaultValue",
+          "type": "enum",
+          "values": [
+            "piano",
+            "violin",
+            "cello",
+            "guitar",
+            "flute",
+            "clarinet",
+            "trumpet"
+          ],
+          "required": false,
+          "dom": "Initial aria-checked option (uncontrolled)",
+          "description": "Initial instrument."
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "required": false,
+          "dom": "Options rendered",
+          "description": "Instruments offered, in the brief's order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Your instrument",
+          "required": false,
+          "dom": "Group label text",
+          "description": "Group name."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "option",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "option",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "option",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "option",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "option",
+          "property": "min-block-size",
+          "token": "control-size-lg"
+        },
+        {
+          "part": "option",
+          "property": "outline-color",
+          "token": "foreground",
+          "when": "aria-checked=true"
+        },
+        {
+          "part": "option",
+          "property": "outline-width",
+          "token": "border-width-heavy",
+          "when": "aria-checked=true"
+        },
+        {
+          "part": "option",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "profile",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "profile",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "profile",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "profile",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "transposition",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "judging",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "choosing",
+          "trigger": "No instrument chosen yet (onboarding)",
+          "visual": "Options only."
+        },
+        {
+          "id": "chosen",
+          "trigger": "An option is checked",
+          "visual": "Check icon and heavy foreground boundary; the profile shows under the group.",
+          "aria": "aria-checked=\"true\" on the option."
+        }
+      ],
+      "knobs": {
+        "junior": "Options show the name and the transposition only (no clef line); the profile sentence stays.",
+        "stand": "No change: set before a Try, never during one."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard"
+      ],
+      "a11y": [
+        "APG Radio Group: one tab stop; arrows move and choose.",
+        "Transposition is always a sentence plus two labelled plates, never a colour or symbol alone.",
+        "Ranges are labelled illustrative."
+      ],
+      "usage": {
+        "do": [
+          "Set it before the first mic or MIDI Try on a transposing instrument.",
+          "Judge mic and MIDI input as written pitch = heard − transposition."
+        ],
+        "dont": [
+          "Mark a transposing instrument wrong for playing the written note.",
+          "Change instrument mid-Try."
+        ]
+      },
+      "controllers": [
+        "instrument-profile",
+        "radio-group"
+      ]
+    }
+  ]
+}

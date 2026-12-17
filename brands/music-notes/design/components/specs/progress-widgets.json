@@ -1,0 +1,3280 @@
+{
+  "$description": "Machine-readable specs for the progress widgets in components/progress-widgets.md: Level picker, Trainer tile, Try progress, grade, Try result, Attempt row, practice week, milestone, skill map and chart. Types: preview/spec-types.ts (ComponentSpecs). Tokens are named without the --mn- prefix.",
+  "family": "progress-widgets",
+  "components": [
+    {
+      "id": "level-picker",
+      "name": "Level picker",
+      "category": "progress",
+      "summary": "Chooses a Level on Trainer start (and inside the assignment builder): a radio group of option cards, each with name, one-line description, optional exam-grade badge and the learner's status. Never locked.",
+      "element": "fieldset",
+      "className": "mn-level-picker",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-level-picker",
+          "required": true,
+          "description": "<fieldset role=\"radiogroup\"> with a legend \"Level\"; Enter starts the Try with the checked Level."
+        },
+        {
+          "part": "options",
+          "selector": ".mn-level-picker > [data-part='options']",
+          "required": true,
+          "description": "Grid of option cards."
+        },
+        {
+          "part": "option",
+          "selector": ".mn-level-picker__option",
+          "required": true,
+          "description": "A <label> card wrapping a native radio, with data-state."
+        },
+        {
+          "part": "check",
+          "selector": ".mn-level-picker__option [data-part='check']",
+          "required": true,
+          "description": "Check disc shown on the checked option."
+        },
+        {
+          "part": "name",
+          "selector": ".mn-level-picker__name",
+          "required": true,
+          "description": "\"Level 2\"."
+        },
+        {
+          "part": "description",
+          "selector": ".mn-level-picker__option [data-part='description']",
+          "required": true,
+          "description": "One line: \"Treble, bass or tenor clef; 2–4 notes; adds augmented unisons\"."
+        },
+        {
+          "part": "grade",
+          "selector": ".mn-level-picker__grade",
+          "required": false,
+          "description": "Outline mn-badge \"AMEB Grade 2\" when the Level maps to an exam grade."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-level-picker__status",
+          "required": true,
+          "description": "\"Your best: B\", \"Not tried yet\", \"Suggested next\", \"From your teacher\", with a state icon."
+        },
+        {
+          "part": "note",
+          "selector": ".mn-level-picker__option [data-part='note']",
+          "required": false,
+          "description": "\"Harder than your last Level\" with an info icon, on Levels beyond the suggestion."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "name on every radio; legend id",
+          "description": "Radio group name."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Level",
+          "required": false,
+          "dom": "Legend text",
+          "description": "Group label."
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "required": true,
+          "dom": "One .mn-level-picker__option per Level: id, name, description, grade, status, state, harder",
+          "description": "The Levels.",
+          "rules": [
+            "Every Level is selectable; none is locked."
+          ]
+        },
+        {
+          "name": "limit",
+          "type": "number",
+          "required": false,
+          "dom": "Options rendered",
+          "description": "Show at most n options.",
+          "rules": [
+            "Junior: at most four."
+          ]
+        },
+        {
+          "name": "startHref",
+          "type": "string",
+          "required": false,
+          "dom": "Enter on the group navigates here",
+          "description": "Where Enter starts the Try."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "current",
+            "suggested",
+            "secure",
+            "custom"
+          ],
+          "required": false,
+          "dom": "data-state on an option; checked radio for current",
+          "description": "Per-option state."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "options",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "options",
+          "property": "grid-template-columns",
+          "token": "overlay-menu-width"
+        },
+        {
+          "part": "option",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "option",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "option",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "option",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "option",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "option",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "option",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "option",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "option",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "option",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "option",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "hover"
+        },
+        {
+          "part": "option",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "radio focus-visible"
+        },
+        {
+          "part": "option",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "radio focus-visible"
+        },
+        {
+          "part": "option",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "checked"
+        },
+        {
+          "part": "option",
+          "property": "border-width",
+          "token": "border-width-heavy",
+          "when": "checked"
+        },
+        {
+          "part": "check",
+          "property": "inline-size",
+          "token": "control-size-sm"
+        },
+        {
+          "part": "check",
+          "property": "block-size",
+          "token": "control-size-sm"
+        },
+        {
+          "part": "check",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "check",
+          "property": "background",
+          "token": "primary"
+        },
+        {
+          "part": "check",
+          "property": "color",
+          "token": "primary-foreground"
+        },
+        {
+          "part": "name",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "name",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "name",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "name",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "name",
+          "property": "font-size",
+          "token": "type-heading-lg-size",
+          "when": "knob=stand"
+        },
+        {
+          "part": "description",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "description",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "status",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "status",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "status",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "note",
+          "property": "font-weight",
+          "token": "font-weight-regular"
+        },
+        {
+          "part": "note",
+          "property": "color",
+          "token": "muted-foreground"
+        }
+      ],
+      "states": [
+        {
+          "id": "unchecked",
+          "trigger": "Default",
+          "visual": "Card with name, description and status."
+        },
+        {
+          "id": "current",
+          "trigger": "The remembered Level",
+          "visual": "Heavy foreground boundary and check disc.",
+          "aria": "Native radio checked (aria-checked)."
+        },
+        {
+          "id": "suggested",
+          "trigger": "The next Level the system suggests",
+          "visual": "\"Suggested next\" with an arrow icon."
+        },
+        {
+          "id": "secure",
+          "trigger": "A Level the learner has secured",
+          "visual": "\"Best: A\"."
+        },
+        {
+          "id": "custom",
+          "trigger": "A teacher's assigned set",
+          "visual": "\"From your teacher\"."
+        },
+        {
+          "id": "harder",
+          "trigger": "Beyond the suggestion",
+          "visual": "Selectable; \"Harder than your last Level\" note."
+        },
+        {
+          "id": "focus",
+          "trigger": "Keyboard focus on a radio",
+          "visual": "ring around the card."
+        }
+      ],
+      "knobs": {
+        "junior": "At most four options; descriptions one short sentence.",
+        "stand": "Options large and names at type-heading-lg-size; Enter or a pedal starts with the current Level."
+      },
+      "a11y": [
+        "Native radios in a fieldset with legend; arrows move within the group, Enter starts the Try.",
+        "Check glyph, boundary weight and status words: never colour alone.",
+        "cursor is not used (choosing is not \"current position\")."
+      ],
+      "usage": {
+        "do": [
+          "Pre-check the remembered Level.",
+          "Say \"Harder than your last Level\" instead of locking."
+        ],
+        "dont": [
+          "Lock or hide a Level.",
+          "Rank Levels by other learners."
+        ]
+      },
+      "controllers": [
+        "level-picker"
+      ]
+    },
+    {
+      "id": "trainer-tile",
+      "name": "Trainer tile",
+      "category": "progress",
+      "summary": "One Trainer on the learner's home page: emblem, heading link stretching over the tile, one-line summary and the next action or assignment.",
+      "element": "article",
+      "className": "mn-trainer-tile",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-trainer-tile",
+          "required": true,
+          "description": "article.mn-card; data-state=\"assigned\" when set by a teacher; crop marks only on the last-used tile."
+        },
+        {
+          "part": "emblem",
+          "selector": ".mn-trainer-tile__emblem",
+          "required": true,
+          "description": "Engraved or cut-paper emblem in font-music, aria-hidden."
+        },
+        {
+          "part": "name",
+          "selector": ".mn-trainer-tile__name",
+          "required": true,
+          "description": "Heading with a link whose ::after stretches over the tile."
+        },
+        {
+          "part": "summary",
+          "selector": ".mn-trainer-tile__summary",
+          "required": true,
+          "description": "\"Level 2 · best B · last practised Tuesday\", or \"Not tried yet\"."
+        },
+        {
+          "part": "action",
+          "selector": ".mn-trainer-tile__action",
+          "required": true,
+          "description": "\"Continue at Level 2\", or an assignment badge \"Set by your teacher, due Friday\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "trainer",
+          "type": "node",
+          "required": true,
+          "dom": "Tile content: name, emblem, summary, action, assigned",
+          "description": "The Trainer."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "href of the heading link",
+          "description": "Where the tile goes (Trainer start)."
+        },
+        {
+          "name": "headingLevel",
+          "type": "enum",
+          "values": [
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "default": "h3",
+          "required": false,
+          "dom": "Heading element of .mn-trainer-tile__name",
+          "description": "Heading level in the page outline."
+        },
+        {
+          "name": "assigned",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-state=\"assigned\" plus badge words",
+          "description": "Set by the teacher."
+        },
+        {
+          "name": "lastUsed",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": ".mn-crop-marks on the tile",
+          "description": "The tile the learner last used."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "row-gap",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "root",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "hover"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "border-width-thin",
+          "when": "hover"
+        },
+        {
+          "part": "emblem",
+          "property": "font-family",
+          "token": "font-music"
+        },
+        {
+          "part": "emblem",
+          "property": "font-size",
+          "token": "staff-space"
+        },
+        {
+          "part": "emblem",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "name",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "name",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "name",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "name",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "name",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "link focus-visible"
+        },
+        {
+          "part": "name",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "link focus-visible"
+        },
+        {
+          "part": "name",
+          "property": "border-radius",
+          "token": "radius-md",
+          "when": "focus box"
+        },
+        {
+          "part": "summary",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "summary",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "summary",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "action",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "action",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "action",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "action",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "action",
+          "property": "padding-block-start",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Shown",
+          "visual": "Emblem, name, summary and action."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over the tile",
+          "visual": "Boundary thickens."
+        },
+        {
+          "id": "focus",
+          "trigger": "Link focused",
+          "visual": "ring around the whole tile."
+        },
+        {
+          "id": "assigned",
+          "trigger": "A teacher set this Trainer",
+          "visual": "Assignment badge with words.",
+          "aria": "Badge words in the link's surroundings."
+        },
+        {
+          "id": "not-tried",
+          "trigger": "No Attempts yet",
+          "visual": "\"Not tried yet\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Emblem is cut-paper and larger (staff-space rises); summary is one fact.",
+        "stand": "Not shown (home is not a stand screen)."
+      },
+      "a11y": [
+        "One link per tile (the heading), stretched; the emblem is aria-hidden.",
+        "Assignment status in words."
+      ],
+      "usage": {
+        "do": [
+          "Use crop marks only on the last-used tile."
+        ],
+        "dont": [
+          "Show scores against other learners.",
+          "Nest other links in the tile."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "try-progress",
+      "name": "Try progress",
+      "category": "progress",
+      "summary": "How far through the Try the learner is, inside the Try bar: \"Question 3 of 10\" (or time left on timed runs), one step per Question, optional elapsed time. Never shows right or wrong during the Try.",
+      "element": "div",
+      "className": "mn-try-progress",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-try-progress",
+          "required": true,
+          "description": "Wrapper in the Try bar."
+        },
+        {
+          "part": "count",
+          "selector": ".mn-try-progress__count",
+          "required": true,
+          "description": "\"Question 3 of 10\" or \"0:42 left\", aria-live=\"polite\"; numbers in [data-part=number]."
+        },
+        {
+          "part": "track",
+          "selector": ".mn-try-progress__track",
+          "required": true,
+          "description": "role=\"progressbar\" with aria-valuetext \"Question 3 of 10\"."
+        },
+        {
+          "part": "step",
+          "selector": ".mn-try-progress__step",
+          "required": true,
+          "description": "One per Question at progress-track-height with data-state."
+        },
+        {
+          "part": "timer",
+          "selector": ".mn-try-progress__timer",
+          "required": false,
+          "description": "Elapsed time in numeral-md with \"elapsed\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "current",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuenow; step data-state",
+          "description": "The current Question (1-based)."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuemax; step count",
+          "description": "Questions in the Try."
+        },
+        {
+          "name": "elapsed",
+          "type": "string",
+          "required": false,
+          "dom": ".mn-try-progress__timer text",
+          "description": "Elapsed time.",
+          "rules": [
+            "Hidden by default in Junior."
+          ]
+        },
+        {
+          "name": "timedLeft",
+          "type": "string",
+          "required": false,
+          "dom": "Count text \"0:42 left\"",
+          "description": "Time left on a timed Level.",
+          "rules": [
+            "Never a countdown unless the Level is timed; then it can be extended or turned off."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "count",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "count",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "count",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "count",
+          "property": "font-family",
+          "token": "type-numeral-md-family",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-numeral-md-size",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "count",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "count",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "track",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "step",
+          "property": "block-size",
+          "token": "progress-track-height"
+        },
+        {
+          "part": "step",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "step",
+          "property": "background",
+          "token": "muted"
+        },
+        {
+          "part": "step",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "step",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "step",
+          "property": "background",
+          "token": "foreground",
+          "when": "data-state=done"
+        },
+        {
+          "part": "step",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "data-state=done"
+        },
+        {
+          "part": "step",
+          "property": "background",
+          "token": "surface-card",
+          "when": "data-state=current"
+        },
+        {
+          "part": "step",
+          "property": "border-color",
+          "token": "cursor",
+          "when": "data-state=current"
+        },
+        {
+          "part": "step",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "data-state=current"
+        },
+        {
+          "part": "timer",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "timer",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-numeral-lg-size",
+          "when": "knob=stand [data-part=number]"
+        }
+      ],
+      "states": [
+        {
+          "id": "done",
+          "trigger": "Question answered",
+          "visual": "Filled foreground step."
+        },
+        {
+          "id": "current",
+          "trigger": "Question showing",
+          "visual": "cursor boundary at border-width-thick on surface-card.",
+          "aria": "aria-current=\"step\" on the step; progressbar valuetext \"Question 3 of 10\"."
+        },
+        {
+          "id": "upcoming",
+          "trigger": "Question ahead",
+          "visual": "muted step."
+        },
+        {
+          "id": "timed",
+          "trigger": "The Level is timed",
+          "visual": "Count reads \"0:42 left\".",
+          "aria": "Count is aria-live=\"polite\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Timer hidden by default.",
+        "stand": "Count at type-numeral-lg-size; track hidden below md."
+      },
+      "a11y": [
+        "role=\"progressbar\" with words in aria-valuetext.",
+        "The count in words; the current step has a boundary shape, not colour alone.",
+        "Results never shown in the steps."
+      ],
+      "usage": {
+        "do": [
+          "Keep it in the Try bar."
+        ],
+        "dont": [
+          "Show right/wrong on steps.",
+          "Show a countdown on untimed Levels."
+        ]
+      },
+      "controllers": [
+        "try-question"
+      ]
+    },
+    {
+      "id": "grade",
+      "name": "Grade",
+      "category": "progress",
+      "summary": "A Try's grade A–D: the word \"Grade\" then the letter in numeral type. Same ink for every grade; grades are not colour-coded.",
+      "element": "span",
+      "className": "mn-grade",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-grade",
+          "required": true,
+          "description": "Span with data-grade and data-size."
+        },
+        {
+          "part": "word",
+          "selector": ".mn-grade [data-part='word']",
+          "required": true,
+          "description": "\"Grade\" in label type."
+        },
+        {
+          "part": "letter",
+          "selector": ".mn-grade [data-part='letter']",
+          "required": true,
+          "description": "A, B, C or D in numeral-md (numeral-xl at data-size=xl)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "grade",
+          "type": "enum",
+          "values": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "required": true,
+          "dom": "data-grade and the letter text",
+          "description": "The grade."
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "md",
+            "xl"
+          ],
+          "default": "md",
+          "required": false,
+          "dom": "data-size",
+          "description": "md in rows and tables, xl on the Try result."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "word",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "word",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "word",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "word",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "letter",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "letter",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "letter",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "letter",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "letter",
+          "property": "font-family",
+          "token": "type-numeral-xl-family",
+          "when": "data-size=xl"
+        },
+        {
+          "part": "letter",
+          "property": "font-size",
+          "token": "type-numeral-xl-size",
+          "when": "data-size=xl"
+        },
+        {
+          "part": "letter",
+          "property": "line-height",
+          "token": "type-numeral-xl-line-height",
+          "when": "data-size=xl"
+        },
+        {
+          "part": "letter",
+          "property": "font-weight",
+          "token": "type-numeral-xl-weight",
+          "when": "data-size=xl"
+        }
+      ],
+      "states": [
+        {
+          "id": "md",
+          "trigger": "In rows, tables and summaries",
+          "visual": "Letter in numeral-md."
+        },
+        {
+          "id": "xl",
+          "trigger": "On the Try result",
+          "visual": "Letter in numeral-xl."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "numeral sizes rise with the Stand type tokens."
+      },
+      "a11y": [
+        "Accessible text is \"Grade B\" (word + letter).",
+        "foreground ink for every grade; D is \"Grade D\", never red."
+      ],
+      "usage": {
+        "do": [
+          "Always show the word \"Grade\"."
+        ],
+        "dont": [
+          "Colour-code grades.",
+          "Show a letter alone."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "try-result",
+      "name": "Try result",
+      "category": "progress",
+      "summary": "The end of a Try, finished or stopped: grade in a crop-marked card, score, time, your best, how the grade is worked out, step-up rule, breakdown and actions; a milestone above it only when earned.",
+      "element": "div",
+      "className": "mn-try-result",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-try-result",
+          "required": true,
+          "description": "Wrapper with data-state; aria-busy while saving; a role=\"status\" line for save state."
+        },
+        {
+          "part": "grade",
+          "selector": ".mn-try-result__grade",
+          "required": true,
+          "description": "Crop-marked mn-card holding the focusable heading, an xl mn-grade (or \"No grade: fewer than half were answered\") and the figures."
+        },
+        {
+          "part": "score",
+          "selector": ".mn-try-result__score",
+          "required": true,
+          "description": "\"8 of 10 right\" with the number in numeral-lg."
+        },
+        {
+          "part": "time",
+          "selector": ".mn-try-result__time",
+          "required": true,
+          "description": "\"Time 2:41\" in numeral-md with the pace in words when the Level uses it."
+        },
+        {
+          "part": "best",
+          "selector": ".mn-try-result__best",
+          "required": true,
+          "description": "\"Your best at Level 2: A\" (comparison with yourself only)."
+        },
+        {
+          "part": "explain",
+          "selector": ".mn-try-result__explain",
+          "required": true,
+          "description": "mn-disclosure \"How the grade is worked out\" with the rule and this Try's numbers."
+        },
+        {
+          "part": "step-up",
+          "selector": ".mn-try-result__step-up",
+          "required": false,
+          "description": "Whether this Try met the step-up rule, in words."
+        },
+        {
+          "part": "breakdown",
+          "selector": ".mn-try-result__breakdown",
+          "required": true,
+          "description": "Disclosure with an mn-table by Interval name, Key or Term kind, and a list of wrong Questions with plate, your answer (✗) and the right one (✓)."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-try-result__actions",
+          "required": true,
+          "description": "\"Try again\" (primary, Enter), \"Choose another Level\", \"Review mistakes\" (only once saved), \"Home\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "finished",
+            "stopped",
+            "saving",
+            "saved-offline"
+          ],
+          "default": "saving",
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Save and completion state."
+        },
+        {
+          "name": "grade",
+          "type": "enum",
+          "values": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "required": false,
+          "dom": "An mn-grade in the grade card",
+          "description": "The grade; omitted when stopped with fewer than half answered."
+        },
+        {
+          "name": "right",
+          "type": "number",
+          "required": true,
+          "dom": "Score number",
+          "description": "Right answers."
+        },
+        {
+          "name": "of",
+          "type": "number",
+          "required": true,
+          "dom": "Score total",
+          "description": "Questions answered (or in the Try)."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": true,
+          "dom": "Time number",
+          "description": "Duration."
+        },
+        {
+          "name": "pace",
+          "type": "string",
+          "required": false,
+          "dom": "[data-part=pace]",
+          "description": "Pace in words (\"about 16 seconds a Question\")."
+        },
+        {
+          "name": "best",
+          "type": "string",
+          "required": false,
+          "dom": ".mn-try-result__best",
+          "description": "Your best at this Level."
+        },
+        {
+          "name": "stepUp",
+          "type": "string",
+          "required": false,
+          "dom": ".mn-try-result__step-up",
+          "description": "Step-up rule and whether it was met."
+        },
+        {
+          "name": "wrong",
+          "type": "list",
+          "required": false,
+          "dom": "[data-part=wrong] list items",
+          "description": "Wrong Questions with plate, yours and right."
+        },
+        {
+          "name": "milestone",
+          "type": "node",
+          "required": false,
+          "dom": "An mn-milestone above the grade",
+          "description": "A milestone earned by this Try.",
+          "rules": [
+            "At most one; only for rare events."
+          ]
+        },
+        {
+          "name": "juniorFact",
+          "type": "string",
+          "required": false,
+          "dom": "[data-part=junior-fact]",
+          "description": "One encouraging fact for Junior (\"You named every 3rd right\")."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "grade",
+          "property": "column-gap",
+          "token": "space-8"
+        },
+        {
+          "part": "grade",
+          "property": "row-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "grade",
+          "property": "margin",
+          "token": "space-4"
+        },
+        {
+          "part": "grade",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "heading focus-visible"
+        },
+        {
+          "part": "grade",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "heading focus-visible"
+        },
+        {
+          "part": "score",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "score",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "score",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "score",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "score",
+          "property": "font-family",
+          "token": "type-numeral-lg-family",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "score",
+          "property": "font-size",
+          "token": "type-numeral-lg-size",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "score",
+          "property": "line-height",
+          "token": "type-numeral-lg-line-height",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "score",
+          "property": "font-weight",
+          "token": "type-numeral-lg-weight",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "time",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "time",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "time",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "time",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "time",
+          "property": "font-family",
+          "token": "type-numeral-md-family",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "time",
+          "property": "font-size",
+          "token": "type-numeral-md-size",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "time",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "time",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight",
+          "when": "[data-part=number]"
+        },
+        {
+          "part": "time",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "[data-part=pace]"
+        },
+        {
+          "part": "best",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "step-up",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "step-up",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "step-up",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "step-up",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "step-up",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "step-up",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "explain",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "breakdown",
+          "property": "gap",
+          "token": "density-gap",
+          "when": "[data-part=wrong]"
+        },
+        {
+          "part": "breakdown",
+          "property": "color",
+          "token": "incorrect",
+          "when": "[data-part=yours] icon"
+        },
+        {
+          "part": "breakdown",
+          "property": "color",
+          "token": "correct",
+          "when": "[data-part=right] icon"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "actions",
+          "property": "min-block-size",
+          "token": "control-size-lg",
+          "when": "knob=stand, first action"
+        }
+      ],
+      "states": [
+        {
+          "id": "saving",
+          "trigger": "The Try ends",
+          "visual": "All figures shown; \"Saving…\"; every shown action at full contrast; \"Review mistakes\" left out until the save lands.",
+          "aria": "aria-busy=\"true\"; focus to the grade heading."
+        },
+        {
+          "id": "finished",
+          "trigger": "Saved",
+          "visual": "Grade, score, time, best, explanation, breakdown and all actions.",
+          "aria": "The result announced once in role=\"status\"."
+        },
+        {
+          "id": "stopped",
+          "trigger": "\"Stop for now\" mid-Try",
+          "visual": "\"Stopped after 4 Questions. Saved in History.\" with the score so far; no grade if fewer than half answered."
+        },
+        {
+          "id": "saved-offline",
+          "trigger": "Saved locally while offline",
+          "visual": "\"Saved on this device. It will sync later.\"",
+          "aria": "role=\"status\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Grade with one encouraging fact; breakdown collapsed.",
+        "stand": "Grade, score and \"Try again\" readable at distance (first action control-size-lg); Enter or pedal = Try again, Right Arrow = Home."
+      },
+      "a11y": [
+        "Focus moves to the grade heading; the result is announced once in role=\"status\".",
+        "correct/incorrect only in the breakdown's marks, always with ✓/✗ and words.",
+        "Saving never dims actions."
+      ],
+      "usage": {
+        "do": [
+          "Explain the grade from what the learner saw.",
+          "Compare with the learner's own best only."
+        ],
+        "dont": [
+          "Compare with other learners.",
+          "Dim actions while saving.",
+          "Show a milestone for routine events."
+        ]
+      },
+      "controllers": [
+        "try-result",
+        "disclosure"
+      ]
+    },
+    {
+      "id": "attempt-row",
+      "name": "Attempt row",
+      "category": "progress",
+      "summary": "One Attempt in History or a student's detail: Trainer link, Level, date, grade and score, and a neutral status badge.",
+      "element": "li",
+      "className": "mn-attempt-row",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-attempt-row",
+          "required": true,
+          "description": "li.mn-list-row; at least button-min-target tall (density-row-height when compact)."
+        },
+        {
+          "part": "emblem",
+          "selector": ".mn-attempt-row [data-part='emblem']",
+          "required": false,
+          "description": "Trainer emblem in the row lead, aria-hidden."
+        },
+        {
+          "part": "trainer",
+          "selector": ".mn-attempt-row__trainer",
+          "required": true,
+          "description": "Trainer name linking to the Attempt."
+        },
+        {
+          "part": "level",
+          "selector": ".mn-attempt-row__level",
+          "required": true,
+          "description": "\"Level 2\"."
+        },
+        {
+          "part": "date",
+          "selector": ".mn-attempt-row__date",
+          "required": true,
+          "description": "<time> \"Tue 14 Oct, 4:10 pm\"."
+        },
+        {
+          "part": "result",
+          "selector": ".mn-attempt-row__result",
+          "required": true,
+          "description": "An mn-grade (md) and \"8 of 10\"."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-attempt-row__status",
+          "required": false,
+          "description": "mn-badge \"Abandoned after 4\" (outline) or \"Assigned\" (info)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "attempt",
+          "type": "node",
+          "required": true,
+          "dom": "Row content",
+          "description": "The Attempt: trainer, level, date, grade, score, status."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "href of .mn-attempt-row__trainer",
+          "description": "Where the row goes (the saved Attempt)."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "values": [
+            "outline",
+            "info"
+          ],
+          "required": false,
+          "dom": "data-tone on the badge",
+          "description": "Badge tone."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "density-row-height",
+          "when": "data-density=compact"
+        },
+        {
+          "part": "emblem",
+          "property": "font-size",
+          "token": "staff-space"
+        },
+        {
+          "part": "trainer",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "trainer",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "trainer",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "result",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Listed",
+          "visual": "Trainer, Level, date, grade and score."
+        },
+        {
+          "id": "abandoned",
+          "trigger": "The Attempt was stopped",
+          "visual": "Outline badge \"Abandoned after 4\", listed neutrally."
+        },
+        {
+          "id": "assigned",
+          "trigger": "The Attempt was for an assignment",
+          "visual": "Info badge \"Assigned\"."
+        },
+        {
+          "id": "focus",
+          "trigger": "Link focused",
+          "visual": "ring around the row."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not shown."
+      },
+      "a11y": [
+        "One link per row; badge has words.",
+        "Abandoned Attempts listed like any other."
+      ],
+      "usage": {
+        "do": [
+          "Order by date."
+        ],
+        "dont": [
+          "Order by grade.",
+          "Shame abandoned Attempts."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "practice-week",
+      "name": "Practice week",
+      "category": "progress",
+      "summary": "The gentle streak: seven day cells for this week, a summary of days and minutes, and the learner's own goal. Resets quietly each week; missed days are just empty.",
+      "element": "section",
+      "className": "mn-practice-week",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-practice-week",
+          "required": true,
+          "description": "Named section (landmark) with data-readonly on teacher pages."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-practice-week [data-part='title']",
+          "required": true,
+          "description": "Heading \"This week\"."
+        },
+        {
+          "part": "day",
+          "selector": ".mn-practice-week__day",
+          "required": true,
+          "description": "One <li> per day with data-state; visually hidden phrase \"Monday, practised 15 minutes\"; visible parts aria-hidden."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-practice-week__day [data-part='mark']",
+          "required": true,
+          "description": "Filled disc with ✓, empty outline, or dash."
+        },
+        {
+          "part": "minutes",
+          "selector": ".mn-practice-week__day [data-part='minutes']",
+          "required": false,
+          "description": "Minutes practised or \"Rest day\"."
+        },
+        {
+          "part": "summary",
+          "selector": ".mn-practice-week__summary",
+          "required": true,
+          "description": "\"You practised on 3 days this week, 42 minutes in all.\""
+        },
+        {
+          "part": "goal",
+          "selector": ".mn-practice-week__goal",
+          "required": false,
+          "description": "\"Goal: 4 days a week\" with \"1 more day to go this week\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "days",
+          "type": "list",
+          "required": true,
+          "dom": "Seven .mn-practice-week__day items",
+          "description": "The week."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-practice-week__summary",
+          "description": "Summary sentence."
+        },
+        {
+          "name": "goal",
+          "type": "string",
+          "required": false,
+          "dom": ".mn-practice-week__goal",
+          "description": "The learner's own goal."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-readonly=\"true\"",
+          "description": "Teacher view on the student summary."
+        },
+        {
+          "name": "dayState",
+          "type": "enum",
+          "values": [
+            "practised",
+            "not-yet",
+            "rest",
+            "today"
+          ],
+          "required": false,
+          "dom": "data-state on each day; aria-current=\"date\" on today",
+          "description": "Per-day state."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card",
+          "when": "data-readonly=true"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground",
+          "when": "data-readonly=true"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "day",
+          "property": "padding",
+          "token": "space-2"
+        },
+        {
+          "part": "day",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "day",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "day",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "day",
+          "property": "border-color",
+          "token": "cursor",
+          "when": "aria-current=date"
+        },
+        {
+          "part": "day",
+          "property": "background",
+          "token": "surface-card",
+          "when": "aria-current=date"
+        },
+        {
+          "part": "mark",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "border",
+          "when": "data-state=not-yet|today"
+        },
+        {
+          "part": "minutes",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "minutes",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "data-state=rest"
+        },
+        {
+          "part": "goal",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "goal",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "practised",
+          "trigger": "A Try on that day",
+          "visual": "Filled foreground disc with ✓ and minutes.",
+          "aria": "\"Monday, practised 15 minutes\"."
+        },
+        {
+          "id": "not-yet",
+          "trigger": "No practice that day",
+          "visual": "Empty outline; no alarm, no grey-out of the past.",
+          "aria": "\"Tuesday, not yet\"."
+        },
+        {
+          "id": "rest",
+          "trigger": "The learner's chosen rest day",
+          "visual": "Small dash and \"Rest day\"."
+        },
+        {
+          "id": "today",
+          "trigger": "Today",
+          "visual": "cursor boundary on surface-card.",
+          "aria": "aria-current=\"date\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Same, with a warmer summary (\"3 days of practice this week\").",
+        "stand": "Not shown."
+      },
+      "a11y": [
+        "A list whose items are full phrases; visible glyphs are aria-hidden.",
+        "Never \"Streak lost\", broken chains, freezes or flames."
+      ],
+      "usage": {
+        "do": [
+          "Count per week and reset quietly."
+        ],
+        "dont": [
+          "Shame a missed day.",
+          "Grey out past days."
+        ]
+      },
+      "controllers": [
+        "practice-week"
+      ]
+    },
+    {
+      "id": "milestone",
+      "name": "Milestone",
+      "category": "progress",
+      "summary": "A rare celebration inline on the Try result: first A at a Level, a Level reached, the learner's own goal met for the first time. Emblem, title band, a musical fact and Continue.",
+      "element": "section",
+      "className": "mn-milestone",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-milestone",
+          "required": true,
+          "description": "role=\"status\" section named by its title, inside crop marks; never a modal."
+        },
+        {
+          "part": "emblem",
+          "selector": ".mn-milestone__emblem",
+          "required": true,
+          "description": "The Trainer's emblem, aria-hidden; enters once."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-milestone__title",
+          "required": true,
+          "description": "Heading on a milestone band: \"First A at Level 2\"."
+        },
+        {
+          "part": "fact",
+          "selector": ".mn-milestone__fact",
+          "required": true,
+          "description": "What it means musically."
+        },
+        {
+          "part": "dismiss",
+          "selector": ".mn-milestone__dismiss",
+          "required": true,
+          "description": "\"Continue\" secondary button."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "emblem",
+          "type": "idref",
+          "required": true,
+          "dom": "Emblem glyph in .mn-milestone__emblem (font-music)",
+          "description": "The Trainer whose emblem is shown (a Trainer id, e.g. \"intervals\")."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-milestone__title",
+          "description": "The milestone.",
+          "rules": [
+            "The only place an exclamation mark may appear, and it is still optional."
+          ]
+        },
+        {
+          "name": "fact",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-milestone__fact",
+          "description": "What it means musically."
+        },
+        {
+          "name": "headingLevel",
+          "type": "enum",
+          "values": [
+            "h2",
+            "h3",
+            "h4"
+          ],
+          "default": "h3",
+          "required": false,
+          "dom": "Heading element",
+          "description": "Heading level."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "margin",
+          "token": "space-4"
+        },
+        {
+          "part": "emblem",
+          "property": "font-size",
+          "token": "staff-space"
+        },
+        {
+          "part": "emblem",
+          "property": "animation-duration",
+          "token": "motion-panel",
+          "when": "no-preference"
+        },
+        {
+          "part": "emblem",
+          "property": "animation-timing-function",
+          "token": "easing-enter",
+          "when": "no-preference"
+        },
+        {
+          "part": "title",
+          "property": "background",
+          "token": "milestone"
+        },
+        {
+          "part": "title",
+          "property": "color",
+          "token": "milestone-foreground"
+        },
+        {
+          "part": "title",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "title",
+          "property": "padding",
+          "token": "space-1"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "fact",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "This Try earned a milestone",
+          "visual": "Above the grade: emblem enters once, title band, fact, Continue.",
+          "aria": "role=\"status\"; focus stays on the result heading."
+        },
+        {
+          "id": "dismissed",
+          "trigger": "Continue",
+          "visual": "Removed; focus to the result heading."
+        }
+      ],
+      "knobs": {
+        "junior": "Cut-paper emblem.",
+        "stand": "Not shown on stand screens beyond the result."
+      },
+      "a11y": [
+        "role=\"status\"; never moves focus; never a sound by default.",
+        "Emblem motion only when reduced motion is not requested."
+      ],
+      "usage": {
+        "do": [
+          "Use for rare events only, one at a time."
+        ],
+        "dont": [
+          "Show as a modal.",
+          "Celebrate every Try or every day."
+        ]
+      },
+      "controllers": [
+        "try-result"
+      ]
+    },
+    {
+      "id": "skill-map",
+      "name": "Skill map",
+      "category": "progress",
+      "summary": "The curriculum path: Trainers and Levels grouped by skill or exam grade, as ordered lists of nodes joined by thin rules. Every node opens its Trainer start; nothing is locked.",
+      "element": "div",
+      "className": "mn-skill-map",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-skill-map",
+          "required": true,
+          "description": "role=\"group\" labelled \"Skill map\"."
+        },
+        {
+          "part": "group",
+          "selector": ".mn-skill-map__group",
+          "required": true,
+          "description": "A named section per skill or grade (\"Reading notes\", \"AMEB Grade 2\") holding an ordered list; arrows move within it."
+        },
+        {
+          "part": "group-title",
+          "selector": ".mn-skill-map__group [data-part='title']",
+          "required": true,
+          "description": "Group heading."
+        },
+        {
+          "part": "node",
+          "selector": ".mn-skill-map__node",
+          "required": true,
+          "description": "A link per Trainer Level with data-state; roving tabindex within the group."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-skill-map__status",
+          "required": true,
+          "description": "State shape and words: \"Not started\", \"Best: C\", \"Secure: A twice\", \"Worth a review\", \"You are here\"."
+        },
+        {
+          "part": "suggested",
+          "selector": ".mn-skill-map__node [data-part='suggested']",
+          "required": false,
+          "description": "\"Suggested next\" with an arrow shape."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "groups",
+          "type": "list",
+          "required": true,
+          "dom": "One .mn-skill-map__group per entry with nodes",
+          "description": "Skills or grades and their Trainer Levels."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Skill map",
+          "required": false,
+          "dom": "aria-label on the root",
+          "description": "Map name."
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "href on every node",
+          "description": "Trainer start for the node."
+        },
+        {
+          "name": "nodeState",
+          "type": "enum",
+          "values": [
+            "not-started",
+            "in-progress",
+            "secure",
+            "needs-review",
+            "current"
+          ],
+          "required": true,
+          "dom": "data-state on a node; aria-current=\"step\" on current",
+          "description": "Per-node state."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "grid-template-columns",
+          "token": "overlay-dialog-width"
+        },
+        {
+          "part": "group",
+          "property": "background",
+          "token": "surface-shelf"
+        },
+        {
+          "part": "group",
+          "property": "color",
+          "token": "surface-shelf-foreground"
+        },
+        {
+          "part": "group",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "group",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "group",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "group",
+          "property": "border-inline-start-color",
+          "token": "border",
+          "when": "connector rule"
+        },
+        {
+          "part": "group-title",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "group-title",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "group-title",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "group-title",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "node",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "node",
+          "property": "min-block-size",
+          "token": "control-size-lg",
+          "when": "knob=junior"
+        },
+        {
+          "part": "node",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "node",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "node",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "node",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "node",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "node",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "node",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "hover"
+        },
+        {
+          "part": "node",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "node",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "node",
+          "property": "border-color",
+          "token": "cursor",
+          "when": "data-state=current"
+        },
+        {
+          "part": "node",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "data-state=current"
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "status",
+          "property": "background",
+          "token": "highlight",
+          "when": "data-state=needs-review"
+        },
+        {
+          "part": "status",
+          "property": "color",
+          "token": "highlight-foreground",
+          "when": "data-state=needs-review"
+        },
+        {
+          "part": "status",
+          "property": "color",
+          "token": "cursor",
+          "when": "data-state=current (icon)"
+        },
+        {
+          "part": "suggested",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        }
+      ],
+      "states": [
+        {
+          "id": "not-started",
+          "trigger": "No Attempts",
+          "visual": "Outline shape, \"Not started\"."
+        },
+        {
+          "id": "in-progress",
+          "trigger": "Tried, not secure",
+          "visual": "Half-filled outline, \"Best: C\"."
+        },
+        {
+          "id": "secure",
+          "trigger": "Secured",
+          "visual": "Filled foreground disc with ✓, \"Secure: A twice\"."
+        },
+        {
+          "id": "needs-review",
+          "trigger": "Worth revisiting",
+          "visual": "highlight fill behind the status with a key-black arrow, \"Worth a review\"."
+        },
+        {
+          "id": "current",
+          "trigger": "Where the learner is",
+          "visual": "cursor boundary and \"You are here\".",
+          "aria": "aria-current=\"step\"."
+        },
+        {
+          "id": "focus",
+          "trigger": "Roving focus",
+          "visual": "ring outline.",
+          "aria": "One tab stop per group; arrows, Home and End move; Tab moves between groups."
+        }
+      ],
+      "knobs": {
+        "junior": "One group visible at a time; nodes larger (control-size-lg).",
+        "stand": "Not shown."
+      },
+      "a11y": [
+        "A list, not a free graph; each node is a link.",
+        "Status words and shapes (outline, half, filled ✓, arrow); never colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Say \"Suggested next\" on the suggestion.",
+          "Open the Trainer start (with its theory card) from every node."
+        ],
+        "dont": [
+          "Lock nodes.",
+          "Draw a free-form graph."
+        ]
+      },
+      "controllers": [
+        "skill-map"
+      ]
+    },
+    {
+      "id": "chart",
+      "name": "Chart",
+      "category": "progress",
+      "summary": "Statistics and History figures (accuracy over time, time per Question, accuracy by Interval name or Key) as a figure with a finding sentence, a plot, direct labels and a data table.",
+      "element": "figure",
+      "className": "mn-chart",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-chart",
+          "required": true,
+          "description": "<figure> on surface-card."
+        },
+        {
+          "part": "finding",
+          "selector": ".mn-chart__finding",
+          "required": true,
+          "description": "figcaption: title and one sentence of finding, with \"(example data)\" when illustrative."
+        },
+        {
+          "part": "plot",
+          "selector": ".mn-chart__plot",
+          "required": true,
+          "description": "role=\"img\" named by the finding; SVG at chart-height."
+        },
+        {
+          "part": "series",
+          "selector": ".mn-chart__series",
+          "required": true,
+          "description": "A line or a set of bars, data-series 1–5, each with its own marker shape and dash."
+        },
+        {
+          "part": "point",
+          "selector": ".mn-chart__point",
+          "required": true,
+          "description": "Marker per Attempt or bar."
+        },
+        {
+          "part": "axis",
+          "selector": ".mn-chart__axis",
+          "required": true,
+          "description": "Axes and gridlines in border; tick labels in muted-foreground."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-chart__label",
+          "required": true,
+          "description": "Direct labels in numeral type; the latest value labelled."
+        },
+        {
+          "part": "legend",
+          "selector": ".mn-legend__key",
+          "required": false,
+          "description": "mn-legend when there are two series."
+        },
+        {
+          "part": "table",
+          "selector": ".mn-chart__table",
+          "required": true,
+          "description": "mn-disclosure \"Show data table\" with an mn-table of the same numbers."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "line",
+            "bar"
+          ],
+          "required": true,
+          "dom": "Modifier class mn-chart--line | mn-chart--bar",
+          "description": "Chart type."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "dom": "Finding title",
+          "description": "What the chart shows."
+        },
+        {
+          "name": "finding",
+          "type": "string",
+          "required": true,
+          "dom": "Finding sentence; also the plot's aria-label",
+          "description": "One sentence of finding.",
+          "rules": [
+            "Mark illustrative data \"(example data)\"."
+          ]
+        },
+        {
+          "name": "series",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-chart__series per entry",
+          "description": "Data series (at most five)."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "ready",
+            "loading",
+            "not-enough",
+            "error"
+          ],
+          "default": "ready",
+          "required": false,
+          "dom": "Chart state; aria-busy while loading",
+          "description": "Load state."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "finding",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "finding",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "plot",
+          "property": "block-size",
+          "token": "chart-height"
+        },
+        {
+          "part": "series",
+          "property": "stroke-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "series",
+          "property": "stroke",
+          "token": "chart-1",
+          "when": "data-series=1"
+        },
+        {
+          "part": "series",
+          "property": "stroke",
+          "token": "chart-2",
+          "when": "data-series=2"
+        },
+        {
+          "part": "point",
+          "property": "fill",
+          "token": "chart-1",
+          "when": "bar"
+        },
+        {
+          "part": "point",
+          "property": "stroke",
+          "token": "surface-card",
+          "when": "marker outline"
+        },
+        {
+          "part": "axis",
+          "property": "stroke",
+          "token": "border"
+        },
+        {
+          "part": "axis",
+          "property": "stroke-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "axis",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "tick labels"
+        },
+        {
+          "part": "axis",
+          "property": "font-size",
+          "token": "type-body-sm-size",
+          "when": "tick labels"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "legend",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "table",
+          "property": "margin-block-start",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "trigger": "Data loaded",
+          "visual": "Plot with direct labels, finding and table."
+        },
+        {
+          "id": "loading",
+          "trigger": "Fetching",
+          "visual": "Skeleton at chart-height, \"Loading Statistics…\".",
+          "aria": "aria-busy=\"true\"."
+        },
+        {
+          "id": "not-enough",
+          "trigger": "Too few Attempts",
+          "visual": "\"Finish 2 Tries at this Level to see a trend.\"",
+          "aria": "role=\"status\"."
+        },
+        {
+          "id": "error",
+          "trigger": "Load failed",
+          "visual": "Inline alert; table hidden.",
+          "aria": "role=\"alert\"."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not shown."
+      },
+      "a11y": [
+        "role=\"img\" on the plot named by the finding; every number in the table; no hover-only data.",
+        "Series differ by marker shape and dash, not colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Show dips honestly.",
+          "Label the latest value directly."
+        ],
+        "dont": [
+          "Smooth, fill areas, use gradients or 3D.",
+          "Hide data behind hover."
+        ]
+      },
+      "controllers": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "theory-card",
+      "name": "Theory card",
+      "category": "progress",
+      "summary": "One screen that explains a skill before practising it: the idea in two or three sentences, one small plate showing it with the fact in its caption, and up to three glossary words. Inline on Trainer start inside a disclosure; in a sheet or popover from a skill-map node (G-07).",
+      "element": "section",
+      "className": "mn-theory-card",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-theory-card",
+          "required": true,
+          "description": "Section named by its title, crop-marked; data-state open | collapsed | loading | error."
+        },
+        {
+          "part": "crop-marks",
+          "selector": ".mn-theory-card > .mn-crop-marks",
+          "required": true,
+          "description": "Proof-sheet crop marks framing the card."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-theory-card__title",
+          "required": true,
+          "description": "Heading: \"What's an Interval?\"."
+        },
+        {
+          "part": "grade",
+          "selector": ".mn-theory-card__grade",
+          "required": false,
+          "description": "An outline mn-badge \"AMEB Grade 2 theory\" when the skill maps to an exam grade."
+        },
+        {
+          "part": "explain",
+          "selector": ".mn-theory-card__explain",
+          "required": true,
+          "description": "Two or three sentences at the reading measure; the second hidden under Junior (data-part=\"more\")."
+        },
+        {
+          "part": "plate",
+          "selector": ".mn-theory-card__plate",
+          "required": true,
+          "description": "<figure> with a small mn-staff (at most two bars) and a figcaption naming the fact; skeleton while loading, inline error with Try again."
+        },
+        {
+          "part": "listen",
+          "selector": ".mn-theory-card__listen",
+          "required": false,
+          "description": "Ear-training skills: the Question playback button."
+        },
+        {
+          "part": "terms",
+          "selector": ".mn-theory-card__terms",
+          "required": false,
+          "description": "<dl> of at most three glossary words and meanings; hidden under Junior."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-theory-card__actions",
+          "required": false,
+          "description": "Sheet variant only: \"Open Intervals\" to the Trainer start."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "inline",
+            "sheet"
+          ],
+          "default": "inline",
+          "required": false,
+          "dom": "class mn-theory-card--inline | mn-theory-card--sheet",
+          "description": "Inline on Trainer start inside an mn-disclosure, or the body of a sheet or popover from a skill-map node."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "open",
+            "collapsed",
+            "loading",
+            "error"
+          ],
+          "default": "open",
+          "required": false,
+          "dom": "data-state; the inline disclosure's open attribute",
+          "description": "Open, collapsed (inline only), loading (plate skeleton) or error (plate failed)."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-theory-card__title",
+          "description": "The question the card answers.",
+          "rules": [
+            "Glossary words as written",
+            "No exclamation marks"
+          ]
+        },
+        {
+          "name": "grade",
+          "type": "string",
+          "required": false,
+          "dom": ".mn-theory-card__grade badge",
+          "description": "Exam grade label."
+        },
+        {
+          "name": "explain",
+          "type": "node",
+          "required": true,
+          "dom": ".mn-theory-card__explain",
+          "description": "Two or three sentences.",
+          "rules": [
+            "Names the musical fact; no praise"
+          ]
+        },
+        {
+          "name": "plate",
+          "type": "node",
+          "required": true,
+          "dom": ".mn-theory-card__plate",
+          "description": "One small mn-staff, at most two bars; a highlight only with its ink arrow and label."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": true,
+          "dom": "figcaption",
+          "description": "The fact the plate shows in words: \"E to C is a minor 6th up: 8 semitones.\""
+        },
+        {
+          "name": "terms",
+          "type": "list",
+          "required": false,
+          "dom": ".mn-theory-card__terms dt/dd",
+          "description": "At most three glossary terms with meanings."
+        },
+        {
+          "name": "listen",
+          "type": "node",
+          "required": false,
+          "dom": ".mn-theory-card__listen",
+          "description": "Playback control for ear-training skills."
+        },
+        {
+          "name": "summary",
+          "type": "string",
+          "required": false,
+          "dom": "The disclosure's <summary>",
+          "description": "Inline: \"About Intervals\"."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "explain",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "explain",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "plate",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "plate",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "plate",
+          "property": "background",
+          "token": "muted",
+          "when": "data-state=error"
+        },
+        {
+          "part": "plate",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "data-state=error"
+        },
+        {
+          "part": "terms",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "terms",
+          "property": "padding-block-start",
+          "token": "space-3"
+        },
+        {
+          "part": "terms",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "max-inline-size",
+          "token": "layout-measure",
+          "when": "variant=sheet"
+        }
+      ],
+      "states": [
+        {
+          "id": "open",
+          "trigger": "First visit to the Trainer, or the learner opens \"About Intervals\"",
+          "visual": "The card with text, plate and terms.",
+          "aria": "The disclosure's summary has aria-expanded=\"true\"."
+        },
+        {
+          "id": "collapsed",
+          "trigger": "Later visits (inline only)",
+          "visual": "Only the summary \"About Intervals\" shows.",
+          "aria": "aria-expanded=\"false\"."
+        },
+        {
+          "id": "loading",
+          "trigger": "The plate is still loading",
+          "visual": "Text shown; the plate is an mn-skeleton of shape staff with \"Loading the example…\".",
+          "aria": "aria-busy on the plate."
+        },
+        {
+          "id": "error",
+          "trigger": "The plate failed to load",
+          "visual": "Text stays; the plate slot says \"The example didn't load.\" with Try again.",
+          "aria": "role=\"status\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Two sentences at most, note names on the plate, terms hidden; open by default until the learner closes it.",
+        "stand": "Collapsed on Trainer start; opened, the plate is at Stand staff-space."
+      },
+      "a11y": [
+        "A section named by its title; inside a sheet the title names the dialog.",
+        "The plate is a native figure named by its caption; the staff keeps its own description.",
+        "The highlighted part always has its ink arrow and a label; never colour alone."
+      ],
+      "usage": {
+        "do": [
+          "One card per skill, one plate per card.",
+          "Put it on Trainer start and behind a skill-map node's \"About this skill\"."
+        ],
+        "dont": [
+          "Add a quiz, score or \"mark as read\".",
+          "Make it the page's primary action; Start Try stays primary.",
+          "Show it on a Try screen."
+        ]
+      },
+      "controllers": [
+        "disclosure",
+        "modal-dialog"
+      ]
+    },
+    {
+      "id": "practice-log",
+      "name": "Practice log",
+      "category": "progress",
+      "summary": "The learner's own record of instrument practice outside Trainers: date, minutes and what was practised. Per the brief it never adds to practice minutes or the practice week, and it says so in words beside the form (G-22).",
+      "element": "section",
+      "className": "mn-practice-log",
+      "doc": "components/progress-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-practice-log",
+          "required": true,
+          "description": "Named section; data-state empty | ready | adding | invalid | saved | saved-offline."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-practice-log__title",
+          "required": true,
+          "description": "Heading \"Practice log\"."
+        },
+        {
+          "part": "note",
+          "selector": ".mn-practice-log__note",
+          "required": true,
+          "description": "Always-visible note with an info icon: logged practice doesn't change practice minutes or practice days."
+        },
+        {
+          "part": "form",
+          "selector": ".mn-practice-log__form",
+          "required": true,
+          "description": "Date, minutes (number stepper; Junior: chips 10/15/20/30), what you practised, optional note, \"Add to log\"."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-practice-log [data-part='status']",
+          "required": true,
+          "description": "role=status line: \"Added to your log.\", \"Saved on this device…\", \"Entry deleted.\" with Undo."
+        },
+        {
+          "part": "entries",
+          "selector": ".mn-practice-log__entries",
+          "required": false,
+          "description": "List of entries, newest first."
+        },
+        {
+          "part": "entry",
+          "selector": ".mn-practice-log__entry",
+          "required": false,
+          "description": "Date, minutes in numerals with \"min\", what was practised, Edit and Delete icon buttons."
+        },
+        {
+          "part": "total",
+          "selector": ".mn-practice-log__total",
+          "required": false,
+          "description": "\"Logged this week: 95 minutes. Not counted in practice minutes.\""
+        }
+      ],
+      "attributes": [
+        {
+          "name": "entries",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-practice-log__entry items",
+          "description": "Logged entries: date, minutes, what, optional note."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "empty",
+            "ready",
+            "adding",
+            "invalid",
+            "saved",
+            "saved-offline"
+          ],
+          "default": "ready",
+          "required": false,
+          "dom": "data-state on the root",
+          "description": "Form and list state."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "Practice log",
+          "required": false,
+          "dom": ".mn-practice-log__title",
+          "description": "Heading text."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "note",
+          "property": "background",
+          "token": "muted"
+        },
+        {
+          "part": "note",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "note",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "note",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "note",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "note",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "form",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "entry",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "entry",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "entry",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "entry",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "total",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "entry",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "No entries",
+          "visual": "\"Nothing logged yet. Add the practice you do on your instrument, if you like to keep a record.\""
+        },
+        {
+          "id": "ready",
+          "trigger": "Entries loaded",
+          "visual": "Entries newest first and the logged total."
+        },
+        {
+          "id": "adding",
+          "trigger": "\"Add to log\"",
+          "visual": "Spinner in the button; the label stays.",
+          "aria": "aria-busy on the form."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Minutes outside 1–300 or nothing in \"What you practised\"",
+          "visual": "Field errors naming the fix.",
+          "aria": "aria-invalid; errors linked by aria-describedby."
+        },
+        {
+          "id": "saved",
+          "trigger": "Saved",
+          "visual": "The new entry first; status \"Added to your log.\"",
+          "aria": "role=\"status\"."
+        },
+        {
+          "id": "saved-offline",
+          "trigger": "Saved while offline",
+          "visual": "Status \"Saved on this device. It will sync later.\"",
+          "aria": "role=\"status\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Minutes as chips (10, 15, 20, 30 min); the note in one short sentence.",
+        "stand": "Not shown."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard"
+      ],
+      "a11y": [
+        "The note is visible text, never a tooltip.",
+        "Every state is words; the note has an icon.",
+        "Edit and Delete buttons name the entry's date."
+      ],
+      "usage": {
+        "do": [
+          "Say beside the form that the log never changes practice minutes or the practice week.",
+          "Offer Undo after Delete."
+        ],
+        "dont": [
+          "Add logged minutes to practice minutes, the practice week, milestones or the skill map.",
+          "Reward logging with badges, streaks or nudges.",
+          "Set a minutes target."
+        ]
+      },
+      "controllers": [
+        "practice-log",
+        "number-stepper"
+      ]
+    }
+  ]
+}

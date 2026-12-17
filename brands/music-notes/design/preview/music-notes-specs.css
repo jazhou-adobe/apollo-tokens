@@ -1,0 +1,343 @@
+/*
+ * Reference routes (/design/specs, /design/pages, /design/behavior): spec tables, fact lists, page wireframes, state
+ * diagrams and demo frames. Preview-only like music-notes-preview.css: every class is mn-spec-*, none is in the Class
+ * index and sub-apps never copy this file. Tokens only: the validator rejects raw visual values here.
+ */
+
+/* Grid items default to min-width: auto; reset it so wide tables and diagrams scroll inside their regions, never the page. */
+.mn-spec-article,
+.mn-spec-article > *,
+.mn-spec-variant,
+.mn-spec-variant > *,
+.mn-spec-example > *,
+.mn-spec-behavior > * {
+  min-inline-size: 0;
+}
+
+/* ---------- Articles ---------- */
+.mn-spec-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-6);
+  padding-block-start: var(--mn-space-8);
+  border-block-start: var(--mn-border-width-thin) solid var(--mn-border);
+  scroll-margin-block-start: var(--mn-space-6);
+}
+.mn-spec-variant {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-4);
+  padding: var(--mn-space-6) 0 0 var(--mn-space-5);
+  border-block-start: var(--mn-border-width-thin) dashed var(--mn-border);
+  border-inline-start: var(--mn-border-width-thick) solid var(--mn-muted);
+  scroll-margin-block-start: var(--mn-space-6);
+}
+.mn-spec-anchor {
+  scroll-margin-block-start: var(--mn-space-6);
+}
+
+/* ---------- Facts and lists ---------- */
+.mn-spec-facts {
+  display: grid;
+  gap: var(--mn-space-2);
+  margin: 0;
+}
+.mn-spec-facts > div {
+  display: grid;
+  gap: var(--mn-space-1);
+}
+.mn-spec-facts dt {
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  font-weight: var(--mn-type-label-weight);
+  color: var(--mn-muted-foreground);
+}
+.mn-spec-facts dd {
+  margin: 0;
+  min-inline-size: 0;
+}
+@media (min-width: 48rem) {
+  .mn-spec-facts:not([data-stacked='true']) > div {
+    grid-template-columns: calc(var(--mn-space-16) * 2.5) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--mn-space-4);
+  }
+}
+.mn-spec-facts[data-stacked='true'] {
+  gap: var(--mn-space-4);
+}
+
+.mn-spec-list {
+  display: grid;
+  gap: var(--mn-space-1);
+  margin: 0;
+  padding-inline-start: var(--mn-space-5);
+}
+.mn-spec-inline,
+.mn-spec-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mn-spec-index a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--mn-button-min-target);
+  padding-inline: var(--mn-space-3);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-pill);
+  color: inherit;
+  text-decoration: none;
+}
+.mn-spec-index a:hover {
+  border-color: var(--mn-ring);
+}
+
+.mn-spec-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-6);
+}
+@media (min-width: 64rem) {
+  .mn-spec-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Tables ---------- */
+/* Spec tables keep a readable minimum width and scroll inside their focusable region (.mn-table__scroll) on a phone. */
+.mn-spec-table {
+  min-inline-size: var(--mn-layout-measure);
+}
+.mn-spec-table[data-wide='true'] {
+  min-inline-size: calc(var(--mn-layout-measure) * 1.5);
+}
+.mn-spec-table th,
+.mn-spec-table td {
+  padding-block: var(--mn-space-2);
+  vertical-align: top;
+}
+.mn-spec-table tbody th,
+.mn-spec-table tbody th code {
+  overflow-wrap: normal;
+}
+.mn-spec-table p {
+  margin: 0;
+}
+.mn-spec-cell {
+  display: grid;
+  gap: var(--mn-space-1);
+}
+
+.mn-spec-token {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+}
+.mn-spec-chip {
+  flex: none;
+  inline-size: var(--mn-space-4);
+  block-size: var(--mn-space-4);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-sm);
+}
+.mn-spec-value {
+  color: var(--mn-muted-foreground);
+}
+
+/* ---------- Page wireframes ---------- */
+.mn-spec-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-6);
+  align-items: start;
+}
+@media (min-width: 64rem) {
+  .mn-spec-example {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+.mn-spec-wire-figure {
+  display: grid;
+  gap: var(--mn-space-2);
+}
+.mn-spec-wire {
+  display: grid;
+  gap: var(--mn-space-1);
+  padding: var(--mn-space-2);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-panel);
+  color: var(--mn-surface-panel-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-spec-wire__region {
+  display: grid;
+  gap: var(--mn-space-1);
+  min-inline-size: 0;
+  padding: var(--mn-space-2);
+  border: var(--mn-border-width-thin) dashed var(--mn-border);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+}
+.mn-spec-wire__region[data-region='main'] {
+  border-style: solid;
+}
+.mn-spec-wire__tag {
+  font-family: var(--mn-type-code-family);
+  font-weight: var(--mn-font-weight-bold);
+  overflow-wrap: anywhere;
+}
+.mn-spec-wire__note {
+  color: var(--mn-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.mn-spec-wire__split,
+.mn-spec-wire__grid {
+  display: grid;
+  gap: var(--mn-space-1);
+}
+.mn-spec-wire__split {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.mn-spec-wire__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mn-spec-wire__box {
+  display: block;
+  min-block-size: var(--mn-space-8);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-muted);
+}
+.mn-spec-wire__box[data-tone='muted'] {
+  background: var(--mn-surface-shelf);
+}
+.mn-spec-wire__box[data-size='tall'] {
+  min-block-size: var(--mn-space-16);
+}
+
+.mn-spec-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 48rem) {
+  .mn-spec-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Controllers ---------- */
+.mn-spec-behavior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-6);
+  align-items: start;
+}
+.mn-spec-diagram-figure {
+  margin: 0;
+}
+.mn-spec-diagram-scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+}
+.mn-spec-diagram {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: var(--mn-layout-measure);
+  block-size: auto;
+  color: var(--mn-surface-card-foreground);
+  font-family: var(--mn-type-code-family);
+  font-size: var(--mn-type-body-sm-size);
+}
+.mn-spec-diagram__edge path,
+.mn-spec-diagram__start path {
+  fill: none;
+  stroke: var(--mn-muted-foreground);
+  stroke-width: var(--mn-border-width-thin);
+}
+.mn-spec-diagram__edge[data-any='true'] path {
+  stroke-dasharray: var(--mn-space-1) var(--mn-space-1);
+}
+.mn-spec-diagram__edge text {
+  fill: var(--mn-surface-card-foreground);
+  stroke: var(--mn-surface-card);
+  stroke-width: var(--mn-border-width-heavy);
+  paint-order: stroke;
+  font-family: var(--mn-type-label-family);
+}
+.mn-spec-diagram__head,
+.mn-spec-diagram__start circle {
+  fill: var(--mn-muted-foreground);
+}
+.mn-spec-diagram__node rect {
+  fill: var(--mn-surface-card);
+  stroke: var(--mn-border);
+  stroke-width: var(--mn-border-width-thin);
+}
+.mn-spec-diagram__node text {
+  fill: var(--mn-surface-card-foreground);
+}
+.mn-spec-diagram__node[data-initial='true'] rect {
+  stroke: var(--mn-surface-card-foreground);
+  stroke-width: var(--mn-border-width-thick);
+}
+.mn-spec-diagram__node[data-any='true'] rect {
+  fill: var(--mn-muted);
+  stroke-dasharray: var(--mn-space-1) var(--mn-space-1);
+}
+.mn-spec-diagram__node[data-any='true'] text {
+  fill: var(--mn-muted-foreground);
+}
+/* The live demo's state: the cursor ink plus a heavier outline and bold label, so it never relies on colour alone. */
+.mn-spec-diagram__node[data-current='true'] rect {
+  fill: var(--mn-cursor);
+  stroke: var(--mn-cursor-foreground);
+  stroke-width: var(--mn-border-width-heavy);
+}
+.mn-spec-diagram__node[data-current='true'] text {
+  fill: var(--mn-cursor-foreground);
+  font-weight: var(--mn-font-weight-bold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mn-spec-diagram__node rect {
+    transition: fill var(--mn-motion-fast) var(--mn-easing-standard);
+  }
+}
+
+.mn-spec-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mn-space-4);
+  min-inline-size: 0;
+  padding: var(--mn-space-4);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+}
+.mn-spec-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--mn-space-2);
+  padding-block-start: var(--mn-space-3);
+  border-block-start: var(--mn-border-width-thin) solid var(--mn-border);
+}
+
+/* The menu demo's anchor: .mn-menu is positioned against it. */
+.mn-spec-menu-anchor {
+  position: relative;
+  display: inline-block;
+}

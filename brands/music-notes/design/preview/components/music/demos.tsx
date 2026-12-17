@@ -31,7 +31,7 @@ const NEXT_KEYS = ['PageDown'];
 /** The Question shell: prompt, plate, answer area, feedback and shortcut hints. Answer shortcuts work only while focus
  * is in the plate or answer area (never page-wide, never from the feedback panel or the hints); Next keys work anywhere
  * in the Question; Space/Return on the focused button stay native. */
-function Question({
+export function Question({
   prompt,
   plate,
   answer,
@@ -47,7 +47,8 @@ function Question({
   onShortcut: (key: string) => boolean;
 }) {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    // A widget inside (playback, paged score) already used the key.
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if ((event.target as HTMLElement).closest('input, select, textarea')) return;
     if (feedback && NEXT_KEYS.includes(event.key)) {
       event.preventDefault();
@@ -68,8 +69,8 @@ function Question({
   );
 }
 
-const nextHint: ShortcutItem = { keys: ['↵', 'Space'], action: 'Next Question', pedal: true };
-const replayHint: ShortcutItem = { keys: ['←'], action: 'Replay', pedal: true };
+export const nextHint: ShortcutItem = { keys: ['↵', 'Space'], action: 'Next Question', pedal: true };
+export const replayHint: ShortcutItem = { keys: ['←'], action: 'Replay', pedal: true };
 
 // ---------- note names: letters + accidentals, all four clefs ----------
 

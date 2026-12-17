@@ -428,6 +428,65 @@
   border: 0;
 }
 
+/* ---------- Banner: page-wide, user-dismissed notice; tone on every edge plus a mark; never timed, never mid-Try ---------- */
+.mn-banner {
+  --banner-tone: var(--mn-info);
+  --banner-tone-foreground: var(--mn-info-foreground);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--mn-space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--mn-space-3) var(--mn-density-inset);
+  border: var(--mn-border-width-thick) solid var(--banner-tone);
+  background: var(--mn-surface-panel);
+  color: var(--mn-surface-panel-foreground);
+}
+.mn-banner[data-tone='warning'] {
+  --banner-tone: var(--mn-warning);
+  --banner-tone-foreground: var(--mn-warning-foreground);
+}
+.mn-banner[data-tone='destructive'] {
+  --banner-tone: var(--mn-destructive);
+  --banner-tone-foreground: var(--mn-destructive-foreground);
+}
+.mn-banner[hidden] {
+  display: none;
+}
+.mn-banner__mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--mn-control-size-sm);
+  block-size: var(--mn-control-size-sm);
+  border-radius: var(--mn-radius-pill);
+  background: var(--banner-tone);
+  color: var(--banner-tone-foreground);
+}
+.mn-banner__body {
+  display: grid;
+  gap: var(--mn-space-1);
+  padding-block-start: var(--mn-space-1);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-banner__title {
+  font-family: var(--mn-type-label-family);
+  font-size: var(--mn-type-label-size);
+  line-height: var(--mn-type-label-line-height);
+  font-weight: var(--mn-type-label-weight);
+}
+.mn-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
+  padding-block-start: var(--mn-space-1);
+}
+.mn-banner__dismiss {
+  grid-column: 3;
+  grid-row: 1;
+}
+
 /* ======================================================================================================================
    Inputs
    ==================================================================================================================== */
@@ -790,6 +849,263 @@
   display: none;
 }
 
+/* ---------- Error summary: GOV.UK pattern; focused on submit, one link per field error ---------- */
+.mn-error-summary {
+  display: grid;
+  gap: var(--mn-space-2);
+  padding: var(--mn-space-4) var(--mn-density-inset);
+  border: var(--mn-border-width-thick) solid var(--mn-destructive);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+}
+.mn-error-summary:focus-visible {
+  outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+  outline-offset: var(--mn-focus-ring-offset);
+}
+.mn-error-summary__title {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+.mn-error-summary__title .mn-icon {
+  color: var(--mn-destructive);
+}
+.mn-error-summary__list {
+  display: grid;
+  gap: var(--mn-space-1);
+  margin: 0;
+  padding-inline-start: var(--mn-space-5);
+  list-style: disc;
+}
+.mn-error-summary__list a {
+  color: var(--mn-foreground);
+  font-weight: var(--mn-font-weight-bold);
+  text-decoration: underline;
+  text-decoration-thickness: var(--mn-border-width-thin);
+  text-underline-offset: var(--mn-space-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mn-error-summary__list a:hover {
+    text-decoration-thickness: var(--mn-border-width-thick);
+  }
+}
+
+/* ---------- Date field and range: native date input underneath, the date in words beside it ---------- */
+.mn-date-field {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* A native date input's intrinsic width would otherwise size the field's grid track past a narrow column. */
+.mn-date-field.mn-field,
+.mn-date-field__range > .mn-field {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mn-date-field__input {
+  min-inline-size: 0;
+  max-inline-size: calc(var(--mn-space-16) * 3);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mn-date-field__words {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+  font-weight: var(--mn-font-weight-bold);
+}
+.mn-date-field__range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-3) var(--mn-space-4);
+}
+/* Each date asks for its full width, so From and To stack in a narrow column instead of squeezing. */
+.mn-date-field__range > .mn-field {
+  flex: 1 1 calc(var(--mn-space-16) * 3);
+  min-inline-size: 0;
+}
+.mn-date-field__range > .mn-field + .mn-field {
+  margin-block-start: 0;
+}
+
+/* ---------- Note range picker: lowest and highest note on a small staff, or played on MIDI ---------- */
+.mn-range-picker {
+  display: grid;
+  gap: var(--mn-density-gap);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.mn-range-picker__staff {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.mn-range-picker__ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-3) var(--mn-space-6);
+}
+.mn-range-picker__end {
+  display: grid;
+  gap: var(--mn-space-2);
+}
+/* The value is a spinbutton changed by its steppers and arrow keys, not a read-only field: keep the input's solid look. */
+.mn-range-picker .mn-range-picker__value:read-only {
+  border-style: solid;
+  background: var(--mn-input);
+}
+.mn-range-picker__value {
+  font-family: var(--mn-type-numeral-md-family);
+  font-size: var(--mn-type-numeral-md-size);
+  line-height: var(--mn-type-numeral-md-line-height);
+  font-weight: var(--mn-type-numeral-md-weight);
+}
+.mn-range-picker__listen {
+  display: grid;
+  justify-items: start;
+  gap: var(--mn-space-3);
+  padding: var(--mn-space-3) var(--mn-density-inset);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-tray);
+  color: var(--mn-surface-tray-foreground);
+}
+.mn-range-picker[data-state='listening-low'] .mn-range-picker__listen,
+.mn-range-picker[data-state='listening-high'] .mn-range-picker__listen {
+  border: var(--mn-border-width-thick) solid var(--mn-listening);
+  padding: calc(var(--mn-space-3) - var(--mn-border-width-thick) + var(--mn-border-width-thin))
+    calc(var(--mn-density-inset) - var(--mn-border-width-thick) + var(--mn-border-width-thin));
+}
+.mn-range-picker__status {
+  display: flex;
+  align-items: center;
+  gap: var(--mn-space-2);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
+/* ---------- Search field: an input with a clear button, a live count and a no-match line ---------- */
+.mn-search {
+  display: grid;
+  gap: var(--mn-space-2);
+  min-inline-size: 0;
+}
+.mn-search__box {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.mn-search__icon {
+  position: absolute;
+  inset-inline-start: var(--mn-density-control-padding-inline);
+  color: var(--mn-muted-foreground);
+  pointer-events: none;
+}
+.mn-search__input {
+  padding-inline: calc(var(--mn-density-control-padding-inline) + var(--mn-icon-size) + var(--mn-space-2)) var(--mn-button-min-target);
+}
+.mn-search__input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.mn-search__clear {
+  position: absolute;
+  inset-inline-end: 0;
+}
+.mn-search__clear[hidden] {
+  display: none;
+}
+.mn-search__count {
+  color: var(--mn-muted-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-search__empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--mn-space-2);
+  padding: var(--mn-space-3) var(--mn-density-inset);
+  border: var(--mn-border-width-thin) dashed var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
+/* ---------- Combobox: APG editable combobox with list autocomplete ---------- */
+.mn-combobox {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+}
+.mn-combobox__input {
+  padding-inline-end: var(--mn-button-min-target);
+}
+.mn-combobox__toggle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+.mn-combobox__listbox {
+  position: absolute;
+  inset-block-start: calc(100% + var(--mn-space-1));
+  inset-inline: 0;
+  z-index: var(--mn-layer-dropdown);
+  display: grid;
+  max-block-size: calc(var(--mn-button-min-target) * 6);
+  margin: 0;
+  padding: var(--mn-space-1);
+  overflow-y: auto;
+  list-style: none;
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+  box-shadow: var(--mn-elevation-overlay);
+  animation: mn-enter var(--mn-motion-fast) var(--mn-easing-enter);
+}
+.mn-combobox__listbox[hidden] {
+  display: none;
+}
+.mn-combobox__option {
+  display: grid;
+  grid-template-columns: var(--mn-icon-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--mn-space-2);
+  min-block-size: var(--mn-button-min-target);
+  padding: 0 var(--mn-space-3);
+  border-radius: var(--mn-radius-sm);
+  cursor: pointer;
+}
+[data-density='compact'] .mn-combobox__option {
+  min-block-size: var(--mn-control-size-sm);
+}
+.mn-combobox__option[aria-selected='true'] {
+  font-weight: var(--mn-font-weight-bold);
+}
+.mn-combobox__option[data-active='true'] {
+  background: var(--mn-muted);
+  outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+  outline-offset: calc(var(--mn-focus-ring-width) * -1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mn-combobox__option:hover {
+    background: var(--mn-muted);
+  }
+}
+.mn-combobox__empty {
+  padding: var(--mn-space-2) var(--mn-space-3);
+  color: var(--mn-muted-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
 /* ======================================================================================================================
    Navigation and chrome
    ==================================================================================================================== */
@@ -1095,6 +1411,36 @@
   padding-inline: var(--mn-space-2);
 }
 
+/* ---------- Footer: help, privacy, accessibility statement, licences; never on Try screens ---------- */
+.mn-footer {
+  display: grid;
+  gap: var(--mn-space-3);
+  padding: var(--mn-space-6) var(--mn-density-inset);
+  border-block-start: var(--mn-border-width-thin) solid var(--mn-border);
+  background: var(--mn-background);
+  color: var(--mn-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-1) var(--mn-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mn-footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mn-space-1);
+  min-block-size: var(--mn-button-min-target);
+}
+.mn-footer__note {
+  max-inline-size: var(--mn-layout-measure);
+  color: var(--mn-muted-foreground);
+}
+
 /* ======================================================================================================================
    Overlays
    ==================================================================================================================== */
@@ -1352,6 +1698,34 @@
   flex: 1 1 auto;
 }
 
+/* ---------- Grown-up check: a calm question an adult answers at once; a dialog variant ---------- */
+.mn-grown-up-gate .mn-field {
+  gap: var(--mn-space-3);
+}
+.mn-grown-up-gate__question {
+  margin: 0;
+  padding: var(--mn-space-3) var(--mn-space-4);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-sm);
+  background: var(--mn-surface-panel);
+  color: var(--mn-surface-panel-foreground);
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+.mn-grown-up-gate__answer {
+  max-inline-size: calc(var(--mn-space-16) * 2);
+  font-family: var(--mn-type-numeral-md-family);
+  font-size: var(--mn-type-numeral-md-size);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.mn-grown-up-gate__why {
+  color: var(--mn-muted-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+
 /* ======================================================================================================================
    Data display
    ==================================================================================================================== */
@@ -1424,6 +1798,30 @@
 }
 .mn-table__scroll > .mn-table tr:last-child > * {
   border-block-end: 0;
+}
+/* Row selection: a checkbox cell first in each row; a selected row adds a muted fill and a bold name to the tick. */
+.mn-table__select {
+  inline-size: var(--mn-button-min-target);
+  padding-inline: var(--mn-space-2);
+}
+.mn-table__select .mn-checkbox {
+  justify-content: center;
+  grid-template-columns: auto;
+}
+.mn-table__select .mn-checkbox > input:indeterminate {
+  border-color: var(--mn-primary);
+  background: var(--mn-primary);
+}
+.mn-table__select .mn-checkbox > input:indeterminate::before {
+  block-size: var(--mn-border-width-thick);
+  clip-path: none;
+  transform: scale(1);
+}
+.mn-table tbody tr[data-state='selected'] > * {
+  background: var(--mn-muted);
+}
+.mn-table tbody tr[data-state='selected'] > th {
+  font-weight: var(--mn-font-weight-heavy);
 }
 
 /* ---------- List row ---------- */
@@ -1752,4 +2150,117 @@
   flex-wrap: wrap;
   gap: var(--mn-space-2);
   padding-block-start: var(--mn-space-1);
+}
+
+/* ---------- Print header: what, whose and when, printed above a report; hidden on screen ---------- */
+.mn-print-header {
+  display: none;
+}
+
+/* ======================================================================================================================
+   Print (foundations/print.md): white page, ink at full contrast, no chrome. Colour roles are remapped to the system
+   Canvas and CanvasText under a light colour scheme; !important lets this layered rule win over the unlayered themes.
+   ==================================================================================================================== */
+@media print {
+  html {
+    color-scheme: light !important;
+    --mn-background: Canvas !important;
+    --mn-foreground: CanvasText !important;
+    --mn-score: Canvas !important;
+    --mn-score-foreground: CanvasText !important;
+    --mn-staff-line: CanvasText !important;
+    --mn-surface-card: Canvas !important;
+    --mn-surface-card-foreground: CanvasText !important;
+    --mn-surface-panel: Canvas !important;
+    --mn-surface-panel-foreground: CanvasText !important;
+    --mn-surface-shelf: Canvas !important;
+    --mn-surface-shelf-foreground: CanvasText !important;
+    --mn-surface-tray: Canvas !important;
+    --mn-surface-tray-foreground: CanvasText !important;
+    --mn-muted-foreground: CanvasText !important;
+    --mn-border: CanvasText !important;
+    --mn-elevation-raised: none !important;
+    --mn-elevation-overlay: none !important;
+  }
+  body {
+    background: Canvas;
+    color: CanvasText;
+  }
+  /* Chrome, navigation and temporary tools never print. */
+  .mn-skip-link,
+  .mn-app-bar,
+  .mn-side-nav,
+  .mn-bottom-nav,
+  .mn-try-bar,
+  .mn-breadcrumbs,
+  .mn-footer,
+  .mn-banner,
+  .mn-tray,
+  .mn-toast-region,
+  .mn-tooltip,
+  .mn-popover,
+  .mn-menu,
+  .mn-search__clear,
+  .mn-combobox__toggle,
+  .mn-table__select,
+  [data-print='hide'] {
+    display: none !important;
+  }
+  .mn-print-header {
+    display: grid;
+    gap: var(--mn-space-1);
+    padding-block-end: var(--mn-space-3);
+    margin-block-end: var(--mn-space-4);
+    border-block-end: var(--mn-border-width-thick) solid CanvasText;
+  }
+  .mn-print-header__title {
+    font-family: var(--mn-type-heading-lg-family);
+    font-size: var(--mn-type-heading-lg-size);
+    line-height: var(--mn-type-heading-lg-line-height);
+    font-weight: var(--mn-type-heading-lg-weight);
+  }
+  .mn-print-header__meta {
+    font-size: var(--mn-type-body-sm-size);
+    line-height: var(--mn-type-body-sm-line-height);
+  }
+  /* Scroll regions and sticky things lay flat on paper. */
+  .mn-table__scroll {
+    overflow: visible;
+    border: 0;
+  }
+  .mn-table thead {
+    display: table-header-group;
+  }
+  .mn-table tr,
+  .mn-card,
+  .mn-panel,
+  .mn-alert,
+  [data-print='keep'] {
+    break-inside: avoid;
+  }
+  .mn-table tbody tr[data-state='selected'] > * {
+    background: Canvas;
+  }
+  /* Links that leave the page print their address; in-app links print as words. */
+  .mn-link[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-weight: var(--mn-font-weight-regular);
+    overflow-wrap: anywhere;
+  }
+  /* Tone and state keep their shape and words; fills drop to ink outlines. */
+  .mn-badge {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  /* Paper has no motion, depth or texture: a world's card shadows and grain stay on screen. */
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    background-image: none !important;
+  }
 }

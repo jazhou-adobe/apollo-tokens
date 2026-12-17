@@ -1,0 +1,1961 @@
+{
+  "$description": "Machine-readable specs for the notation widgets in components/notation-widgets.md: the reading plate and its decorations, and the scrolling score. Types: preview/spec-types.ts (ComponentSpecs). Tokens are named without the --mn- prefix.",
+  "family": "notation-widgets",
+  "components": [
+    {
+      "id": "staff",
+      "name": "Staff",
+      "category": "notation",
+      "summary": "The reading plate: one opaque figure on score holding one or more systems of bars engraved in Bravura, sized entirely from staff-space. Displays the Question; only the selectable variant takes an answer.",
+      "element": "figure",
+      "className": "mn-staff",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-staff",
+          "required": true,
+          "description": "Native <figure> on score with radius-sm and a staff-space inset; named by its figcaption. The only element that scrolls the notation (when it overflows)."
+        },
+        {
+          "part": "system",
+          "selector": ".mn-staff__system",
+          "required": true,
+          "description": "One SVG line of bars; breaks at phrase boundaries, never inside a bar. aria-hidden unless selectable."
+        },
+        {
+          "part": "lines",
+          "selector": ".mn-staff__lines",
+          "required": true,
+          "description": "The five staff lines (one line on --rhythm) in staff-line."
+        },
+        {
+          "part": "clef",
+          "selector": ".mn-staff__clef",
+          "required": false,
+          "description": "Treble, bass, alto or tenor clef; redrawn at every system start and clef change. Absent on --rhythm."
+        },
+        {
+          "part": "key-signature",
+          "selector": ".mn-staff__key-signature",
+          "required": false,
+          "description": "None to seven sharps or flats after the clef, standard SMuFL placement."
+        },
+        {
+          "part": "time-signature",
+          "selector": ".mn-staff__time-signature",
+          "required": false,
+          "description": "Bravura time-signature digits on the first system and at changes."
+        },
+        {
+          "part": "bar",
+          "selector": ".mn-staff__bar",
+          "required": true,
+          "description": "One bar's contents; carries data-state and bar-scope cursor or highlight."
+        },
+        {
+          "part": "barline",
+          "selector": ".mn-staff__barline",
+          "required": true,
+          "description": "Single, double, final or repeat barline (data-type)."
+        },
+        {
+          "part": "note",
+          "selector": ".mn-staff__note",
+          "required": true,
+          "description": "A note or rest: notehead, stem ([data-part=stem]), flag or beam ([data-part=beam]), dots. Takes data-state; a button on --selectable."
+        },
+        {
+          "part": "hit",
+          "selector": ".mn-staff__note [data-part='hit']",
+          "required": false,
+          "description": "Selectable only: the focus/hover box around the note's bounding box."
+        },
+        {
+          "part": "selected",
+          "selector": ".mn-staff__note [data-part='selected']",
+          "required": false,
+          "description": "Selectable only: the heavy foreground box and check drawn on a selected note."
+        },
+        {
+          "part": "accidental",
+          "selector": ".mn-staff__accidental",
+          "required": false,
+          "description": "♯ ♭ ♮ 𝄪 𝄫 before a note; courtesy naturals after an earlier alteration in the bar."
+        },
+        {
+          "part": "ledger",
+          "selector": ".mn-staff__ledger",
+          "required": false,
+          "description": "Ledger lines above or below the staff, in staff-line."
+        },
+        {
+          "part": "term",
+          "selector": ".mn-staff__term",
+          "required": false,
+          "description": "A Term (UI face italic, data-kind=term), dynamic or Sign (font-music) printed on the bar."
+        },
+        {
+          "part": "note-name",
+          "selector": ".mn-staff .mn-staff__note-name",
+          "required": false,
+          "description": "Note-name overlay under a notehead (\"G\"), label type in score-foreground; on with \"Show note names\", a hint, or Junior default."
+        },
+        {
+          "part": "ghost",
+          "selector": ".mn-staff__ghost",
+          "required": false,
+          "description": "Outlined (never filled) notehead of the right note after a wrong answer, with its note name."
+        },
+        {
+          "part": "description",
+          "selector": ".mn-staff__description",
+          "required": true,
+          "description": "The figcaption: visually hidden text alternative saying what to read (never the answer), plus \"Now: bar 3\" and \"Covered\" words."
+        },
+        {
+          "part": "span",
+          "selector": ".mn-staff__span",
+          "required": false,
+          "description": "Span mode: one bracket above the marked run, from its first to its last note; hooks down at both ends; open where the run crosses a system end."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "rhythm",
+            "grand",
+            "selectable"
+          ],
+          "default": "default",
+          "required": false,
+          "dom": "Modifier class: mn-staff--rhythm | mn-staff--grand | mn-staff--selectable (none for default)",
+          "description": "Which staff to draw.",
+          "rules": [
+            "rhythm for rhythm Trainers and the tap timeline; grand for piano reading; selectable only for \"pick the note\" Questions."
+          ]
+        },
+        {
+          "name": "clef",
+          "type": "enum",
+          "values": [
+            "treble",
+            "bass",
+            "alto",
+            "tenor"
+          ],
+          "default": "treble",
+          "required": false,
+          "dom": "Engraved .mn-staff__clef glyph",
+          "description": "Clef of the (upper) staff."
+        },
+        {
+          "name": "lowerClef",
+          "type": "enum",
+          "values": [
+            "treble",
+            "bass",
+            "alto",
+            "tenor"
+          ],
+          "default": "bass",
+          "required": false,
+          "dom": "Engraved clef on the lower stave of --grand",
+          "description": "Clef of the grand staff's lower stave.",
+          "rules": [
+            "Only with variant=grand."
+          ]
+        },
+        {
+          "name": "keySignature",
+          "type": "number",
+          "default": 0,
+          "required": false,
+          "dom": "Count of .mn-staff__key-signature glyphs",
+          "description": "Key signature: −7 (seven flats) to +7 (seven sharps).",
+          "rules": [
+            "Integer from −7 to 7."
+          ]
+        },
+        {
+          "name": "time",
+          "type": "list",
+          "required": false,
+          "dom": "Two .mn-staff__time-signature digits stacked",
+          "description": "Time signature as [beats, beat unit], e.g. [6, 8]."
+        },
+        {
+          "name": "bars",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-staff__bar groups inside .mn-staff__system",
+          "description": "The bars to engrave: notes, rests, accidentals, Terms, barlines, per-note marks and masks."
+        },
+        {
+          "name": "lowerBars",
+          "type": "list",
+          "required": false,
+          "dom": "Bars on the lower stave of --grand",
+          "description": "Grand staff: the bass stave's bars, aligned with bars.",
+          "rules": [
+            "Only with variant=grand."
+          ]
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": true,
+          "dom": "Text of the figcaption .mn-staff__description (visually hidden); the figure has aria-labelledby pointing at it",
+          "description": "What to read, as a sentence.",
+          "rules": [
+            "Describes what to read, never the answer.",
+            "Adds \"Now: bar 3\" when a cursor shows and \"Covered\" when notes are masked."
+          ]
+        },
+        {
+          "name": "showNoteNames",
+          "type": "boolean",
+          "required": false,
+          "dom": "Renders .mn-staff__note-name under every note",
+          "description": "Note names under notes.",
+          "rules": [
+            "Defaults on under Junior where the Level allows; off otherwise."
+          ]
+        },
+        {
+          "name": "uniformStems",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "Engraving option: every stem in one direction",
+          "description": "The \"uniform stems\" reading setting."
+        },
+        {
+          "name": "cursor",
+          "type": "node",
+          "required": false,
+          "dom": "A g.mn-cursor drawn on the system; aria-current=\"true\" on the note or bar it marks",
+          "description": "Where the learner is now (see cursor).",
+          "rules": [
+            "One per plate."
+          ]
+        },
+        {
+          "name": "highlight",
+          "type": "node",
+          "required": false,
+          "dom": "A g.mn-highlight behind one target",
+          "description": "What to look at or fix (see highlight).",
+          "rules": [
+            "At most one per plate."
+          ]
+        },
+        {
+          "name": "phrase",
+          "type": "number",
+          "default": 2,
+          "required": false,
+          "dom": "Engraving: systems break only every n bars",
+          "description": "Bars per phrase for system breaks."
+        },
+        {
+          "name": "maxBarsPerSystem",
+          "type": "number",
+          "default": 4,
+          "required": false,
+          "dom": "Engraving cap on bars per .mn-staff__system",
+          "description": "Upper bound on bars per line.",
+          "rules": [
+            "Stand caps at 2 bars; Junior at 4."
+          ]
+        },
+        {
+          "name": "noWrap",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "One .mn-staff__system holding every bar",
+          "description": "One unbroken system (the scrolling score viewport).",
+          "rules": [
+            "Only inside mn-score-scroll."
+          ]
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "values": [
+            "normal",
+            "tight"
+          ],
+          "default": "normal",
+          "required": false,
+          "dom": "data-spacing=\"tight\" on the root when set",
+          "description": "Horizontal engraving spacing; set by the fit step, never by authors.",
+          "rules": [
+            "Reflow order: fewer bars per system, then tight spacing, then the plate scrolls. staff-space never shrinks."
+          ]
+        },
+        {
+          "name": "overflow",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-overflow=\"true\" and tabindex=\"0\" on the figure",
+          "description": "Set when one bar is still wider than the plate; the plate scrolls horizontally inside itself.",
+          "rules": [
+            "Never nested in another scrolling container."
+          ]
+        },
+        {
+          "name": "onSelect",
+          "type": "node",
+          "required": false,
+          "dom": "Selectable notes are role=\"button\" with aria-pressed",
+          "description": "Selectable variant: receives the chosen notes' bar:index keys.",
+          "rules": [
+            "Only with variant=selectable."
+          ]
+        },
+        {
+          "name": "selectMode",
+          "type": "enum",
+          "values": [
+            "notes",
+            "span"
+          ],
+          "default": "notes",
+          "required": false,
+          "dom": "Selectable staff behaviour (no DOM attribute; the bracket and aria-pressed show it)",
+          "description": "Pick single notes, or mark one span from a first to a last note (pattern spotting).",
+          "rules": [
+            "Only with variant=\"selectable\".",
+            "One span per Question."
+          ]
+        },
+        {
+          "name": "onSpan",
+          "type": "node",
+          "required": false,
+          "dom": "Callback with the span: first and last note keys and its words",
+          "description": "Span mode: receives {from, to, words} (\"Bars 2–3, notes 1–5\") or null when cleared.",
+          "rules": [
+            "Show the words in a role=\"status\" line under the plate."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "score"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "score-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "staff-space"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "staff-space"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "staff-space",
+          "when": "data-spacing=tight"
+        },
+        {
+          "part": "root",
+          "property": "outline",
+          "token": "ring",
+          "when": "data-overflow=true:focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "data-overflow=true:focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "data-overflow=true:focus-visible"
+        },
+        {
+          "part": "system",
+          "property": "block-size",
+          "token": "staff-space"
+        },
+        {
+          "part": "lines",
+          "property": "stroke",
+          "token": "staff-line"
+        },
+        {
+          "part": "ledger",
+          "property": "stroke",
+          "token": "staff-line"
+        },
+        {
+          "part": "clef",
+          "property": "font-family",
+          "token": "font-music"
+        },
+        {
+          "part": "clef",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "key-signature",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "time-signature",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "accidental",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "bar",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "barline",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "note",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "note",
+          "property": "font-size",
+          "token": "staff-space"
+        },
+        {
+          "part": "note",
+          "property": "animation-duration",
+          "token": "motion-standard"
+        },
+        {
+          "part": "note",
+          "property": "animation-timing-function",
+          "token": "easing-enter"
+        },
+        {
+          "part": "term",
+          "property": "font-family",
+          "token": "font-sans",
+          "when": "data-kind=term"
+        },
+        {
+          "part": "term",
+          "property": "font-weight",
+          "token": "font-weight-regular",
+          "when": "data-kind=term"
+        },
+        {
+          "part": "term",
+          "property": "font-family",
+          "token": "font-music",
+          "when": "data-kind=dynamic|sign"
+        },
+        {
+          "part": "note-name",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "note-name",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "note-name",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "ghost",
+          "property": "stroke",
+          "token": "score-foreground"
+        },
+        {
+          "part": "hit",
+          "property": "stroke",
+          "token": "ring",
+          "when": "note:focus-visible"
+        },
+        {
+          "part": "hit",
+          "property": "stroke-width",
+          "token": "focus-ring-width",
+          "when": "note:focus-visible"
+        },
+        {
+          "part": "hit",
+          "property": "stroke",
+          "token": "border",
+          "when": "variant=selectable, note:hover (fine pointer)"
+        },
+        {
+          "part": "hit",
+          "property": "stroke-width",
+          "token": "border-width-thin",
+          "when": "variant=selectable, note:hover (fine pointer)"
+        },
+        {
+          "part": "selected",
+          "property": "stroke",
+          "token": "foreground",
+          "when": "aria-pressed=true"
+        },
+        {
+          "part": "selected",
+          "property": "stroke-width",
+          "token": "border-width-heavy",
+          "when": "aria-pressed=true"
+        },
+        {
+          "part": "span",
+          "property": "stroke",
+          "token": "foreground"
+        },
+        {
+          "part": "span",
+          "property": "stroke-width",
+          "token": "border-width-heavy"
+        }
+      ],
+      "states": [
+        {
+          "id": "plain",
+          "trigger": "No data-state on any note or bar",
+          "visual": "Plain notation on the opaque plate."
+        },
+        {
+          "id": "current",
+          "trigger": "The Question or score moves the learner to a note or bar",
+          "visual": "mn-cursor box (or bracket) around the note or bar; notation ink unchanged.",
+          "aria": "aria-current=\"true\" on the note or bar; \"Now: bar 3\" in the description."
+        },
+        {
+          "id": "answered",
+          "trigger": "An answer was judged for the note",
+          "visual": "The note carries an mn-note-mark with its data-result; a wrong answer adds an .mn-staff__ghost of the right note.",
+          "aria": "Mark label words are in the SVG text; the feedback panel announces the verdict."
+        },
+        {
+          "id": "hint",
+          "trigger": "The learner asks for a hint",
+          "visual": "mn-highlight behind the note and its note name, with a key-black arrow and \"Hint\".",
+          "aria": "\"Hint\" text on the highlight label."
+        },
+        {
+          "id": "selected",
+          "trigger": "Selectable: a note is pressed, or its number key or Space/Enter is used",
+          "visual": "Heavy foreground box plus check around the note.",
+          "aria": "aria-pressed=\"true\" on the role=\"button\" note."
+        },
+        {
+          "id": "upcoming",
+          "trigger": "Scrolling score: notes after the play cursor",
+          "visual": "Plain notation."
+        },
+        {
+          "id": "masked",
+          "trigger": "Look-ahead: notes under .mn-score-scroll__mask",
+          "visual": "Covered by the mask block with a staff-line hatch edge.",
+          "aria": "\"Covered: the notes under the mask.\" in the description."
+        },
+        {
+          "id": "overflowing",
+          "trigger": "One bar is wider than the plate even with tight spacing",
+          "visual": "The plate scrolls horizontally inside itself; ring outline on focus.",
+          "aria": "tabindex=\"0\" on the figure, which keeps its figcaption name."
+        },
+        {
+          "id": "note-focus",
+          "trigger": "Selectable: a note receives roving focus",
+          "visual": "ring at focus-ring-width around the note's hit box.",
+          "aria": "The note's accessible name is \"Bar 2, note 3: G\"."
+        },
+        {
+          "id": "span-marked",
+          "trigger": "Span mode: Space/Enter or a click starts a run; Shift+Left/Right or Shift+click extends it",
+          "visual": "A foreground bracket at border-width-heavy over the run; no per-note box.",
+          "aria": "aria-pressed=\"true\" on every note in the run; the description adds \"Marked: Bars 2–3, notes 1–5.\""
+        }
+      ],
+      "knobs": {
+        "junior": "staff-space rises (0.75 → 1rem) so notation, decorations and marks grow together; note names default on where the Level allows; at most four bars per system.",
+        "stand": "staff-space doubles (1.5rem, a 96 CSS px staff); one or two bars per system; mark labels shorten (\"G\", \"−85\") with full text kept in the feedback sentence; selectable notes also respond to Left/Right pedal keys; the description is unchanged."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard"
+      ],
+      "a11y": [
+        "A <figure> named by its <figcaption> (aria-labelledby); no ARIA role on the plate. Drawn systems are aria-hidden unless the staff is selectable.",
+        "The description says what to read, never the answer.",
+        "Notation ink is score-foreground on score at 7:1; state is drawn around the notation and said in words, never by recolouring notes.",
+        "Selectable: APG Toolbar roving focus, one tab stop; each note is role=\"button\" with aria-pressed and a name like \"Bar 1, note 2: E\".",
+        "No pinch zoom on the plate mid-Try; size comes from the knob and the staff-size setting.",
+        "An overflowing plate becomes focusable (tabindex=\"0\") with a ring outline so keyboard users can scroll it.",
+        "Span mode keys: Space/Enter starts or clears a run, Shift+Left/Right extends it, Escape clears it; the span is said in words (\"Bars 2–3, notes 1–5\"), never by the bracket alone."
+      ],
+      "usage": {
+        "do": [
+          "Set clef, key and time signature from the Question; let staff-space come from the knob.",
+          "Write the description as \"Read the note on the treble staff.\"",
+          "Decorate with one cursor, at most one highlight, and note marks after answering.",
+          "Use span mode for pattern spotting (scales, arpeggios, sequences), followed by a --choices keypad for what the run is."
+        ],
+        "dont": [
+          "Pass a size or scale the SVG to fit; reflow instead.",
+          "Recolour a notehead, clef or staff line to show right, wrong or current.",
+          "Nest the plate in another scrolling container.",
+          "Put the answer in the description."
+        ]
+      },
+      "controllers": [
+        "try-question",
+        "staff-selection",
+        "staff-span",
+        "hint-reveal"
+      ]
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "category": "notation",
+      "summary": "Cyan ink marking where the learner is now: a box, bracket or rule drawn on the plate around the current note, Interval, bar, beat or Question. Never a fill behind notation.",
+      "element": "g (SVG)",
+      "className": "mn-cursor",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-cursor",
+          "required": true,
+          "description": "An SVG group on the system with data-scope."
+        },
+        {
+          "part": "shape",
+          "selector": ".mn-cursor [data-part='shape']",
+          "required": true,
+          "description": "The box (note), bracket (interval, bar), short vertical rule (beat) or outline (question); moved with transform."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-cursor [data-part='label']",
+          "required": false,
+          "description": "Rare words above the staff (\"Now\", \"Bar 3\"): a cursor-filled rect with cursor-foreground text, never over notation."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "scope",
+          "type": "enum",
+          "values": [
+            "note",
+            "interval",
+            "bar",
+            "beat",
+            "question"
+          ],
+          "default": "note",
+          "required": true,
+          "dom": "data-scope on g.mn-cursor",
+          "description": "What the cursor marks.",
+          "rules": [
+            "note: a box with space-1 clearance; interval: a bracket under both notes; bar: a bracket under the bar; beat: a short rule above the staff; question: the outline of the current Question."
+          ]
+        },
+        {
+          "name": "bar",
+          "type": "number",
+          "required": true,
+          "dom": "Position on the system; aria-current=\"true\" on the marked bar",
+          "description": "The bar index."
+        },
+        {
+          "name": "note",
+          "type": "number",
+          "required": false,
+          "dom": "Position on the system; aria-current=\"true\" on the marked note",
+          "description": "Note (note/interval start) or beat (beat scope) within the bar."
+        },
+        {
+          "name": "toNote",
+          "type": "number",
+          "required": false,
+          "dom": "Bracket end",
+          "description": "Interval scope: the second note."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "dom": "Text in [data-part=label]",
+          "description": "Rare words on the cursor.",
+          "rules": [
+            "Only \"Now\" or \"Bar n\"; set above the staff."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "shape",
+          "property": "stroke",
+          "token": "cursor"
+        },
+        {
+          "part": "shape",
+          "property": "stroke-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "shape",
+          "property": "stroke-width",
+          "token": "border-width-heavy",
+          "when": "knob=stand"
+        },
+        {
+          "part": "shape",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "shape",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "label",
+          "property": "fill",
+          "token": "cursor"
+        },
+        {
+          "part": "label",
+          "property": "fill",
+          "token": "cursor-foreground",
+          "when": "label text"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        }
+      ],
+      "states": [
+        {
+          "id": "placed",
+          "trigger": "The Question or score sets the current position",
+          "visual": "Cursor shape in cursor ink at border-width-thick around the target; passes 3:1 on score and surface-card.",
+          "aria": "aria-current=\"true\" on the marked note or bar; the staff description says \"Now: bar 3\"."
+        },
+        {
+          "id": "moving",
+          "trigger": "The current position advances (next Interval, next note, next beat)",
+          "visual": "The shape glides by transform on motion-fast; under reduced motion it steps.",
+          "aria": "aria-current moves with it; no extra announcement."
+        },
+        {
+          "id": "labelled",
+          "trigger": "A label is passed",
+          "visual": "Label chip above the staff in cursor fill with cursor-foreground text."
+        }
+      ],
+      "knobs": {
+        "junior": "No change beyond the staff-space it inherits.",
+        "stand": "Stroke rises to border-width-heavy; size follows the doubled staff-space."
+      },
+      "a11y": [
+        "Position is also carried by aria-current=\"true\" and the description's \"Now:\" words, so the cursor is never colour alone (shape + words).",
+        "One cursor per plate; it never sits on the same note as a highlight (the box sits outside)."
+      ],
+      "usage": {
+        "do": [
+          "Use the narrowest scope that names the task (interval for Interval Questions, bar for review).",
+          "Move it with transform."
+        ],
+        "dont": [
+          "Fill behind notation with cursor.",
+          "Draw two cursors on one plate.",
+          "Use cursor ink for anything but \"where you are now\"."
+        ]
+      },
+      "controllers": [
+        "try-question",
+        "score-playback",
+        "staff-selection",
+        "question-playback"
+      ]
+    },
+    {
+      "id": "highlight",
+      "name": "Highlight",
+      "category": "notation",
+      "summary": "Yellow ink: the teacher's highlighter. A fill behind one target on the plate (a Term, a hint note, the bar to review), always paired with a key-black ink mark.",
+      "element": "g (SVG)",
+      "className": "mn-highlight",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-highlight",
+          "required": true,
+          "description": "SVG group; its rect is the highlight fill behind one target, radius-sm, never behind more than one bar."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-highlight__mark",
+          "required": true,
+          "description": "Key-black bracket or arrow in score-foreground pointing at the target."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-highlight__label",
+          "required": false,
+          "description": "Words on or beside the fill: \"Look here\", \"Hint\", \"This Term\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "bar",
+          "type": "number",
+          "required": true,
+          "dom": "Position of the fill on the system",
+          "description": "The bar holding the target."
+        },
+        {
+          "name": "note",
+          "type": "number",
+          "required": false,
+          "dom": "Fill behind one note instead of the bar's Term or Sign",
+          "description": "A note in the bar; omit for the bar's Term or Sign (or the whole bar when it has none)."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "dom": "Text of .mn-highlight__label",
+          "description": "What the highlight means.",
+          "rules": [
+            "Short: \"Look here\", \"Hint\", \"This Term\"."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "fill",
+          "token": "highlight"
+        },
+        {
+          "part": "mark",
+          "property": "stroke",
+          "token": "score-foreground"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "label",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-standard"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "A Terms Question, a hint, a review bar or a teacher's \"focus on this\"",
+          "visual": "highlight fill behind the target, ink mark pointing at it, optional label; notation on it stays score-foreground at 7:1.",
+          "aria": "The label words (and the staff description) say what is highlighted."
+        },
+        {
+          "id": "hidden",
+          "trigger": "No target",
+          "visual": "Nothing drawn."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "The mark scales with staff-space."
+      },
+      "a11y": [
+        "Always paired with an ink mark and words; the fill is never the only signal.",
+        "Notation over the fill keeps the gated score-foreground on highlight pair."
+      ],
+      "usage": {
+        "do": [
+          "Use for the single thing to look at or fix.",
+          "Pair every highlight with its mark and label."
+        ],
+        "dont": [
+          "Use as a line, underline or border.",
+          "Highlight more than one target per plate, or more than one bar.",
+          "Put the cursor and highlight on the same note."
+        ]
+      },
+      "controllers": [
+        "try-question",
+        "hint-reveal"
+      ]
+    },
+    {
+      "id": "note-mark",
+      "name": "Note mark",
+      "category": "notation",
+      "summary": "The per-note right/wrong/timing mark drawn under (or above, for rhythm) a note after it is answered: a ring, a glyph and words.",
+      "element": "g (SVG)",
+      "className": "mn-note-mark",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-note-mark",
+          "required": true,
+          "description": "SVG group under the note with data-result."
+        },
+        {
+          "part": "ring",
+          "selector": ".mn-note-mark [data-part='ring']",
+          "required": false,
+          "description": "Ring around the notehead: solid for correct/on-time, dashed for incorrect; none for missed, early, late, hint."
+        },
+        {
+          "part": "glyph",
+          "selector": ".mn-note-mark__glyph",
+          "required": true,
+          "description": "✓, ✗, dash, timing tick, intonation arrow (up sharp, down flat) or \"H\", sized from staff-space."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-note-mark__label",
+          "required": true,
+          "description": "Words: \"Right\", \"It was G\", \"Missed\", \"−85 ms early\", \"Hint used\"; data-type=code for timing offsets."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "result",
+          "type": "enum",
+          "values": [
+            "correct",
+            "incorrect",
+            "missed",
+            "early",
+            "late",
+            "on-time",
+            "hint",
+            "flat",
+            "sharp"
+          ],
+          "required": true,
+          "dom": "data-result on g.mn-note-mark",
+          "description": "What the answer was."
+        },
+        {
+          "name": "outside",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-outside=\"true\"",
+          "description": "Timing: the offset is outside the Level's window (tick drawn in incorrect). Also for intonation: outside the Level's in-tune tolerance.",
+          "rules": [
+            "Only with early or late."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "Text of .mn-note-mark__label",
+          "description": "The mark's words.",
+          "rules": [
+            "Stand shortens (\"G\", \"−85\"); full text stays in the feedback sentence."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "ring",
+          "property": "stroke-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "ring",
+          "property": "stroke",
+          "token": "correct",
+          "when": "data-result=correct|on-time"
+        },
+        {
+          "part": "ring",
+          "property": "stroke",
+          "token": "incorrect",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "ring",
+          "property": "stroke-dasharray",
+          "token": "space-1",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "glyph",
+          "property": "stroke",
+          "token": "score-foreground"
+        },
+        {
+          "part": "glyph",
+          "property": "stroke",
+          "token": "incorrect",
+          "when": "data-result=incorrect, or data-outside=true"
+        },
+        {
+          "part": "glyph",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "glyph",
+          "property": "font-weight",
+          "token": "font-weight-heavy"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "label",
+          "property": "fill",
+          "token": "score-foreground"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-code-family",
+          "when": "data-type=code"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-code-weight",
+          "when": "data-type=code"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter"
+        }
+      ],
+      "states": [
+        {
+          "id": "correct",
+          "trigger": "The note was answered right",
+          "visual": "Solid correct ring, ✓, \"Right\" (may be visually hidden when all are right).",
+          "aria": "Words in the SVG label; verdict in the feedback status."
+        },
+        {
+          "id": "incorrect",
+          "trigger": "The note was answered wrong",
+          "visual": "Dashed incorrect ring, ✗, \"It was G\" or \"You played A\", plus an .mn-staff__ghost of the right note."
+        },
+        {
+          "id": "missed",
+          "trigger": "A timed note was never played",
+          "visual": "Dash glyph and \"Missed\" in score-foreground; no ring."
+        },
+        {
+          "id": "early",
+          "trigger": "A played or tapped onset before the beat",
+          "visual": "Tick left of the note above the beat line, \"−85 ms early\" in code type; incorrect tick only when outside the window."
+        },
+        {
+          "id": "late",
+          "trigger": "An onset after the beat",
+          "visual": "Tick right of the note, \"+120 ms late\"; incorrect only when outside the window."
+        },
+        {
+          "id": "on-time",
+          "trigger": "An onset inside the Level's window",
+          "visual": "Solid correct ring, ✓, \"On time\"."
+        },
+        {
+          "id": "hint",
+          "trigger": "A hint was used on this note",
+          "visual": "Small \"H\" glyph and \"Hint used\", on an mn-highlight."
+        },
+        {
+          "id": "sharp",
+          "trigger": "Mic route: the right note, above the Level's in-tune tolerance",
+          "visual": "Arrow up and \"12 cents sharp\" in code type; no ring; arrow in incorrect when data-outside=\"true\", ink otherwise."
+        },
+        {
+          "id": "flat",
+          "trigger": "Mic route: the right note, below the Level's in-tune tolerance",
+          "visual": "Arrow down and \"28 cents flat\" in code type; no ring; arrow in incorrect when data-outside=\"true\", ink otherwise."
+        }
+      ],
+      "knobs": {
+        "junior": "No change beyond staff-space.",
+        "stand": "Labels shorten with the full text in the feedback sentence; glyphs scale with staff-space; spacing is engraved for the short words."
+      },
+      "a11y": [
+        "Three cues for every result: glyph shape (✓/✗/dash/tick), ring style (solid/dashed/none), and words.",
+        "Ring and glyph pass 3:1 on score; labels are ink at 7:1.",
+        "Intonation marks say the direction and size in words (\"12 cents sharp\"); the arrow is the shape cue and colour only marks outside the tolerance."
+      ],
+      "usage": {
+        "do": [
+          "Show marks after the note is answered, in place.",
+          "Pair an incorrect mark with the ghost of the right note."
+        ],
+        "dont": [
+          "Shake, flash or pulse a mark.",
+          "Recolour the note itself.",
+          "Rely on the ring colour alone."
+        ]
+      },
+      "controllers": [
+        "try-question",
+        "tap-rhythm",
+        "hint-reveal"
+      ]
+    },
+    {
+      "id": "score-scroll",
+      "name": "Scrolling score",
+      "category": "notation",
+      "summary": "A longer passage read in time: one wide staff moved under a fixed play cursor driven by the audio clock, with a count-in, Wait mode and optional look-ahead mask.",
+      "element": "div",
+      "className": "mn-score-scroll",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-score-scroll",
+          "required": true,
+          "description": "Wrapper with data-state and data-motion (glide | step); owns the scoped keyboard handler."
+        },
+        {
+          "part": "plate",
+          "selector": ".mn-score-scroll > [data-part='plate']",
+          "required": true,
+          "description": "Opaque score plate that clips the viewport; never scrolls by itself."
+        },
+        {
+          "part": "viewport",
+          "selector": ".mn-score-scroll__viewport",
+          "required": true,
+          "description": "One unbroken .mn-staff (noWrap) wider than the plate, moved with transform."
+        },
+        {
+          "part": "play-cursor",
+          "selector": ".mn-score-scroll__play-cursor",
+          "required": true,
+          "description": "cursor-coloured vertical rule spanning the staff at border-width-heavy; hidden during ready and count-in."
+        },
+        {
+          "part": "mask",
+          "selector": ".mn-score-scroll__mask",
+          "required": false,
+          "description": "Look-ahead cover: a score block with a staff-line hatch edge over the notes about to be played."
+        },
+        {
+          "part": "controls",
+          "selector": ".mn-score-scroll__controls",
+          "required": true,
+          "description": "Outside the plate: Play/Pause (Space), Replay (←), tempo readout ♩ = 72, Wait mode switch."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "bars",
+          "type": "list",
+          "required": true,
+          "dom": "Bars of the inner .mn-staff",
+          "description": "The passage."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "ready",
+            "count-in",
+            "running",
+            "waiting",
+            "paused",
+            "ended"
+          ],
+          "default": "ready",
+          "required": false,
+          "dom": "data-state on the root",
+          "description": "Playback phase."
+        },
+        {
+          "name": "waitMode",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "role=\"switch\" aria-checked on the Wait mode button",
+          "description": "Cursor holds on each note until it is played.",
+          "rules": [
+            "Default on under Junior; recommended under Stand with MIDI or mic."
+          ]
+        },
+        {
+          "name": "lookAhead",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "Renders .mn-score-scroll__mask",
+          "description": "Covers the notes ahead to train reading ahead."
+        },
+        {
+          "name": "tempo",
+          "type": "number",
+          "default": 72,
+          "required": false,
+          "dom": "Text of the tempo readout (♩ glyph aria-hidden, words visually hidden)",
+          "description": "Beats a minute.",
+          "rules": [
+            "Floor comes from the Level."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "Description of the inner staff figure",
+          "description": "What the passage is (\"Sight-reading line\")."
+        },
+        {
+          "name": "motion",
+          "type": "enum",
+          "values": [
+            "glide",
+            "step"
+          ],
+          "default": "glide",
+          "required": false,
+          "dom": "data-motion on the root",
+          "description": "Glide continuously, or page a system at a time and step the cursor.",
+          "rules": [
+            "step under prefers-reduced-motion."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "plate",
+          "property": "background",
+          "token": "score"
+        },
+        {
+          "part": "plate",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "plate",
+          "property": "padding-block",
+          "token": "space-4"
+        },
+        {
+          "part": "viewport",
+          "property": "transform",
+          "token": "staff-space"
+        },
+        {
+          "part": "play-cursor",
+          "property": "background",
+          "token": "cursor"
+        },
+        {
+          "part": "play-cursor",
+          "property": "inline-size",
+          "token": "border-width-heavy"
+        },
+        {
+          "part": "play-cursor",
+          "property": "block-size",
+          "token": "staff-space"
+        },
+        {
+          "part": "mask",
+          "property": "background",
+          "token": "score"
+        },
+        {
+          "part": "mask",
+          "property": "border-inline-color",
+          "token": "staff-line"
+        },
+        {
+          "part": "mask",
+          "property": "border-inline-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "controls",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "controls",
+          "property": "font-size",
+          "token": "type-numeral-md-size",
+          "when": "tempo readout"
+        }
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "trigger": "Before play",
+          "visual": "Static plate; status \"Press Play or Space to start\"; no play cursor.",
+          "aria": "Status line in role=\"status\" aria-live=\"polite\"."
+        },
+        {
+          "id": "count-in",
+          "trigger": "Play pressed",
+          "visual": "An mn-count-in above the plate counts one bar; no notation is covered.",
+          "aria": "\"Count-in, 4 beats\" announced once."
+        },
+        {
+          "id": "running",
+          "trigger": "Count-in done",
+          "visual": "Viewport moves continuously with audio time; play cursor fixed.",
+          "aria": "The current bar is announced politely once per bar only when the learner turns that on; role=\"timer\" is not used."
+        },
+        {
+          "id": "waiting",
+          "trigger": "Wait mode and the current note is not yet played",
+          "visual": "The cursor holds on the current note; status line \"Play G\".",
+          "aria": "Status text changes once per held note."
+        },
+        {
+          "id": "paused",
+          "trigger": "Pause or Space",
+          "visual": "Motion stops; \"Paused at bar 3\".",
+          "aria": "Status announced once."
+        },
+        {
+          "id": "ended",
+          "trigger": "Last note passes",
+          "visual": "Cursor stops at the end; note marks appear on the passage after the line ends.",
+          "aria": "Result summary announced once in the feedback panel."
+        }
+      ],
+      "knobs": {
+        "junior": "Wait mode on by default; tempo floor from the Level; fewer bars visible at once.",
+        "stand": "Wait mode recommended with MIDI or mic; play cursor at border-width-heavy; at least one bar ahead stays visible; Space and pedal keys control play/pause."
+      },
+      "inputs": [
+        "midi",
+        "mic",
+        "tap",
+        "keyboard",
+        "piano",
+        "buttons"
+      ],
+      "a11y": [
+        "The viewport holds one .mn-staff figure named by its description; the plate clips it and never scrolls itself.",
+        "Tempo readout: the ♩ glyph is aria-hidden beside visually hidden words (\"Tempo: 72 crotchet beats a minute\").",
+        "Keyboard is scoped to the score region: Space/PageDown play-pause, ←/PageUp replay, A–G answer look-ahead notes; native on focused buttons.",
+        "The play cursor is shape and position; masked notes say \"Covered\"; results use note marks after the line ends."
+      ],
+      "usage": {
+        "do": [
+          "Start every passage with a count-in.",
+          "Offer Wait mode with MIDI or mic.",
+          "Page by system under reduced motion."
+        ],
+        "dont": [
+          "Use role=\"timer\" or announce every beat.",
+          "Nest the viewport in a scrolling container.",
+          "Shrink staff-space to fit more bars."
+        ]
+      },
+      "controllers": [
+        "score-playback",
+        "count-in"
+      ]
+    },
+    {
+      "id": "score-pages",
+      "name": "Paged score",
+      "category": "notation",
+      "summary": "A multi-system excerpt shown one page at a time, turned with pedal keys or buttons; pages break only between phrases; every page prints.",
+      "element": "section",
+      "className": "mn-score-pages",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-score-pages",
+          "required": true,
+          "description": "<section> named by the passage (\"Scan drill\"); owns the page-turn keys."
+        },
+        {
+          "part": "page",
+          "selector": ".mn-score-pages__page",
+          "required": true,
+          "description": "One page: an mn-staff with that page's bars; tabindex=\"0\" when shown; hidden otherwise; data-turn on the page just shown."
+        },
+        {
+          "part": "controls",
+          "selector": ".mn-score-pages__controls",
+          "required": true,
+          "description": "Outside the plate: Previous page, the status, Next page."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-score-pages__status",
+          "required": true,
+          "description": "\"Page 2 of 3\" in numeral-md, with the bars visually hidden; role=\"status\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "bars",
+          "type": "list",
+          "required": true,
+          "dom": "Bars split across the pages' inner staves",
+          "description": "The passage."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "aria-label of the section; start of each page's staff description",
+          "description": "What the passage is."
+        },
+        {
+          "name": "phrase",
+          "type": "number",
+          "default": 2,
+          "required": false,
+          "dom": "Page breaks",
+          "description": "Bars per phrase; pages hold whole phrases only."
+        },
+        {
+          "name": "barsPerPage",
+          "type": "number",
+          "required": false,
+          "dom": "Bars per page before rounding down to whole phrases",
+          "description": "Default 8; 4 under Junior and Stand.",
+          "rules": [
+            "Never shrinks staff-space to fit more."
+          ]
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "default": 0,
+          "required": false,
+          "dom": "Which .mn-score-pages__page is not hidden",
+          "description": "The page shown (0-based)."
+        },
+        {
+          "name": "turn",
+          "type": "enum",
+          "values": [
+            "next",
+            "previous"
+          ],
+          "required": false,
+          "dom": "data-turn on the shown page",
+          "description": "Which way the last turn went (drives the slide)."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "page",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "page",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "page",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "page",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "page",
+          "property": "animation-duration",
+          "token": "motion-standard",
+          "when": "data-turn"
+        },
+        {
+          "part": "page",
+          "property": "animation-timing-function",
+          "token": "easing-enter",
+          "when": "data-turn"
+        },
+        {
+          "part": "page",
+          "property": "transform",
+          "token": "enter-offset",
+          "when": "data-turn"
+        },
+        {
+          "part": "controls",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "status",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-numeral-lg-size",
+          "when": "Stand"
+        }
+      ],
+      "states": [
+        {
+          "id": "first-page",
+          "trigger": "Page 1 shown",
+          "visual": "Previous page aria-disabled; the Time signature prints on this page only.",
+          "aria": "aria-disabled=\"true\" on Previous page."
+        },
+        {
+          "id": "middle-page",
+          "trigger": "A page between the first and last",
+          "visual": "Both buttons live."
+        },
+        {
+          "id": "last-page",
+          "trigger": "The last page shown",
+          "visual": "Next page aria-disabled.",
+          "aria": "aria-disabled=\"true\" on Next page."
+        },
+        {
+          "id": "turning",
+          "trigger": "A turn by key, pedal or button",
+          "visual": "The new page slides in from the turn's side by enter-offset and fades in; instant under reduced motion.",
+          "aria": "The status announces \"Page 2 of 3\" once."
+        }
+      ],
+      "knobs": {
+        "junior": "4 bars a page at the larger staff-space.",
+        "stand": "4 bars a page (two systems of two) at the doubled staff-space; Space and pedals turn; status in numeral-lg; no key caps."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard"
+      ],
+      "a11y": [
+        "Right, Page Down and Space turn forward; Left, Page Up and Shift+Space turn back; Home/End jump; Space on a focused button stays native.",
+        "Each page's staff description names it: \"Scan drill. Page 2 of 3: bars 5–8.\"",
+        "The shown page is focusable so pedal keys reach it; hidden pages are out of the accessibility tree.",
+        "The position is said in words (\"Page 2 of 3\"), never by a progress colour."
+      ],
+      "usage": {
+        "do": [
+          "Use for passages read out of time that are longer than one plate at the knob's staff-space.",
+          "Break pages between phrases.",
+          "Print every page."
+        ],
+        "dont": [
+          "Use it for passages played in time (use mn-score-scroll).",
+          "Shrink staff-space to avoid a page turn.",
+          "Hide the button that cannot turn; disable it."
+        ]
+      },
+      "controllers": [
+        "score-page-turn"
+      ]
+    },
+    {
+      "id": "performance-roll",
+      "name": "Expected-vs-played roll",
+      "category": "notation",
+      "summary": "Mistake review for a played passage: written notes as outlined boxes and played notes as filled bars on shared pitch rows and beats, beside the written plate, with a glyph, short words and a sentence per note for timing and intonation.",
+      "element": "section",
+      "className": "mn-performance-roll",
+      "doc": "components/notation-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-performance-roll",
+          "required": true,
+          "description": "<section> named by the passage and Try (\"Rising line, Try 3\")."
+        },
+        {
+          "part": "staff",
+          "selector": ".mn-performance-roll__staff",
+          "required": false,
+          "description": "The written mn-staff, beside the roll in wide columns and above it on narrow ones."
+        },
+        {
+          "part": "lane",
+          "selector": ".mn-performance-roll__lane",
+          "required": true,
+          "description": "The roll: pitch rows (highest at the top, names in code type) and a beat grid; aria-hidden because the list says the same."
+        },
+        {
+          "part": "expected",
+          "selector": ".mn-performance-roll__expected",
+          "required": true,
+          "description": "Each written note: an outlined box, numbered in order."
+        },
+        {
+          "part": "played",
+          "selector": ".mn-performance-roll__played",
+          "required": true,
+          "description": "Each played note: a filled bar in its pitch row and beats; extra notes have a dashed incorrect outline."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-performance-roll__mark",
+          "required": true,
+          "description": "In one strip above the rows, at each written note's onset: a glyph (✓, ✗, dash, clock, arrow) and short words (\"+113\", \"−22¢\")."
+        },
+        {
+          "part": "legend",
+          "selector": ".mn-performance-roll__legend",
+          "required": true,
+          "description": "\"Outline: written · Filled: you played · 4 of 7 right · 1 extra note\"."
+        },
+        {
+          "part": "list",
+          "selector": ".mn-performance-roll__list",
+          "required": true,
+          "description": "Ordered list, one sentence per written note (\"D4 113 ms late, in tune.\"), then extras."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "aria-label of the section",
+          "description": "What was played."
+        },
+        {
+          "name": "expected",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-performance-roll__expected boxes and list items",
+          "description": "Written notes: pitch, start and length in beats."
+        },
+        {
+          "name": "played",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-performance-roll__played bars",
+          "description": "What was played for each written note by index (pitch, start, length, cents); null when missed."
+        },
+        {
+          "name": "extra",
+          "type": "list",
+          "required": false,
+          "dom": ".mn-performance-roll__played[data-result=extra]",
+          "description": "Played notes that match no written note."
+        },
+        {
+          "name": "tempo",
+          "type": "number",
+          "required": true,
+          "dom": "Converts beat offsets to ms in the words",
+          "description": "Crotchet beats a minute."
+        },
+        {
+          "name": "windowMs",
+          "type": "number",
+          "default": 60,
+          "required": false,
+          "dom": "Timing words",
+          "description": "The Level's on-time window, ± ms."
+        },
+        {
+          "name": "toleranceCents",
+          "type": "number",
+          "default": 15,
+          "required": false,
+          "dom": "Intonation words",
+          "description": "The Level's in-tune tolerance, ± cents."
+        },
+        {
+          "name": "result",
+          "type": "enum",
+          "values": [
+            "right",
+            "wrong-pitch",
+            "missed",
+            "early",
+            "late",
+            "flat",
+            "sharp",
+            "extra"
+          ],
+          "required": false,
+          "dom": "data-result on boxes, bars, marks and list items",
+          "description": "Each note's result."
+        },
+        {
+          "name": "bars",
+          "type": "list",
+          "required": false,
+          "dom": "The inner .mn-staff",
+          "description": "The written plate shown beside the roll."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "lane",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "lane",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "lane",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "lane",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "lane",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "lane",
+          "property": "padding",
+          "token": "space-3"
+        },
+        {
+          "part": "lane",
+          "property": "grid-auto-rows",
+          "token": "staff-space"
+        },
+        {
+          "part": "expected",
+          "property": "border-color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "expected",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "expected",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "expected",
+          "property": "border-color",
+          "token": "incorrect",
+          "when": "data-result=wrong-pitch"
+        },
+        {
+          "part": "played",
+          "property": "background",
+          "token": "chart-1"
+        },
+        {
+          "part": "played",
+          "property": "outline-color",
+          "token": "incorrect",
+          "when": "data-result=extra"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "correct",
+          "when": "data-result=right"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "incorrect",
+          "when": "any other result"
+        },
+        {
+          "part": "mark",
+          "property": "font-family",
+          "token": "type-code-family"
+        },
+        {
+          "part": "legend",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "list",
+          "property": "font-size",
+          "token": "type-body-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "right",
+          "trigger": "Right pitch, inside the timing window and tuning tolerance",
+          "visual": "Outlined box with the filled bar inside; ✓ \"Right\"."
+        },
+        {
+          "id": "wrong-pitch",
+          "trigger": "A different pitch was played",
+          "visual": "Dashed incorrect box; the filled bar in another row; ✗ and the played note (\"F♯4\")."
+        },
+        {
+          "id": "missed",
+          "trigger": "Nothing played for the note",
+          "visual": "Dashed box, no bar; dash and \"Missed\"."
+        },
+        {
+          "id": "early",
+          "trigger": "Right pitch, before the window",
+          "visual": "Bar starts left of the box; clock and \"−85\"."
+        },
+        {
+          "id": "late",
+          "trigger": "Right pitch, after the window",
+          "visual": "Bar starts right of the box; clock and \"+113\"."
+        },
+        {
+          "id": "flat",
+          "trigger": "Right pitch, below the tolerance",
+          "visual": "Arrow down and \"−22¢\"."
+        },
+        {
+          "id": "sharp",
+          "trigger": "Right pitch, above the tolerance",
+          "visual": "Arrow up and \"+18¢\"."
+        },
+        {
+          "id": "extra",
+          "trigger": "A played note matches no written note",
+          "visual": "Filled bar with a dashed incorrect outline; listed as \"Extra\"."
+        }
+      ],
+      "knobs": {
+        "junior": "List sentences say \"a little late\", \"a little flat\" instead of ms and cents; marks show glyphs only.",
+        "stand": "Marks show glyphs only; the list keeps the words; rows grow with staff-space."
+      },
+      "a11y": [
+        "The lane is aria-hidden; the ordered list carries every note's result in words, numbered like the boxes.",
+        "Written vs played is outline vs fill; results are glyphs and words, never colour alone.",
+        "Never shown during a Try: review only."
+      ],
+      "usage": {
+        "do": [
+          "Show it beside the written plate on Try result and Review mistakes after a MIDI or mic passage.",
+          "State the Level's timing window and tuning tolerance on Trainer start."
+        ],
+        "dont": [
+          "Animate notes into the roll.",
+          "Claim an accuracy figure for the mic.",
+          "Use colour as the only difference between written and played."
+        ]
+      },
+      "controllers": []
+    }
+  ]
+}

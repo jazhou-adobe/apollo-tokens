@@ -2,7 +2,7 @@
 
 Page compositions for learners: children, teen exam students, adults and returners. Each blueprint lists its regions, the `mn-*` components it uses, its states, and how it changes under **Junior** (`data-knob="junior"`) and **Stand** (`data-knob="stand"`). Themes are Light (default) or Dark, by preference.
 
-Every learner page shares: `mn-skip-link`, chrome per [navigation-and-chrome.md](../components/navigation-and-chrome.md#page-chrome-at-a-glance), one `mn-page` with `mn-page__title` (the one `h1`) and the `mn-page__feedback` slot, and empty / loading / error / offline states from [system-blueprints.md](system-blueprints.md). Try screens (Question, feedback) replace the app bar with `mn-try-bar`.
+Every learner page shares: `mn-skip-link`, chrome per [navigation-and-chrome.md](../components/navigation-and-chrome.md#page-chrome-at-a-glance), one `mn-page` with `mn-page__title` (the one `h1`) and the `mn-page__feedback` slot, the optional `mn-footer` after `main` (Help, Privacy, Accessibility statement, Licences; coverage G-09), and empty / loading / error / offline states from [system-blueprints.md](system-blueprints.md). Try screens (Question, feedback, Review mistakes) replace the app bar with `mn-try-bar` and never show the footer.
 
 Two layout classes are defined here because only these blueprints use them:
 
@@ -29,8 +29,8 @@ Order never changes between Questions; keys and plate never move once the Questi
 
 The learner's start page.
 
-- Regions: `mn-page__head` with the learner's name and `mn-register-mark`; **Continue** card (`mn-card` with `mn-crop-marks`: last Trainer and Level, primary "Continue"); **Assigned by your teacher** shelf (`mn-shelf` of `mn-assignment-row`, if any); **Trainers** (`mn-shelf` with `mn-tile-grid` of `mn-trainer-tile`, one per Trainer); **This week** (`mn-practice-week`, whose summary already gives days and minutes; no separate stat row).
-- Components: `mn-app-bar`, `mn-bottom-nav`, `mn-card`, `mn-crop-marks`, `mn-register-mark`, `mn-shelf`, `mn-tile-grid`, `mn-trainer-tile`, `mn-assignment-row`, `mn-practice-week`, `mn-button`.
+- Regions: `mn-page__head` with the learner's name and `mn-register-mark`; **Continue** card (`mn-card` with `mn-crop-marks`: last Trainer and Level, primary "Continue"); **Assigned by your teacher** shelf (`mn-shelf` of `mn-assignment-row`, if any, each opening the [assignment detail](#assignment-detail), plus an `mn-attempt-comment--summary` for each teacher comment not yet opened); **Trainers** (`mn-shelf` with `mn-tile-grid` of `mn-trainer-tile`, one per Trainer); **This week** (`mn-practice-week`, whose summary already gives days and minutes; no separate stat row).
+- Components: `mn-app-bar`, `mn-bottom-nav`, `mn-card`, `mn-crop-marks`, `mn-register-mark`, `mn-shelf`, `mn-tile-grid`, `mn-trainer-tile`, `mn-assignment-row`, `mn-attempt-comment`, `mn-practice-week`, `mn-button`, `mn-footer`.
 - States: first visit (no Continue card; tiles say "Not tried yet"; one line "Pick any Trainer to start."); loading (skeleton tiles); offline ("You're offline. Trainers still work; your Tries sync later."); error (alert; tiles still shown from this device).
 - Junior: Continue card first and large; at most six tiles shown with "All Trainers" below; practice week with warm summary; no statistics.
 - Stand: not a Stand screen; Stand applies from Trainer start.
@@ -39,8 +39,8 @@ The learner's start page.
 
 Choose a Level and how to answer, then start.
 
-- Regions: `mn-breadcrumbs` (Home › Intervals); `mn-page__head` (Trainer name, one-line description, `mn-popover` "What's an Interval?"); **Level** (`mn-level-picker`); **Answer with** (`mn-input-source`, with an inline `mn-permission-card` when MIDI or Microphone is chosen, and `mn-midi-status` or `mn-mic-chip` + `mn-level-meter` once granted); **Options** (`mn-disclosure` holding `mn-switch`es: Show note names, Count-in, Show timer, Wait mode; `mn-chip-group` for clef where the Trainer offers it; `mn-number-stepper` for tempo; `mn-metronome` toggle for rhythm Trainers); primary "Start Try" (`mn-button`, `data-size="lg"`).
-- Components: `mn-breadcrumbs`, `mn-popover`, `mn-level-picker`, `mn-input-source`, `mn-permission-card`, `mn-midi-status`, `mn-mic-chip`, `mn-level-meter`, `mn-disclosure`, `mn-switch`, `mn-chip-group`, `mn-chip`, `mn-number-stepper`, `mn-metronome`, `mn-button`, `mn-badge`.
+- Regions: `mn-breadcrumbs` (Home › Intervals); `mn-page__head` (Trainer name, one-line description); **About** (`mn-theory-card--inline` in an `mn-disclosure` "About Intervals", open on the first visit, collapsed after; coverage G-07); **Level** (`mn-level-picker`); **Answer with** (`mn-input-source`, with an inline `mn-permission-card` when MIDI or Microphone is chosen, and `mn-midi-status` or `mn-mic-chip` + `mn-level-meter` once granted); **Options** (`mn-disclosure` holding `mn-switch`es: Show note names, Count-in, Show timer, Wait mode; `mn-chip-group` for clef where the Trainer offers it; `mn-number-stepper` for tempo; `mn-metronome` toggle for rhythm Trainers); primary "Start Try" (`mn-button`, `data-size="lg"`).
+- Components: `mn-breadcrumbs`, `mn-theory-card`, `mn-level-picker`, `mn-input-source`, `mn-permission-card`, `mn-midi-status`, `mn-mic-chip`, `mn-level-meter`, `mn-disclosure`, `mn-switch`, `mn-chip-group`, `mn-chip`, `mn-number-stepper`, `mn-metronome`, `mn-button`, `mn-badge`.
 - States: remembered Level and route preselected; permission explain / requesting / denied / blocked / unsupported (inline card; "Start Try" still enabled with buttons as the route); assigned ("From your teacher: Level 2, 3 Tries" badge and preset Level); sounds loading ("Loading piano sounds…" with Start enabled for silent Trainers).
 - Junior: Level options at most four; Buttons preselected; options collapsed; tempo floor from the Level.
 - Stand: hands-free routes listed first; the page reads at distance; Enter or a pedal starts the Try with the current choices.
@@ -61,12 +61,24 @@ One Question at a time. The shape is always `mn-try-bar` + `mn-question`; the an
 | Tap | `mn-count-in`, `mn-tap-pad` with its timeline under an `mn-staff--rhythm`, `mn-metronome` | Taps answer; the strip is scored when its last bar ends |
 | Passage in time (sight-reading, look-ahead) | `mn-score-scroll` replaces the plate; answer by MIDI, mic, tap or letters | The passage plays through or waits (Wait mode) |
 | Pick on the staff (inner hearing) | `mn-staff--selectable` and `mn-keypad--verdict` | Enter submits |
+| Ear training (listen, then answer) | `mn-playback` above the answer, then the keypad (`--interval-name`, `--chord-quality`, `--choices`) or the piano; see [Try: ear-training Question](#try-ear-training-question) | Submit on press; Enter / Space for Next |
 
 - Components: `mn-try-bar`, `mn-try-progress`, `mn-question`, `mn-staff`, `mn-cursor`, `mn-highlight`, `mn-keypad`, `mn-piano`, `mn-midi-status`, `mn-mic-chip`, `mn-pitch-meter`, `mn-count-in`, `mn-metronome`, `mn-tap-pad`, `mn-score-scroll`, `mn-shortcut-hints`, `mn-kbd`, `mn-disclosure`, `mn-button`.
 - Stopping: "Stop for now" goes straight to the stopped Try result (no confirmation); Return or the pedal there is "Try again".
 - States: ready; answering; part-answered (multi-part Questions: selected keys with `aria-pressed`, cursor on the next part); input paused (MIDI disconnected or mic lost: inline "The Question is paused" with Reconnect and "Answer with buttons", never a dialog); sounds loading (keypad still works); offline (works fully; saved later).
 - Junior: `staff-space` larger with note names on; keypad shows only the Level's choices; timer hidden; "Stop for now" always visible; no shortcut hints.
 - Stand: one plate, the prompt and the Try bar; notation at ≥ 2× `staff-space`; hands-free route answers; keypad is the fallback below; Space / Return / arrows (pedals) move on; nothing requires a touch mid-Try; no overlays. Order: the hands-free status first (`mn-midi-status` or `mn-mic-chip` in the Try bar, a listening line in `mn-question__status`), then the large plate; the keypad and the shortcut hints (pedal keys only) sit together in one "Or answer with buttons" (`mn-disclosure`).
+
+## Try: ear-training Question
+
+The Question screen for ear-training Trainers (brief › Ear training: intervals, chord qualities, rhythms, melodies). The order is the same as every Question; only the plate changes: the learner listens first, then answers.
+
+- Regions: `mn-try-bar`; `mn-question__prompt` ("Name the Interval you hear."); `mn-question__plate` holds `mn-playback` (the Play button with Replay count "2 replays left", state words, and a staff only when the Question shows one, e.g. a rhythm to compare); `mn-question__answer` holds the keypad for the Question (`mn-keypad--interval-name`, `--chord-quality`, `--choices` for a melody or rhythm) or the `mn-piano` for "play it back"; `mn-question__status` ("Listening first. Press Play or Space.").
+- Components: `mn-try-bar`, `mn-try-progress`, `mn-question`, `mn-playback`, `mn-staff`, `mn-keypad`, `mn-piano`, `mn-shortcut-hints`, `mn-feedback`, `mn-button`.
+- Sound starts only from a press (Play, Space or a pedal); nothing autoplays. The answer keys work before, during and after playback: answering never waits on the sound.
+- States: ready (not played yet: the answer keys work); playing (the sounding bar shaded by `cursor` when a staff is shown); ended (Replay with the count); replays used up ("No replays left at this Level" in words; never greys out the keys); sounds loading ("Loading sounds…" in the status, Play waits, the keys work); feedback (the same as Try: feedback, with Replay in `mn-feedback__actions` playing the Question again and then the right answer).
+- Junior: one choice row of at most four keys (Major · Minor, or Same · Different); note names; replays unlimited. Stand: Play on Space or the pedal; the keys in "Or answer with buttons" only when a hands-free route (MIDI, mic) answers.
+- Silent sounds: a muted device shows "Sound is off on this device. Turn it up, or choose a reading Trainer." in the status line; never a dialog.
 
 ## Try: feedback
 
@@ -91,12 +103,32 @@ The end of a Try.
 
 ## History
 
-Every Attempt, finished or abandoned.
+Every Attempt, finished or abandoned, and the learner's own practice log.
 
-- Regions: `mn-page__head`; filters (`mn-chip-group` for Trainer, Level select, date range; a `bottom` `mn-sheet` below `md`); list of `mn-attempt-row`s grouped by week; "Show earlier Attempts" (`mn-button--secondary`). An Attempt opens its detail: the Try result layout read-only.
-- Components: `mn-chip-group`, `mn-chip`, `mn-select`, `mn-sheet`, `mn-attempt-row`, `mn-grade`, `mn-badge`, `mn-list-row`, `mn-button`, `mn-empty-state`, `mn-skeleton`.
+- Regions: `mn-page__head`; `mn-tabs` "Attempts" · "Practice log". **Attempts**: filters (`mn-chip-group` for Trainer, Level select, date range as an `mn-date-field` range; a `bottom` `mn-sheet` below `md`); list of `mn-attempt-row`s grouped by week; "Show earlier Attempts" (`mn-button--secondary`). An Attempt opens its detail: the Try result layout read-only, with the teacher's `mn-attempt-comment` (view) above the breakdown when there is one. **Practice log**: `mn-practice-log` (coverage G-22), whose note says logged practice never changes practice minutes or the practice week.
+- Components: `mn-tabs`, `mn-chip-group`, `mn-chip`, `mn-select`, `mn-date-field`, `mn-sheet`, `mn-attempt-row`, `mn-attempt-comment`, `mn-practice-log`, `mn-grade`, `mn-badge`, `mn-list-row`, `mn-button`, `mn-empty-state`, `mn-skeleton`, `mn-footer`.
 - States: empty ("No Tries yet. Your History fills in as you practise."); filtered to nothing ("No Attempts match. Clear filters."); loading; error; offline ("Showing Attempts saved on this device").
-- Junior: last 10 Attempts, no filters. Stand: not a Stand screen.
+- Junior: last 10 Attempts, no filters; the practice log with minutes chips. Stand: not a Stand screen.
+
+## Review mistakes
+
+Step through the wrong Questions of one Attempt, one at a time (coverage P-01). Opened from the Try result's "Review mistakes" or an Attempt detail. It is a Try-shaped page because each step is a Question plate, but nothing is graded and nothing is saved as an Attempt.
+
+- Regions: `mn-try-bar` with "Review · Intervals, Level 2", the count "Mistake 1 of 2" (`mn-try-progress` without right/wrong), and "Done" in `__end`; `mn-question`: `__prompt` (the Question's own prompt), `__plate` (the Question plate with `mn-note-mark`s: your answer `incorrect` with its words, the right note as `mn-staff__ghost` with its name), `__answer` holding an `mn-feedback` in the wrong state (verdict "Not quite", `__answer` "You chose Tone. It's 1.5 tones.", `__fact` the musical fact, `__why` open) and `mn-feedback__actions` ("Replay" with `mn-playback` for ear-training and sounding Questions, "Next mistake", "Previous"); `__status`. After the last step: a short end panel "That's both. Practise these 2 again?" with the primary "Practise these" (a Try of just these Questions' kinds at the same Level) and "Back to the result".
+- Components: `mn-try-bar`, `mn-try-progress`, `mn-question`, `mn-staff`, `mn-note-mark`, `mn-feedback`, `mn-playback`, `mn-button`, `mn-kbd`, `mn-shortcut-hints`, `mn-empty-state`.
+- Keyboard and pedals: Right Arrow / Space / pedal = next mistake; Left Arrow = previous; Enter on the end panel = Practise these.
+- States: stepping; last step (end panel); no mistakes ("Nothing to review: every Question was right." with Try again); loading (skeleton plate); offline (works from the device).
+- Junior: one fact per step, "Why?" closed; at most five mistakes then "Practise these". Stand: plate at Stand size, Next on the pedal; Replay on R.
+- Never: a score, a grade, a timer, red screens; every step shows the right answer.
+
+## Assignment detail
+
+What the teacher asked for, from the learner's side (coverage P-05). Opened from an assignment row on Home or Trainer start's "From your teacher" badge.
+
+- Regions: `mn-breadcrumbs` (Home › Intervals, Level 2); `mn-page__head` (title "Intervals · Level 2 · 3 Tries", the teacher's name); a **lead**: one sentence of where the learner is ("You've done 2 of 3 Tries. Your best is B; the pass mark is at least B.") and the primary "Start Try 3" (opens Trainer start with the Level set); `mn-panel` "What to do" with an `mn-table`-free definition list: due date in words ("Due Fri 21 Nov. You can still practise after that."), Tries required, pass mark as a grade, allowed answer routes, timing counts or not; **Your Tries** (`mn-attempt-row` list for this assignment); **Teacher's comment** (`mn-attempt-comment` view, when there is one on any of these Attempts).
+- Components: `mn-breadcrumbs`, `mn-button`, `mn-panel`, `mn-progress`, `mn-attempt-row`, `mn-grade`, `mn-badge`, `mn-attempt-comment`, `mn-empty-state`, `mn-footer`.
+- States: not started ("No Tries yet."); in progress; done ("Done: 3 of 3 Tries, best A."; Start becomes "Practise again"); past the due date (says the date neutrally, "You can still practise"; never "late"); removed by the teacher (system-state not found); offline (read from the device).
+- Junior: the lead and Start only, with the due day and Tries left in one sentence. Stand: not a Stand screen.
 
 ## Statistics
 
@@ -121,6 +153,7 @@ The grade-aligned path through all Trainers.
 Audio, MIDI, mic calibration, knobs and display.
 
 - Regions (each an `mn-panel` with `mn-panel__head`):
+  - **Instrument** (first; coverage G-03): `mn-instrument-picker` (piano, violin, cello, guitar, flute, clarinet in B♭, trumpet in B♭) with the chosen instrument's profile: default clefs, range, and how it is written versus how it sounds in words ("Written a tone higher than it sounds. Mic and MIDI mark the written note."). Changing it changes default clefs and how mic and MIDI judge notes, from the next Try.
   - **Display**: theme (`mn-radio` group: Light, Dark, Match device), knob (`mn-radio` group: Standard, Junior, Stand, each with one line of what changes), staff size (`mn-slider` with a live one-bar `mn-staff`), uniform stems (`mn-switch`), page tint (`mn-radio` group), show note names by default (`mn-switch`).
   - **Answering**: default route (`mn-input-source`), keyboard shortcuts on/off and remap (`mn-switch`, a list of `mn-kbd` with "Change"), pedal mapping, auto-advance after feedback (`mn-switch` + `mn-number-stepper` seconds, off by default).
   - **MIDI**: `mn-midi-status` (full) with device `mn-select` and a test strip (`mn-piano` echo).
@@ -128,6 +161,6 @@ Audio, MIDI, mic calibration, knobs and display.
   - **Sound**: metronome and piano volume (`mn-slider`), metronome click pattern.
   - **Practice goal**: days a week (`mn-number-stepper`), rest day (`mn-chip-group`), show timer (`mn-switch`).
   - Save is immediate per control with `mn-toast` "Settings saved."; destructive "Reset History…" last, with an `mn-dialog`.
-- Components: `mn-panel`, `mn-radio`, `mn-slider`, `mn-switch`, `mn-staff`, `mn-input-source`, `mn-kbd`, `mn-number-stepper`, `mn-midi-status`, `mn-select`, `mn-piano`, `mn-permission-card`, `mn-mic-chip`, `mn-level-meter`, `mn-pitch-meter`, `mn-calibration`, `mn-chip-group`, `mn-toast`, `mn-dialog`, `mn-button--destructive`.
+- Components: `mn-panel`, `mn-instrument-picker`, `mn-radio`, `mn-slider`, `mn-switch`, `mn-staff`, `mn-input-source`, `mn-kbd`, `mn-number-stepper`, `mn-midi-status`, `mn-select`, `mn-piano`, `mn-permission-card`, `mn-mic-chip`, `mn-level-meter`, `mn-pitch-meter`, `mn-calibration`, `mn-chip-group`, `mn-toast`, `mn-dialog`, `mn-button--destructive`.
 - States: MIDI unsupported (the MIDI panel says so and names alternatives); mic denied/blocked (fix steps); calibration measuring/result/failed; saved; save failed (inline alert per panel).
-- Junior: Display and Practice goal only, with "Ask a grown-up" before MIDI and Microphone. Stand: settings stay standard size; switching to Stand shows a preview plate at Stand size.
+- Junior: Instrument, Display and Practice goal only, with "Ask a grown-up" (`mn-grown-up-gate`) before MIDI and Microphone. Stand: settings stay standard size; switching to Stand shows a preview plate at Stand size.

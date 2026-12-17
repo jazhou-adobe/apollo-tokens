@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { AccountMenu, ChipRadioGroup, ChipToggleGroup, RadioGroup, SheetDemo, StaffSizeSlider, Switch, Tabs, TempoStepper, Toggletip, VolumeSlider } from './demos';
+import { AccountMenu, ChipRadioGroup, ChipToggleGroup, DateRangeField, ErrorSummary, GrownUpGate, MenuButton, RadioGroup, SheetDemo, StaffSizeSlider, Switch, Tabs, TempoStepper, VolumeSlider } from './demos';
 import { Icon } from './Icon';
 import { Landmark } from './landmark-scope';
-import { Alert, Badge, Button, Card, Disclosure, EmptyState, Field, Frame, IconButton, Illustrative, Kbd, Panel, Progress, Section, Shelf, Skeleton, Spinner, SubSection } from './primitives';
+import { Alert, Avatar, Badge, Button, Card, Disclosure, EmptyState, Field, Footer, Frame, IconButton, Illustrative, Kbd, ListRow, Panel, PrintHeader, Progress, Section, Shelf, Skeleton, Spinner, SubSection } from './primitives';
 import { Calibration, InputSource, LevelMeter, MicChip, MidiStatus, PermissionCard, PitchMeter } from './music/audio';
 import { CountIn, Metronome, TapPad } from './music/timing';
 import { Feedback, ShortcutHints } from './music/feedback';
+import { Playback } from './music/playback';
+import { InstrumentPicker } from './music/instrument';
 import { Keypad } from './music/keypad';
 import { Piano } from './music/piano';
 import { ScoreScroll } from './music/score-scroll';
@@ -16,7 +18,8 @@ import { SkillMap } from './progress/skill-map';
 import { StateShape } from './progress/shapes';
 import { AttemptList, BarChart, LineChart, Milestone, PracticeWeek, TileGrid, TryProgress, TryResult } from './progress/widgets';
 import { LevelPicker } from './progress/level-picker';
-import { ACCURACY_TREND, ASSIGNMENTS, ATTEMPTS, BREAKDOWN, INTERVAL_LEVELS, PRACTICE_WEEK, SKILL_GROUPS, TIME_BY_NAME, TRAINERS } from './progress/fixtures';
+import { AttemptComment, AttemptCommentSummary, IntervalsTheoryCard, PracticeLog, StudentsDirectory } from './progress/coverage';
+import { ACCURACY_TREND, ASSIGNMENTS, ATTEMPTS, BREAKDOWN, CLASSES, INTERVAL_LEVELS, PRACTICE_WEEK, SKILL_GROUPS, TIME_BY_NAME, TRAINERS } from './progress/fixtures';
 
 // Blueprints (patterns/learner-blueprints.md, teacher-blueprints.md, system-blueprints.md): every page as a framed mock at
 // desk and phone widths, composed only from the core primitives, the music widgets and the progress and teacher widgets.
@@ -26,19 +29,28 @@ export const BLUEPRINT_INDEX: { id: string; label: string }[] = [
   { id: 'bp-home', label: 'Home' },
   { id: 'bp-trainer-start', label: 'Trainer start' },
   { id: 'bp-question', label: 'Try: Question screen' },
+  { id: 'bp-question-ear', label: 'Try: ear-training Question' },
   { id: 'bp-feedback', label: 'Try: feedback' },
   { id: 'bp-try-result', label: 'Try result' },
+  { id: 'bp-review-mistakes', label: 'Review mistakes' },
   { id: 'bp-history', label: 'History' },
+  { id: 'bp-assignment-detail', label: 'Assignment detail' },
   { id: 'bp-statistics', label: 'Statistics' },
   { id: 'bp-skill-map', label: 'Skill map' },
   { id: 'bp-settings', label: 'Settings' },
+  { id: 'bp-classes', label: 'Teacher: classes' },
   { id: 'bp-roster', label: 'Teacher: class roster' },
+  { id: 'bp-students', label: 'Teacher: students' },
   { id: 'bp-student-detail', label: 'Teacher: student detail' },
+  { id: 'bp-assignments', label: 'Teacher: assignments' },
   { id: 'bp-assignment-builder', label: 'Teacher: assignment builder' },
   { id: 'bp-results', label: 'Teacher: results' },
   { id: 'bp-sign-in', label: 'Sign-in' },
   { id: 'bp-onboarding', label: 'Onboarding and placement' },
   { id: 'bp-permission', label: 'Permission prompts' },
+  { id: 'bp-account', label: 'Account and privacy' },
+  { id: 'bp-about', label: 'About, licences and accessibility' },
+  { id: 'bp-print-report', label: 'Print report' },
   { id: 'bp-empty', label: 'Empty' },
   { id: 'bp-loading', label: 'Loading' },
   { id: 'bp-offline', label: 'Offline' },
@@ -100,7 +112,7 @@ function SkipLink({ scope, children = 'Skip to main content' }: { scope: string;
   );
 }
 
-function LearnerChrome({ device, scope, current, children, bottomNav = true, signedOut }: { device: Device; scope: string; current?: string; children: ReactNode; bottomNav?: boolean; signedOut?: boolean }) {
+function LearnerChrome({ device, scope, current, children, bottomNav = true, signedOut, footer = true }: { device: Device; scope: string; current?: string; children: ReactNode; bottomNav?: boolean; signedOut?: boolean; footer?: boolean }) {
   return (
     <>
       <SkipLink scope={scope} />
@@ -139,14 +151,15 @@ function LearnerChrome({ device, scope, current, children, bottomNav = true, sig
           ))}
         </Landmark>
       ) : null}
+      {footer ? <Footer /> : null}
     </>
   );
 }
 
 const TEACHER_LINKS = [
-  { label: 'Classes', href: '#bp-roster', icon: 'user' as const },
-  { label: 'Students', href: '#bp-student-detail', icon: 'user' as const },
-  { label: 'Assignments', href: '#bp-assignment-builder', icon: 'calendar' as const },
+  { label: 'Classes', href: '#bp-classes', icon: 'user' as const },
+  { label: 'Students', href: '#bp-students', icon: 'user' as const },
+  { label: 'Assignments', href: '#bp-assignments', icon: 'calendar' as const },
   { label: 'Results', href: '#bp-results', icon: 'chart' as const },
 ];
 
@@ -179,6 +192,7 @@ function TeacherChrome({ device, scope, current, children }: { device: Device; s
       ) : (
         children
       )}
+      <Footer />
     </>
   );
 }
@@ -294,8 +308,9 @@ function HomePage({ device, scope, firstVisit }: { device: Device; scope: string
         )}
         <Shelf title="Assigned by your teacher">
           <ul className="mn-preview-stack" data-gap="tight">
-            <AssignmentRow assignment={ASSIGNMENTS[0]} audience="learner" href="#bp-trainer-start" />
+            <AssignmentRow assignment={ASSIGNMENTS[0]} audience="learner" href="#bp-assignment-detail" />
           </ul>
+          {firstVisit ? null : <AttemptCommentSummary href="#bp-assignment-detail" />}
         </Shelf>
         <Shelf title="Trainers">
           <TileGrid trainers={device === 'phone' ? TRAINERS.slice(0, 4) : TRAINERS.slice(0, 6)} headingLevel="h4" />
@@ -315,12 +330,7 @@ function TrainerStartPage({ device, scope }: { device: Device; scope: string }) 
       <Page
         scope={scope}
         title="Intervals"
-        extra={
-          <>
-            <p className="mn-preview-caption">Name how far apart neighbouring notes are, by size and by name.</p>
-            <Toggletip term="What's an Interval?">An Interval is two neighbouring notes read left to right. Its size counts the semitones between them.</Toggletip>
-          </>
-        }
+        extra={<p className="mn-preview-caption">Name how far apart neighbouring notes are, by size and by name.</p>}
       >
         <Breadcrumbs
           device={device}
@@ -329,6 +339,7 @@ function TrainerStartPage({ device, scope }: { device: Device; scope: string }) 
             { label: 'Intervals', href: '#bp-trainer-start' },
           ]}
         />
+        <IntervalsTheoryCard headingLevel="h5" state={device === 'phone' ? 'collapsed' : 'open'} />
         <Badge tone="info" icon="calendar">
           From your teacher: Level 2, 3 Tries
         </Badge>
@@ -489,37 +500,49 @@ function TryResultPage({ device, scope }: { device: Device; scope: string }) {
 }
 
 function HistoryPage({ device, scope }: { device: Device; scope: string }) {
+  const attempts = (
+    <div className="mn-preview-stack">
+      {device === 'desk' ? (
+        <div className="mn-preview-row" data-wrap="true" data-numeric="true">
+          <ChipToggleGroup label="Trainer" options={['Intervals', 'Signatures', 'Tenor clef']} defaultValues={['Intervals']} />
+          <Field id={`${scope}-level`} label="Level">
+            <select id={`${scope}-level`} className="mn-select">
+              <option>Any Level</option>
+              <option>Level 1</option>
+              <option>Level 2</option>
+            </select>
+          </Field>
+          <DateRangeField legend="Dates" defaultFrom="2026-10-01" defaultTo="2026-10-17" />
+        </div>
+      ) : (
+        <SheetDemo side="bottom" />
+      )}
+      <h5 className="mn-preview-label">This week</h5>
+      <AttemptList attempts={ATTEMPTS.slice(0, 3)} />
+      <h5 className="mn-preview-label">Last week</h5>
+      <AttemptList attempts={ATTEMPTS.slice(3)} />
+      <div>
+        <Button variant="secondary">Show earlier Attempts</Button>
+      </div>
+    </div>
+  );
   return (
     <LearnerChrome device={device} scope={scope} current="History">
       <Page scope={scope} title="History" extra={<Illustrative />}>
-        {device === 'desk' ? (
-          <div className="mn-preview-row" data-wrap="true" data-numeric="true">
-            <ChipToggleGroup label="Trainer" options={['Intervals', 'Signatures', 'Tenor clef']} defaultValues={['Intervals']} />
-            <Field id={`${scope}-level`} label="Level">
-              <select id={`${scope}-level`} className="mn-select">
-                <option>Any Level</option>
-                <option>Level 1</option>
-                <option>Level 2</option>
-              </select>
-            </Field>
-            <Field id={`${scope}-range`} label="Dates">
-              <select id={`${scope}-range`} className="mn-select">
-                <option>Last 4 weeks</option>
-                <option>This term</option>
-                <option>All time</option>
-              </select>
-            </Field>
-          </div>
-        ) : (
-          <SheetDemo side="bottom" />
-        )}
-        <h5 className="mn-preview-label">This week</h5>
-        <AttemptList attempts={ATTEMPTS.slice(0, 3)} />
-        <h5 className="mn-preview-label">Last week</h5>
-        <AttemptList attempts={ATTEMPTS.slice(3)} />
-        <div>
-          <Button variant="secondary">Show earlier Attempts</Button>
-        </div>
+        <Tabs
+          label="History"
+          tabs={
+            device === 'desk'
+              ? [
+                  { id: 'attempts', label: 'Attempts', content: attempts },
+                  { id: 'log', label: 'Practice log', content: <PracticeLog headingLevel="h5" /> },
+                ]
+              : [
+                  { id: 'log', label: 'Practice log', content: <PracticeLog headingLevel="h5" /> },
+                  { id: 'attempts', label: 'Attempts', content: attempts },
+                ]
+          }
+        />
       </Page>
     </LearnerChrome>
   );
@@ -682,6 +705,9 @@ function SettingsPage({ device, scope }: { device: Device; scope: string }) {
   return (
     <LearnerChrome device={device} scope={scope}>
       <Page scope={scope} title="Settings">
+        <Panel title="Instrument" description="Sets your usual clefs and how the microphone and MIDI keyboard judge the notes you play.">
+          <InstrumentPicker defaultValue={device === 'phone' ? 'trumpet' : 'cello'} />
+        </Panel>
         <Panel title="Display" description="Saved as you change it.">
           <div className="mn-preview-stack">
             <RadioGroup legend="Theme" name={`${scope}-theme`} options={['Light', 'Dark', 'Match device']} defaultValue="Light" />
@@ -738,6 +764,149 @@ function SettingsPage({ device, scope }: { device: Device; scope: string }) {
             Reset History…
           </Button>
         </div>
+      </Page>
+    </LearnerChrome>
+  );
+}
+
+
+const EAR_SHORTCUTS = [
+  { keys: ['Space'], action: 'Play or replay', pedal: true },
+  { keys: ['1', '2', '3', '4'], action: 'Chord quality' },
+  { keys: ['Enter'], action: 'Next', pedal: true },
+];
+
+function EarQuestionPage({ scope, kind = 'interval' }: { scope: string; kind?: 'interval' | 'chord' }) {
+  const chord = kind === 'chord';
+  return (
+    <>
+      <SkipLink scope={scope}>Skip to the Question</SkipLink>
+      <TryBar trainer={chord ? 'Chord qualities · Level 1' : 'Intervals by ear · Level 2'} current={4} />
+      <Page scope={scope} title={chord ? 'Chord qualities, Question 4' : 'Intervals by ear, Question 4'} hiddenTitle>
+        <div className="mn-question">
+          <p className="mn-question__prompt">{chord ? 'Name the chord you hear.' : 'Name the Interval you hear, from the lower note up.'}</p>
+          <div className="mn-question__plate">
+            {chord ? (
+              <Playback label="Play the chord" content="chord" notes={[['C4', 'Eb4', 'G4']]} replays={2} />
+            ) : (
+              <Playback label="Play the Interval" content="interval" notes={[['E4'], ['C5']]} replays={2} state="ended" replaysUsed={1} />
+            )}
+          </div>
+          <div className="mn-question__answer">
+            <Keypad variant={chord ? 'chord-quality' : 'interval-name'} label={chord ? 'Chord quality' : 'Interval name'} />
+            <ShortcutHints items={chord ? EAR_SHORTCUTS : EAR_SHORTCUTS.filter((item) => item.action !== 'Chord quality')} />
+          </div>
+          <p className="mn-question__status" role="status">
+            {chord ? 'Listening first. Press Play or Space; the keys work at any time.' : 'Played twice. 1 replay left.'}
+          </p>
+        </div>
+      </Page>
+    </>
+  );
+}
+
+function ReviewMistakesPage({ device, scope }: { device: Device; scope: string }) {
+  const step = WRONG_QUESTIONS[0];
+  return (
+    <>
+      <SkipLink scope={scope}>Skip to the mistake</SkipLink>
+      <header className="mn-try-bar" aria-label="Review">
+        <span className="mn-try-bar__trainer">Review · Intervals, Level 2</span>
+        <span className="mn-try-bar__count">{device === 'desk' ? 'Mistake 1 of 2' : 'Both mistakes reviewed'}</span>
+        <span className="mn-try-bar__status" />
+        <span className="mn-try-bar__end">
+          <Button variant="ghost" href="#bp-try-result">
+            Done
+          </Button>
+        </span>
+      </header>
+      {device === 'desk' ? (
+        <Page scope={scope} title="Review mistakes, 1 of 2" hiddenTitle>
+          <div className="mn-question">
+            <p className="mn-question__prompt">Question 4: name the size of each Interval, left to right.</p>
+            <div className="mn-question__plate">{step.plate}</div>
+            <div className="mn-question__answer">
+              <Feedback
+                result="incorrect"
+                verdict="Not quite"
+                fact="E♭ to F♯ is an augmented 2nd: a 2nd stretched to 1.5 tones."
+                answer={`You chose ${step.yours}. It's ${step.right}.`}
+                why="F♯ is spelled from F, so E♭ to F♯ is a 2nd. Three semitones make it augmented, not a minor 3rd."
+                nextLabel="Next mistake"
+              />
+              <ShortcutHints
+                items={[
+                  { keys: ['→', 'Space'], action: 'Next mistake', pedal: true },
+                  { keys: ['←'], action: 'Previous mistake', pedal: true },
+                  { keys: ['R'], action: 'Replay' },
+                ]}
+              />
+            </div>
+            <p className="mn-question__status" role="status">
+              Mistake 1 of 2. The right answer is on the plate and in words.
+            </p>
+          </div>
+        </Page>
+      ) : (
+        <Page scope={scope} title="Review mistakes: done">
+          <Panel title="That's both mistakes." description="An augmented 2nd and a major 2nd. Practise those Intervals again at Level 2?" cropped>
+            <div className="mn-preview-row" data-wrap="true">
+              <Button icon="play" kbd="Enter" href="#bp-question">
+                Practise these
+              </Button>
+              <Button variant="secondary" href="#bp-try-result">
+                Back to the result
+              </Button>
+            </div>
+          </Panel>
+        </Page>
+      )}
+    </>
+  );
+}
+
+function AssignmentDetailPage({ device, scope }: { device: Device; scope: string }) {
+  return (
+    <LearnerChrome device={device} scope={scope} current="Home">
+      <Page scope={scope} title="Intervals · Level 2 · 3 Tries" extra={<><span className="mn-preview-caption">Set by Ms Rivera</span><Illustrative /></>}>
+        <Breadcrumbs
+          device={device}
+          trail={[
+            { label: 'Home', href: '#bp-home' },
+            { label: 'Intervals, Level 2', href: '#bp-assignment-detail' },
+          ]}
+        />
+        <Lead
+          finding="You've done 2 of 3 Tries. Your best is B; the pass mark is at least B."
+          action={
+            <Button size="lg" icon="play" href="#bp-trainer-start">
+              Start Try 3
+            </Button>
+          }
+        />
+        <Panel title="What to do">
+          <ul className="mn-preview-stack" data-gap="tight">
+            <li className="mn-preview-row" data-align="center">
+              <Icon name="calendar" /> Due Fri 21 Nov. You can still practise after that.
+            </li>
+            <li>
+              <Progress label="Tries done" value={2} max={3} valueText="2 of 3 Tries" />
+            </li>
+            <li className="mn-preview-row" data-align="center">
+              <Icon name="flag" /> Pass mark: at least grade B.
+            </li>
+            <li className="mn-preview-row" data-align="center">
+              <Icon name="keyboard" /> Answer with buttons, the computer keyboard or the on-screen piano.
+            </li>
+            <li className="mn-preview-row" data-align="center">
+              <Icon name="clock" /> Timing doesn&rsquo;t count toward the grade.
+            </li>
+          </ul>
+        </Panel>
+        <Shelf title="Your Tries">
+          <AttemptList attempts={ATTEMPTS.slice(0, 2)} />
+        </Shelf>
+        <AttemptComment mode="view" headingLevel="h4" />
       </Page>
     </LearnerChrome>
   );
@@ -839,6 +1008,144 @@ function ResultsPage({ device, scope }: { device: Device; scope: string }) {
   );
 }
 
+
+function ClassesPage({ device, scope }: { device: Device; scope: string }) {
+  const invalid = device === 'phone';
+  return (
+    <TeacherChrome device={device} scope={scope} current="Classes">
+      <Page scope={scope} title="Classes" extra={<><Illustrative /><Button icon="plus">New class</Button></>}>
+        <Landmark as="div" className="mn-table__scroll" role="region" name="Classes" tabIndex={0}>
+          <table className="mn-table">
+            <caption>Your classes, by name (example data)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col" data-numeric="true">
+                  Students
+                </th>
+                <th scope="col">Current assignment</th>
+                <th scope="col">
+                  <span className="mn-visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {CLASSES.map((item, index) => (
+                <tr key={item.id}>
+                  <th scope="row">
+                    <a className="mn-link" href="#bp-roster">
+                      {item.name}
+                    </a>
+                  </th>
+                  <td data-numeric="true">{item.students}</td>
+                  <td>{index === 0 ? 'Intervals · Level 2, due Fri 21 Nov' : index === 1 ? 'No assignment open' : 'Key signatures · Level 1, no due date'}</td>
+                  <td>
+                    <MenuButton
+                      className="mn-preview-anchor"
+                      iconOnly
+                      label={`More actions for ${item.name}`}
+                      trigger={<Icon name="menu" />}
+                      items={[
+                        { kind: 'item', label: 'Edit class', icon: 'edit' },
+                        { kind: 'separator' },
+                        { kind: 'item', label: 'Archive class…', icon: 'trash', destructive: true },
+                      ]}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Landmark>
+        <Panel title={invalid ? 'New class' : 'Edit class: Class 4B'} description="Shown in a sheet: from the side from md, from the bottom below.">
+          <form className="mn-preview-stack" noValidate>
+            {invalid ? <ErrorSummary focusOnMount={false} errors={[{ fieldId: `${scope}-class-name`, message: 'Enter a class name.' }]} /> : null}
+            <Field id={`${scope}-class-name`} label="Class name" error={invalid ? 'Enter a class name.' : undefined}>
+              <input id={`${scope}-class-name`} className="mn-input" defaultValue={invalid ? '' : 'Class 4B'} aria-invalid={invalid ? 'true' : undefined} aria-describedby={invalid ? `${scope}-class-name-error` : undefined} />
+            </Field>
+            <ChipToggleGroup label="Intervals: Levels students can choose" options={['Level 1', 'Level 2', 'Level 3', 'Level 4']} defaultValues={['Level 1', 'Level 2', 'Level 3']} />
+            <ChipToggleGroup label="Key and time signatures: Levels" options={['Level 1', 'Level 2', 'Level 3']} defaultValues={['Level 1']} />
+            <fieldset className="mn-preview-stack" data-gap="tight">
+              <legend className="mn-field__label">Allowed answer routes</legend>
+              {['Buttons', 'Computer keyboard', 'On-screen piano', 'MIDI keyboard', 'Microphone'].map((route, index) => (
+                <label key={route} className="mn-checkbox">
+                  <input type="checkbox" defaultChecked={index < 4} disabled={index === 0} aria-describedby={index === 0 ? `${scope}-buttons-note` : undefined} />
+                  <span>{route}</span>
+                </label>
+              ))}
+              <p id={`${scope}-buttons-note`} className="mn-field__hint">
+                Buttons are always allowed.
+              </p>
+            </fieldset>
+            <div className="mn-preview-row" data-wrap="true">
+              <Button type="submit">Save class</Button>
+              <Button variant="ghost">Cancel</Button>
+            </div>
+          </form>
+        </Panel>
+      </Page>
+    </TeacherChrome>
+  );
+}
+
+function AssignmentsPage({ device, scope }: { device: Device; scope: string }) {
+  const byStatus = (status: 'draft' | 'sent' | 'past-due' | 'done') => ASSIGNMENTS.filter((item) => item.teacherStatus === status);
+  return (
+    <TeacherChrome device={device} scope={scope} current="Assignments">
+      <Page
+        scope={scope}
+        title="Assignments"
+        extra={
+          <>
+            <Field id={`${scope}-class`} label="Class">
+              <select id={`${scope}-class`} className="mn-select" defaultValue="4b">
+                {CLASSES.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Button icon="plus" href="#bp-assignment-builder">
+              New assignment
+            </Button>
+          </>
+        }
+      >
+        <Illustrative />
+        <Tabs
+          label="Assignments by status"
+          tabs={[
+            { id: 'open', label: `Open (${byStatus('sent').length})`, content: <AssignmentList assignments={byStatus('sent')} /> },
+            { id: 'drafts', label: `Drafts (${byStatus('draft').length})`, content: <AssignmentList assignments={byStatus('draft')} /> },
+            { id: 'past-due', label: `Past due date (${byStatus('past-due').length})`, content: <AssignmentList assignments={byStatus('past-due')} /> },
+            {
+              id: 'closed',
+              label: `Closed (${byStatus('done').length})`,
+              content: (
+                <div className="mn-preview-stack">
+                  <p className="mn-preview-caption">Closed: students can still practise, but Tries no longer count.</p>
+                  <AssignmentList assignments={byStatus('done')} />
+                </div>
+              ),
+            },
+          ]}
+        />
+      </Page>
+    </TeacherChrome>
+  );
+}
+
+function StudentsPage({ device, scope }: { device: Device; scope: string }) {
+  return (
+    <TeacherChrome device={device} scope={scope} current="Students">
+      <Page scope={scope} title="Students" extra={<><span className="mn-preview-caption">6 students in 3 classes</span><Illustrative /></>}>
+        <StudentsDirectory classFilter={<ChipToggleGroup label="Class" options={CLASSES.map((item) => item.name)} defaultValues={[]} />} />
+      </Page>
+    </TeacherChrome>
+  );
+}
+
 // ---------- system ----------
 
 function SignInPage({ device, scope }: { device: Device; scope: string }) {
@@ -912,9 +1219,9 @@ function OnboardingPage({ device, scope }: { device: Device; scope: string }) {
     <LearnerChrome device={device} scope={scope} bottomNav={false}>
       <Page scope={scope} title="Set up Music Notes">
         <OnboardingSteps />
-        <Panel title="Instrument" description="Sets your usual clefs. You can change it later.">
+        <Panel title="Instrument" description="Sets your usual clefs and how mic and MIDI judge notes. You can change it later.">
           <div className="mn-preview-stack">
-            <ChipRadioGroup label="What do you play?" options={['Piano', 'Violin', 'Cello', 'Guitar', 'Voice', 'Other']} defaultValue="Cello" />
+            <InstrumentPicker label="What do you play?" defaultValue={device === 'phone' ? 'clarinet' : 'cello'} />
             <div className="mn-preview-row" data-wrap="true">
               <Button icon="arrow-right">Continue</Button>
               <Button variant="ghost">Skip</Button>
@@ -942,7 +1249,7 @@ function OnboardingPage({ device, scope }: { device: Device; scope: string }) {
 
 function PermissionPage({ device, scope }: { device: Device; scope: string }) {
   return (
-    <LearnerChrome device={device} scope={scope} bottomNav={false}>
+    <LearnerChrome device={device} scope={scope} bottomNav={false} footer={false}>
       {device === 'desk' ? (
         <Page scope={scope} title="Use your microphone">
           <PermissionCard device="mic" state="explain" />
@@ -1151,6 +1458,213 @@ function NotFoundPage({ device, scope }: { device: Device; scope: string }) {
   );
 }
 
+
+function AccountPage({ device, scope }: { device: Device; scope: string }) {
+  const junior = device === 'phone';
+  return (
+    <LearnerChrome device={device} scope={scope}>
+      <Page scope={scope} title="Account and privacy" extra={<Illustrative />}>
+        <Breadcrumbs
+          device={device}
+          trail={[
+            { label: 'Settings', href: '#bp-settings' },
+            { label: 'Account and privacy', href: '#bp-account' },
+          ]}
+        />
+        <Panel title="Profile">
+          <form className="mn-preview-stack">
+            <Field id={`${scope}-name`} label="Name">
+              <input id={`${scope}-name`} className="mn-input" autoComplete="name" defaultValue={junior ? 'Sam' : 'Alex Rivera'} />
+            </Field>
+            {junior ? null : (
+              <Field id={`${scope}-email`} label="Email">
+                <input id={`${scope}-email`} className="mn-input" type="email" autoComplete="email" defaultValue="alex@example.com" />
+              </Field>
+            )}
+            <div>
+              <Button type="submit" variant="secondary">
+                Save profile
+              </Button>
+            </div>
+          </form>
+        </Panel>
+        {junior ? null : (
+          <Panel title="Learners on this account" toolbar={<Button variant="secondary" size="sm" icon="plus">Add a learner</Button>}>
+            <ul className="mn-preview-stack" data-gap="tight">
+              <ListRow lead={<Avatar initials="AR" hue={2} />} title="Alex Rivera" meta="Adult learner · you" />
+              <ListRow
+                lead={<Avatar initials="SP" hue={4} />}
+                title="Sam"
+                meta="Junior · cello"
+                trail={
+                  <Badge tone="outline" icon="user">
+                    Junior
+                  </Badge>
+                }
+              />
+            </ul>
+          </Panel>
+        )}
+        <Panel title="Your data" description="What Music Notes keeps, and how to take it or remove it.">
+          <div className="mn-preview-stack">
+            <p className="mn-preview-measure">
+              Music Notes keeps your Attempts, your practice log and your settings. Nothing the microphone hears is recorded or uploaded. There are no analytics or advertising cookies, so there is no cookie banner.
+            </p>
+            <div className="mn-preview-row" data-wrap="true">
+              <Button variant="secondary" icon="arrow-right">
+                Download my data
+              </Button>
+              {junior ? <GrownUpGate purpose="delete" triggerLabel="Delete Sam's History…" /> : (
+                <>
+                  <Button variant="destructive" icon="trash">
+                    Delete my History…
+                  </Button>
+                  <Button variant="destructive" icon="trash">
+                    Delete account…
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+        </Panel>
+      </Page>
+    </LearnerChrome>
+  );
+}
+
+function AboutPage({ device, scope }: { device: Device; scope: string }) {
+  const sections = [
+    {
+      id: 'about',
+      label: 'About',
+      content: (
+        <div className="mn-preview-stack mn-preview-measure">
+          <p>Music Notes helps instrument learners practise music theory and sight reading, a few minutes at a time, and helps their teachers set that practice.</p>
+          <p>It works with buttons, a computer keyboard, an on-screen piano, a MIDI keyboard, a microphone or tapping.</p>
+        </div>
+      ),
+    },
+    {
+      id: 'licences',
+      label: 'Licences',
+      content: (
+        <div className="mn-preview-stack mn-preview-measure">
+          <p>Music is engraved in Bravura by Steinberg, used under the SIL Open Font License 1.1.</p>
+          <p>
+            <a className="mn-link" href="https://openfontlicense.org" target="_blank" rel="noreferrer">
+              Read the SIL Open Font License 1.1 <Icon name="external" />
+              <span className="mn-visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </p>
+          <Disclosure summary="Open-source notices">
+            <p>Each library used, its licence and its copyright line, listed here in the product.</p>
+          </Disclosure>
+        </div>
+      ),
+    },
+    {
+      id: 'privacy',
+      label: 'Privacy',
+      content: (
+        <div className="mn-preview-stack mn-preview-measure">
+          <p>Music Notes stores only what it needs to work: your Attempts, practice log and settings. It has no non-essential storage, no analytics and no audio upload; what the microphone hears stays on this device. So there is no consent banner.</p>
+          <a className="mn-link" href="#bp-account">
+            Download or delete your data
+          </a>
+        </div>
+      ),
+    },
+    {
+      id: 'accessibility',
+      label: 'Accessibility statement',
+      content: (
+        <div className="mn-preview-stack mn-preview-measure">
+          <p>We aim to meet WCAG 2.2 level AA.</p>
+          <ul className="mn-preview-stack" data-gap="tight">
+            <li>Every Trainer works with the keyboard, and Stand reads page-turner pedals (arrows, Space, Return).</li>
+            <li>Junior and Stand make targets, type and notation larger.</li>
+            <li>Every audio input has a button alternative; right and wrong always have a mark or words, never colour alone.</li>
+          </ul>
+          <p>Known limits: Web MIDI isn&rsquo;t available in some browsers; the microphone needs a quiet room to hear single notes well.</p>
+          <p>
+            Found a problem? <a className="mn-link" href="#help">Tell us</a>. Last reviewed 18 Dec 2026 (example date).
+          </p>
+        </div>
+      ),
+    },
+  ];
+  return (
+    <LearnerChrome device={device} scope={scope}>
+      <Page scope={scope} title="About Music Notes">
+        {device === 'desk' ? (
+          <Tabs label="About Music Notes" tabs={sections} />
+        ) : (
+          <div className="mn-preview-stack" data-gap="loose">
+            <Landmark as="nav" name="On this page">
+              <ul className="mn-preview-stack" data-gap="tight">
+                {sections.map((section) => (
+                  <li key={section.id}>
+                    <a className="mn-link" href={`#${scope}-${section.id}`}>
+                      {section.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Landmark>
+            {sections.map((section) => (
+              <section key={section.id} id={`${scope}-${section.id}`} className="mn-preview-stack" aria-labelledby={`${scope}-${section.id}-title`}>
+                <h5 id={`${scope}-${section.id}-title`} className="mn-preview-heading-md">
+                  {section.label}
+                </h5>
+                {section.content}
+              </section>
+            ))}
+          </div>
+        )}
+      </Page>
+    </LearnerChrome>
+  );
+}
+
+function PrintReportPage({ device, scope }: { device: Device; scope: string }) {
+  return (
+    <LearnerChrome device={device} scope={scope} bottomNav={false}>
+      <Page
+        scope={scope}
+        title="Intervals · Level 2"
+        extra={
+          <>
+            <Illustrative />
+            <span data-print="hide">
+              <Button variant="secondary" icon="arrow-right">
+                Print
+              </Button>
+            </span>
+          </>
+        }
+      >
+        <PrintHeader title="Intervals, Level 2 · Try result" meta="Alex Rivera · Tue 14 Oct 2026 · printed from Music Notes" />
+        <TryResult
+          title="Intervals · Level 2"
+          grade="B"
+          right={8}
+          of={10}
+          time="2:41"
+          best="Your best at Level 2: A"
+          rule={GRADE_RULE}
+          breakdown={BREAKDOWN}
+          wrong={device === 'desk' ? WRONG_QUESTIONS : []}
+          breakdownOpen
+          headingLevel="h4"
+        />
+        <div data-print="keep">
+          <AttemptComment mode="view" headingLevel="h4" />
+        </div>
+      </Page>
+    </LearnerChrome>
+  );
+}
+
 // ---------- section ----------
 
 export function BlueprintSections() {
@@ -1162,9 +1676,9 @@ export function BlueprintSections() {
     >
       <Illustrative>Illustrative data throughout (example data)</Illustrative>
 
-      <SubSection id="bp-learner" title="Learner blueprints" note="Home, Trainer start, the Try (Question and feedback), Try result, History, Statistics, skill map and settings.">
+      <SubSection id="bp-learner" title="Learner blueprints" note="Home, Trainer start, the Try (Question, ear-training Question and feedback), Try result, Review mistakes, History with the practice log, assignment detail, Statistics, skill map and settings.">
         <Blueprint id="bp-home" title="Home" note="Continue card, assignments, Trainer tiles and the practice week. Phone: offline note in the feedback slot, bottom nav." phoneKnob="junior" render={(device, scope) => <HomePage device={device} scope={scope} />} />
-        <Blueprint id="bp-trainer-start" title="Trainer start" note="Level, how to answer (the mic needs permission, explained inline, buttons stay available), options, Start Try." render={(device, scope) => <TrainerStartPage device={device} scope={scope} />} />
+        <Blueprint id="bp-trainer-start" title="Trainer start" note="About Intervals (the theory card, open on the first visit; collapsed on the phone), Level, how to answer (the mic needs permission, explained inline, buttons stay available), options, Start Try." render={(device, scope) => <TrainerStartPage device={device} scope={scope} />} />
         <Blueprint id="bp-question" title="Try: Question screen" note="Try bar and the fixed Question order: prompt, plate, answer, status. Buttons route." render={(_, scope) => <QuestionPage scope={scope} />} />
         <div className="mn-preview-grid" data-cols="2">
           <Frame id="bp-question-midi" title="Try: Question · MIDI keyboard · Stand" note="Hands-free: the played note answers; the echo piano takes no touch; buttons wait under a disclosure." flush>
@@ -1182,25 +1696,41 @@ export function BlueprintSections() {
             <QuestionPage scope="bp-question-passage" route="passage" />
           </Frame>
         </div>
+        <div className="mn-preview-grid" data-cols="2">
+          <Frame id="bp-question-ear" title="Try: ear-training Question · interval" note="Listen, then answer: playback in the plate slot (1 replay left), Interval names below. Sound only on a press." flush>
+            <EarQuestionPage scope="bp-question-ear" />
+          </Frame>
+          <Frame id="bp-question-ear-chord" title="Try: ear-training Question · chord quality" note="Ready, not yet played: the keys already work." device="phone" flush>
+            <EarQuestionPage scope="bp-question-ear-chord" kind="chord" />
+          </Frame>
+        </div>
         <Blueprint id="bp-feedback" title="Try: feedback" note="The same screen after answering: marks on the plate, results on the keys, the fact and the right answer in words. Phone: all right." render={(device, scope) => <FeedbackPage scope={scope} result={device === 'desk' ? 'partial' : 'correct'} />} />
         <Blueprint id="bp-try-result" title="Try result" note="Desk: a first A earns a milestone above the grade. Phone: grade B with the wrong Questions as plates." render={(device, scope) => <TryResultPage device={device} scope={scope} />} />
+        <Blueprint id="bp-review-mistakes" title="Review mistakes" note="One wrong Question at a time in the Try layout: the plate with both answers marked, the fact, Why, Replay and Next mistake. Phone: the end panel with Practise these." render={(device, scope) => <ReviewMistakesPage device={device} scope={scope} />} />
         <Blueprint id="bp-history" title="History" note="Attempts grouped by week, finished and abandoned alike. Phone: filters in a bottom sheet." render={(device, scope) => <HistoryPage device={device} scope={scope} />} />
+        <Blueprint id="bp-assignment-detail" title="Assignment detail" note="What the teacher asked for: one lead sentence and Start Try 3, the due date in words, Tries done of required, pass mark, your Tries and the teacher's comment. Phone: Junior." phoneKnob="junior" render={(device, scope) => <AssignmentDetailPage device={device} scope={scope} />} />
         <Blueprint id="bp-statistics" title="Statistics" note="One finding and one action lead; then Accuracy, Time and Weakest tabs." render={(device, scope) => <StatisticsPage device={device} scope={scope} />} />
         <Blueprint id="bp-skill-map" title="Skill map" note="Groups by skill and exam grade with a legend in words. Phone (Junior): one group at a time." phoneKnob="junior" render={(device, scope) => <SkillMapPage device={device} scope={scope} />} />
         <Blueprint id="bp-settings" title="Settings" note="Display, answering, MIDI, microphone, sound and practice goal; each control saves as it changes. Phone: MIDI unsupported in this browser." render={(device, scope) => <SettingsPage device={device} scope={scope} />} />
       </SubSection>
 
       <SubSection id="bp-teacher" title="Teacher blueprints" note="Compact density, side nav from lg (a start sheet below), one class at a time. No page ranks students.">
+        <Blueprint id="bp-classes" title="Classes" note="Every class with its students, share code and current assignment; the class form (a sheet) sets the Levels students can choose and the allowed answer routes. Phone: a new class missing its name, with the error summary." density="compact" render={(device, scope) => <ClassesPage device={device} scope={scope} />} />
         <Blueprint id="bp-roster" title="Class roster" note="One finding and one action lead; then the roster with filters and row menus." density="compact" render={(device, scope) => <RosterPage device={device} scope={scope} />} />
+        <Blueprint id="bp-students" title="Students" note="Every student across classes: search with a live count, class filter, row selection with the bulk tray. Sorted by name; never by grade." density="compact" render={(device, scope) => <StudentsPage device={device} scope={scope} />} />
         <Blueprint id="bp-student-detail" title="Student detail" note="The student summary, then Assignments, Attempts and Statistics tabs, compared only with the student's own past." density="compact" render={(device, scope) => <StudentDetailPage device={device} scope={scope} />} />
+        <Blueprint id="bp-assignments" title="Assignments" note="By class, in tabs by status with counts: open, drafts, past due date (neutral, still open) and closed. New assignment opens the builder." density="compact" render={(device, scope) => <AssignmentsPage device={device} scope={scope} />} />
         <Blueprint id="bp-assignment-builder" title="Assignment builder" note="The form with an example Question beside it and the summary docked below. Phone: invalid, naming the fix." density="compact" render={(device, scope) => <AssignmentBuilderPage device={device} scope={scope} />} />
         <Blueprint id="bp-results" title="Results" note="Students in name order, statuses in words, status counts per column, CSV and Print. Phone: export preparing." density="compact" render={(device, scope) => <ResultsPage device={device} scope={scope} />} />
       </SubSection>
 
-      <SubSection id="bp-system" title="System blueprints" note="Sign-in, onboarding and placement, permission prompts, and the empty, loading, offline, error and not found states.">
+      <SubSection id="bp-system" title="System blueprints" note="Sign-in, onboarding and placement, permission prompts, account and privacy, about and licences, the print report, and the empty, loading, offline, error and not found states.">
         <Blueprint id="bp-sign-in" title="Sign-in" note="A crop-marked panel, the form and the class code. Phone: wrong password and a short class code, each naming the fix." render={(device, scope) => <SignInPage device={device} scope={scope} />} />
         <Blueprint id="bp-onboarding" title="Onboarding and placement" note="Optional and skippable: four steps, the current one with the cyan boundary. Phone: the compact Step 2 of 4." render={(device, scope) => <OnboardingPage device={device} scope={scope} />} />
         <Blueprint id="bp-permission" title="Permission prompts" note="Desk: the microphone explained before asking, then the check and calibration. Phone: no Web MIDI in this browser, with the alternatives." render={(device, scope) => <PermissionPage device={device} scope={scope} />} />
+        <Blueprint id="bp-account" title="Account and privacy" note="Profile, learners on a family account, and your data in plain words: download, delete. Phone (Junior): deleting History sits behind the grown-up check." phoneKnob="junior" render={(device, scope) => <AccountPage device={device} scope={scope} />} />
+        <Blueprint id="bp-about" title="About, licences and accessibility" note="The footer's targets: about, the Bravura SIL OFL licence, privacy with no consent banner (nothing non-essential is stored), and the accessibility statement. Phone: sections stacked with an in-page list." render={(device, scope) => <AboutPage device={device} scope={scope} />} />
+        <Blueprint id="bp-print-report" title="Print report" note="On screen: the Try result with Print. Print the page (Ctrl/⌘ + P) to see the printed form: a print header, chrome and controls dropped, plates and the comment kept whole." render={(device, scope) => <PrintReportPage device={device} scope={scope} />} />
         <Blueprint id="bp-empty" title="Empty" note="What is missing, why it matters, one action. Never blame." render={(device, scope) => <EmptyPage device={device} scope={scope} />} />
         <Blueprint id="bp-loading" title="Loading" note="Desk: skeletons in the final layout with a text label. Phone: sounds loading on a Try; the buttons work meanwhile." render={(device, scope) => <LoadingPage device={device} scope={scope} />} />
         <Blueprint id="bp-offline" title="Offline" note="Desk: a teacher page read-only from the device. Phone: a Try result saved on this device." render={(device, scope) => <OfflinePage device={device} scope={scope} />} />

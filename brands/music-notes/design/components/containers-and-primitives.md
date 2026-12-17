@@ -113,6 +113,19 @@ An inline message in the page feedback slot.
 - Copy: what happened, what still works, what to do. "We couldn't load piano sounds. You can still answer with the buttons. Try again."
 - A wrong answer is **not** an alert. Use the feedback panel.
 
+## Banner — `.mn-banner`
+
+A page-wide notice about the app, not the page: "A new version of Music Notes is ready", "Sync is paused", a service notice from the school. Page problems go in an alert in the page feedback slot; confirmations go in a toast.
+
+- Anatomy: `.mn-banner` (full width, above the app bar) with `.mn-banner__mark` (tone icon disc), `.mn-banner__body` (`.mn-banner__title` and one sentence), optional `.mn-banner__actions` ("Reload now"), and `.mn-banner__dismiss` (icon button "Dismiss: A new version of Music Notes is ready").
+- Tone through `data-tone`: `warning`, `destructive`; none is the neutral `info` tone. Tone is a `border-width-thick` boundary on every edge plus the mark and words, never colour alone, never a side stripe.
+- **User-dismissed, never timed**: it stays until the person dismisses it or the condition ends (back online). Dismissing moves focus to the next sensible place (the page heading).
+- **Never during a Try.** A banner that arrives while a Question is on screen waits for the Try result. At most one banner at a time; the newer replaces the older.
+- A banner that appears after load is announced: its container is `role="status"` and rendered empty first.
+- No consent banner: Music Notes keeps no non-essential storage, analytics or audio upload.
+- Tokens: `surface-panel` / `surface-panel-foreground`; tone `info`, `warning` or `destructive` with its foreground on the mark; padding `space-3` and `density-inset`; title `label` type, body `body-sm`.
+- Junior: the same words, one sentence; a reload action asks nothing of the child beyond one tap. Stand: never shown on a Try screen; elsewhere no change.
+
 ## Divider — `.mn-divider`
 
 A thin rule in `border` at `border-width-thin`. `<hr>` inside a card or panel. Prefer spacing first; never a side stripe; never a staff-like set of lines.

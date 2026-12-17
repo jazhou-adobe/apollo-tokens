@@ -1,0 +1,3601 @@
+{
+  "$description": "Music Notes page structures. Every Music Notes page is the same few regions (anatomy) arranged by one of 5 body layouts, then specialised by an archetype that fixes what each region holds, the one primary action, the states the page must declare and the controllers that run at page level. Variants cover the structures that differ from their archetype in layout, regions, input route, knob or state machine. Every heading in patterns/learner-blueprints.md, teacher-blueprints.md and system-blueprints.md maps to an archetype or a variant (blueprints), or, for Empty, Loading and Offline, to a convention every archetype follows. Region classes live in preview/music-notes-components.css and preview/domain/progress.css; component ids resolve to components/specs/*.json (id = root class without mn-); controller ids resolve to components/controllers.json. Shape: PageStructures in preview/spec-types.ts. Rendered at /design/pages; scored and explained in patterns/page-structures.md.",
+  "commonality": [
+    "Every page is the same regions in the same order: shell (skip link first) → chrome (the app bar, or the Try bar during a Try) → main.mn-page#main with its head (the one h1), feedback slot and main region → optional aside → optional tray → optional navigation (side nav for teachers from lg, bottom nav for learners below lg) → optional footer (.mn-footer: Help, Privacy, Accessibility statement, Licences; never on a Try screen or in print). Archetypes change what the regions hold, never their order or their classes.",
+    "Every page has exactly one primary action. It sits in the page head or ends the main region's lead (home's Continue card, Statistics' and the roster's finding sentence), in the tray for the assignment builder, at the end of the panel on centred pages, and, on a Try, it is the answer itself and then Next Question in the feedback panel. Everything else is secondary, ghost, a link or a row action.",
+    "Every page has one page-level feedback slot (.mn-page__feedback) directly under the head, rendered empty at first paint: role=\"status\" for news that does not block (offline, saved, synced), role=\"alert\" only when the person cannot continue. On a Try screen it stays empty: input and saving problems speak in .mn-question__status, beside the plate, never in a dialog.",
+    "Every body uses one of 5 layouts set by the job: single-column, collection, try, centred-panel or workspace. Learner pages centre one column inside content-max, Try screens hold the try-max column, teacher pages fill the space beside the side nav.",
+    "Every page declares its states before it is built: loading wherever it fetches, empty, error and offline wherever they can happen, plus its job states (part-answered, input-paused, stopped, not-enough-data, permission-denied…). A state keeps the regions in place and changes only what is inside them; on a Try a state never replaces the plate.",
+    "Size is chosen by the learner, density by the actor: learner pages use the default density and honour the Junior and Stand knobs (Junior from home on, Stand from Trainer start through the Try result); teacher pages set data-density=\"compact\" and never use a knob. A page a learner can reach is never compact.",
+    "Right and wrong, status and position are never colour alone, and the reading plate stays the one quiet, full-contrast plane on every page that shows notation; cursor marks where the learner is, highlight what to look at, and chrome never uses either.",
+    "Every page is themeable for free: regions and contents use only mn-* classes and var(--mn-*) tokens, so Light, Dark, the Pop-up Score world and both knobs restyle every page without page-specific CSS."
+  ],
+  "anatomy": [
+    {
+      "id": "shell",
+      "name": "Shell",
+      "required": true,
+      "className": "mn-skip-link",
+      "purpose": "Frames every page and fixes the landmark order. The shell has no wrapper class of its own; its first child, the skip link, anchors it: skip link → chrome → main#main → navigation → optional footer, with the toast region last.",
+      "contains": [
+        ".mn-skip-link: \"Skip to main content\" (on a Try: \"Skip to the Question\")",
+        "the chrome region",
+        "<main class=\"mn-page\" id=\"main\">",
+        "the side nav or bottom nav region where the context row allows one",
+        "the optional footer region (.mn-footer), except on Try screens and in print",
+        ".mn-toast-region (polite live region for toasts)"
+      ],
+      "rules": [
+        "The skip link is the first focusable element on every page, Try screens included.",
+        "One <main id=\"main\"> per page, always .mn-page; header, nav (labelled), main, optional aside, nav and footer landmarks only, each named once.",
+        "A page under a sticky bar sets scroll-padding-block-start to the bar's height, so focus never lands underneath it.",
+        "No page draws its own copy of the chrome; the context row in components/navigation-and-chrome.md picks which chrome it gets."
+      ]
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome: app bar or Try bar",
+      "required": true,
+      "className": "mn-app-bar",
+      "purpose": "Says where the person is in the app and holds the way out. Outside a Try it is the app bar (wordmark, top-level links from lg, settings, account menu; marked \"Teacher\" with the class switcher on teacher pages). During a Try it is the Try bar (.mn-try-bar) and nothing else.",
+      "contains": [
+        ".mn-app-bar__wordmark: \"Music Notes\" in words, linking home",
+        "<nav aria-label=\"Main\"> with Home, History, Statistics, Skill map from lg, aria-current=\"page\" on the current one",
+        ".mn-app-bar__actions: settings icon button and .mn-account-menu",
+        "teacher pages: \"Teacher\" marker and .mn-class-switcher",
+        "during a Try: .mn-try-bar with __trainer, __count (wrapping .mn-try-progress), __status, __end (\"Stop for now\")"
+      ],
+      "rules": [
+        "Render as a <header> landmark; the Try bar is <header aria-label=\"Try\">.",
+        "During a Try the Try bar replaces the app bar: no links, no account menu, no settings, no bottom or side nav.",
+        "Chrome is quiet ink on background; it never uses cursor, highlight, correct, incorrect, listening or milestone, except the input status chip inside .mn-try-bar__status.",
+        "Signed out, the app bar shows the wordmark only."
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Page head",
+      "required": true,
+      "className": "mn-page__head",
+      "purpose": "Says what this page is for: the one h1, optional breadcrumbs or back link, one supporting line, and page-level controls (Trainer select, exam board, export).",
+      "contains": [
+        "optional .mn-breadcrumbs (a back link below md)",
+        ".mn-page__title: the one h1",
+        "optional .mn-register-mark beside the title",
+        "optional one-line description",
+        "optional page controls (a select, an export button, a share code)"
+      ],
+      "rules": [
+        "Exactly one h1 per page, the page title, never the wordmark.",
+        "On a Question screen the h1 is visually hidden (\"Intervals, Question 3\") and the prompt is the visible heading.",
+        "No eyebrow kicker above the h1; breadcrumbs only where they are real navigation (MN-14).",
+        "A new page moves focus to its h1."
+      ]
+    },
+    {
+      "id": "feedback",
+      "name": "Feedback slot",
+      "required": true,
+      "className": "mn-page__feedback",
+      "purpose": "The page-level live region: offline, saved, synced, sync or load failures, and blocking errors with their recovery.",
+      "contains": [
+        ".mn-alert with a mark and words (info, warning, error tone)",
+        "a role=\"status\" line for news that does not block"
+      ],
+      "rules": [
+        "Always rendered, directly after the head, empty at first paint, so assistive technology registers it before anything is announced.",
+        "role=\"status\" for non-blocking news; role=\"alert\" only when the person cannot continue.",
+        "Copy says what happened, what still works and the one next step; never blame (\"No Tries yet.\", not \"You haven't practised.\").",
+        "On a Try screen the slot stays empty: Try problems speak in .mn-question__status.",
+        "Field messages stay beside their fields."
+      ]
+    },
+    {
+      "id": "main",
+      "name": "Main region",
+      "required": true,
+      "className": "mn-page__main",
+      "purpose": "The archetype's content, in the page's layout: shelves and tile grids, the Question, lists, tables, panels, the system-state card.",
+      "contains": [
+        "the layout's own container (.mn-question, .mn-tile-grid, .mn-workspace, .mn-system-state, .mn-onboarding-steps) or stacked .mn-shelf / .mn-panel sections",
+        "empty, loading and error states in place of content"
+      ],
+      "rules": [
+        "Regions are separated by space-8 (density-gap under Junior and Stand), never by extra boxes.",
+        "Loading keeps the final layout: .mn-skeleton with a text label and aria-busy on the region.",
+        "Empty uses .mn-empty-state: what is missing, why it matters, one action.",
+        "No page-specific CSS."
+      ]
+    },
+    {
+      "id": "aside",
+      "name": "Aside",
+      "required": false,
+      "className": "mn-workspace__aside",
+      "purpose": "Context beside the work on teacher workspace pages: the example Question beside the assignment builder.",
+      "contains": [
+        "an example .mn-staff labelled \"(example Question)\"",
+        "a summary of the selected object"
+      ],
+      "rules": [
+        "Only in the workspace layout: beside the main region from lg at sidebar-width, after it below lg.",
+        "Never repeats what the main region or the lead already states.",
+        "Rendered as <aside> with an aria-label naming its content."
+      ]
+    },
+    {
+      "id": "tray",
+      "name": "Tray",
+      "required": false,
+      "className": "mn-tray",
+      "purpose": "Sticky actions for a form whose summary must stay in view: the assignment builder's summary with Send and Save draft.",
+      "contains": [
+        ".mn-tray__label: the summary in words",
+        ".mn-tray__actions: the primary action and one secondary"
+      ],
+      "rules": [
+        "Docked to the bottom of the main region, at layer-sticky, on surface-tray.",
+        "Holds the page's one primary action when present; nothing in the head competes with it.",
+        "Never on a Try screen and never on a learner page."
+      ]
+    },
+    {
+      "id": "side-nav",
+      "name": "Side nav",
+      "required": false,
+      "className": "mn-side-nav",
+      "purpose": "Teacher navigation: Classes, Students, Assignments, Results.",
+      "contains": [
+        ".mn-side-nav__item links, aria-current=\"page\" on the current one"
+      ],
+      "rules": [
+        "Teacher pages only; beside the page from lg, inside a start .mn-sheet behind a Menu button below lg.",
+        "Current item: bold label and a muted fill across the whole item, never a side stripe, never cursor.",
+        "Its current item replaces a section breadcrumb."
+      ]
+    },
+    {
+      "id": "bottom-nav",
+      "name": "Bottom nav (page foot)",
+      "required": false,
+      "className": "mn-bottom-nav",
+      "purpose": "The foot of learner pages below lg: up to four destinations (Home, History, Statistics, Skill map). Only the optional footer (.mn-footer) may follow it; the footer leaves room so the bar never covers it.",
+      "contains": [
+        ".mn-bottom-nav__item: icon and word, aria-current=\"page\" with a foreground underline"
+      ],
+      "rules": [
+        "Learner pages below lg only: home, History, Statistics, skill map, settings.",
+        "Never on Trainer start (Start is the clear next step), never during a Try, never on teacher or system pages.",
+        "Each item meets the current button-min-target."
+      ]
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "required": false,
+      "className": "mn-footer",
+      "purpose": "The optional last region: links to Help, Privacy, the Accessibility statement and Licences, and one line on Bravura's licence and that the microphone stays on the device (coverage G-09). Built by navigation-and-chrome.md › Footer.",
+      "contains": [
+        ".mn-footer__links: Help, Privacy, Accessibility statement, Licences (external links say \"(opens in a new tab)\")",
+        ".mn-footer__note: Bravura under the SIL Open Font License 1.1; what the microphone hears stays on this device"
+      ],
+      "rules": [
+        "After main and the navigation; the contentinfo landmark when it is a child of body.",
+        "Never on a Try screen, Review mistakes, the full-page permission prompt or in print.",
+        "Below lg on learner pages it sits above the bottom nav's space so the bar never covers it.",
+        "Under Junior an external link passes the grown-up check first."
+      ]
+    }
+  ],
+  "layouts": [
+    {
+      "id": "single-column",
+      "name": "Single column",
+      "description": "One column of stacked sections centred inside content-max; prose keeps to the reading measure. Shelves (.mn-shelf) and tile grids (.mn-tile-grid: one column below md, two from md, three from lg; Junior never more than two) live inside it.",
+      "useWhen": "A learner page tells one story top to bottom: home, Trainer start, Try result, Statistics, skill map, settings; and a teacher detail page with tabs."
+    },
+    {
+      "id": "collection",
+      "name": "Collection",
+      "description": "A filter row (chips, selects; a bottom sheet below md on learner pages) above a list or table that fills the content width, with \"Show earlier\" or row counts underneath. Teacher collections sit beside the side nav at full width.",
+      "useWhen": "People find and act on many records of one kind: History's Attempts, the class roster, the results table."
+    },
+    {
+      "id": "try",
+      "name": "Try",
+      "description": "One centred column at try-max under the Try bar, holding .mn-question in its fixed order: prompt → plate → answer → status. The plate is the widest element and never moves once the Question appears; feedback replaces the answer below md and follows it from md. No aside, no tray, no navigation.",
+      "useWhen": "A learner answers one Question at a time: every Try, every input route, and placement."
+    },
+    {
+      "id": "centred-panel",
+      "name": "Centred panel",
+      "description": "One panel or card centred at the reading measure, head included, so a short form or message reads as one unit; the primary action ends the panel.",
+      "useWhen": "The page asks for a few inputs or says one thing: sign-in, onboarding steps, the full-page permission prompt, system states."
+    },
+    {
+      "id": "workspace",
+      "name": "Workspace",
+      "description": ".mn-workspace beside the side nav: .mn-workspace__main (the form or table) and .mn-workspace__aside (context) side by side from lg within content-max, the aside at sidebar-width; below lg the aside follows the main region. Compact density-gap.",
+      "useWhen": "A teacher builds or edits something whose result must be seen while editing: the assignment builder beside its example Question."
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "learner-home",
+      "name": "Learner home",
+      "purpose": "Get the learner back into practice in one step: continue where they left off, see what the teacher assigned, pick any Trainer, see this week's practice calmly.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link to main#main; toast region for \"Synced 3 Attempts.\" after reconnecting.",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar: wordmark, Home (current), History, Statistics, Skill map from lg; settings icon button and account menu (Switch learner on family accounts).",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "The learner's name as the h1 with a register mark. No greeting kicker, no stats.",
+          "components": [
+            "page",
+            "register-mark"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty; offline (role=status): \"You're offline. Trainers still work; your Tries sync later.\"; load error (role=alert) with Try again while tiles show from this device.",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Continue card first (crop-marked card: last Trainer and Level, the one primary \"Continue\"); \"Assigned by your teacher\" shelf of assignment rows when any (each opens the assignment detail), with an attempt-comment summary (\"New comment\" in words) for each teacher comment not yet opened; \"Trainers\" shelf with a tile grid of Trainer tiles (\"Not tried yet\" on first visit); \"This week\" practice week whose summary gives days and minutes (no separate stat row, no streak shaming).",
+          "components": [
+            "card",
+            "crop-marks",
+            "button",
+            "shelf",
+            "assignment-row",
+            "trainer-tile",
+            "practice-week",
+            "skeleton",
+            "badge",
+            "attempt-comment"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg: Home (current), History, Statistics, Skill map.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Continue (the last Trainer and Level); on a first visit, the first Trainer tile's \"Start\"",
+      "states": [
+        "loading",
+        "first-visit",
+        "populated",
+        "assigned",
+        "offline",
+        "error"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "practice-week",
+        "connectivity",
+        "toast",
+        "attempt-comment"
+      ],
+      "blueprints": [
+        "Home"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior home",
+          "useWhen": "data-knob=\"junior\": a younger learner opens the app.",
+          "changes": [
+            "The Continue card is first and large; at most six Trainer tiles with \"All Trainers\" below; the tile grid never exceeds two columns.",
+            "The practice week keeps a warm one-line summary; no statistics link in the main region."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Continue card first at full width; assigned shelf if any; up to six Trainer tiles in at most two columns with a secondary \"All Trainers\" button; practice week with a warm summary (\"You practised on 3 days this week.\").",
+              "components": [
+                "card",
+                "crop-marks",
+                "button",
+                "shelf",
+                "assignment-row",
+                "trainer-tile",
+                "practice-week",
+                "skeleton"
+              ]
+            }
+          ],
+          "blueprints": [
+            "Home"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trainer-start",
+      "name": "Trainer start",
+      "purpose": "Choose a Level and how to answer, then start a Try; ask for mic or MIDI only here, after the learner picks it, with buttons always available.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link; no bottom nav, so Start is the clear next step.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar with the account menu.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Breadcrumbs Home › Intervals (a back link below md); the Trainer name as h1; one-line description; \"From your teacher: Level 2, 3 Tries\" badge when assigned.",
+          "components": [
+            "breadcrumbs",
+            "page",
+            "badge"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Offline (role=status): the Trainer works and saves on the device; sounds failed to load (role=status, Start still enabled for silent Trainers).",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "About: the skill's theory card inside a disclosure \"About Intervals\" (open on the first visit, collapsed after; one small plate with the fact in its caption; coverage G-07); Level (level picker, remembered or assigned Level preselected, never locked); Answer with (input source; an inline permission card when MIDI or Microphone is chosen; MIDI status or mic chip with level meter once granted; buttons always selectable); Options in a disclosure (switches for note names, count-in, timer, Wait mode; clef chips; tempo stepper; metronome toggle for rhythm Trainers); the one primary \"Start Try\" at data-size=\"lg\".",
+          "components": [
+            "level-picker",
+            "input-source",
+            "permission-card",
+            "midi-status",
+            "mic-chip",
+            "level-meter",
+            "disclosure",
+            "switch",
+            "chip-group",
+            "chip",
+            "number-stepper",
+            "metronome",
+            "button",
+            "theory-card"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Start Try",
+      "states": [
+        "ready",
+        "assigned",
+        "sounds-loading",
+        "permission-explain",
+        "permission-requesting",
+        "permission-granted",
+        "permission-denied",
+        "permission-blocked",
+        "permission-unsupported",
+        "midi-no-device",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "level-picker",
+        "input-source",
+        "mic-permission",
+        "midi-connection",
+        "disclosure",
+        "switch",
+        "number-stepper",
+        "metronome",
+        "toggletip",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Trainer start"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior Trainer start",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "At most four Level options; Buttons preselected; Options collapsed; tempo floor set by the Level.",
+            "No tempo stepper or clef chips: the Level fixes them."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Level picker with at most four Levels; input source with Buttons preselected (a permission card only if the learner picks MIDI or Microphone); Options collapsed (note names, count-in); \"Start Try\".",
+              "components": [
+                "level-picker",
+                "input-source",
+                "permission-card",
+                "midi-status",
+                "mic-chip",
+                "disclosure",
+                "switch",
+                "button"
+              ]
+            }
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "level-picker",
+            "input-source",
+            "mic-permission",
+            "midi-connection",
+            "disclosure",
+            "switch",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Trainer start"
+          ]
+        },
+        {
+          "id": "stand",
+          "name": "Stand Trainer start",
+          "useWhen": "data-knob=\"stand\": the device is on the music stand; the page must read at 60–90 cm and start without a precise touch.",
+          "changes": [
+            "Hands-free routes (MIDI, Microphone, Tap) are listed first; the page reads at distance.",
+            "Return, Space or a pedal starts the Try with the current choices (answer-shortcuts on the start button)."
+          ],
+          "knob": "stand",
+          "primaryAction": "Start Try (also Return, Space or a pedal)",
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "level-picker",
+            "input-source",
+            "mic-permission",
+            "midi-connection",
+            "disclosure",
+            "switch",
+            "number-stepper",
+            "metronome",
+            "toggletip",
+            "answer-shortcuts",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Trainer start"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try-question",
+      "name": "Try: Question and feedback",
+      "purpose": "Answer one Question at a time with the chosen input, see right or wrong with the right answer and why on the same screen, and move on; nothing leads away by accident and \"Stop for now\" is always one press away.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "try",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link \"Skip to the Question\"; no bottom nav, no side nav, no toast.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "Try bar only: Trainer and Level, \"Question 3 of 10\" wrapping the Try progress (aria-live, once per Question), the input status (empty for buttons), \"Stop for now\" (ghost button; stops at once, no dialog, opens the stopped Try result).",
+          "components": [
+            "try-bar",
+            "try-progress",
+            "button"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Visually hidden h1 \"Intervals, Question 3\".",
+          "components": [
+            "page",
+            "visually-hidden"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Rendered and empty; Try problems (offline, input lost, sounds loading) speak in the Question status line instead.",
+          "components": []
+        },
+        {
+          "region": "main",
+          "contents": "The Question in fixed order. Prompt: one line in body-lg. Plate: the staff with the cursor on the current note, Interval or bar, a highlight on a hint target, its text description; the widest element. Answer: the keypad variant for the Question (letters + accidentals, interval size or number, keys, time class, choices); collapsed shortcut hints under it on devices with a keyboard. Status: one role=\"status\" line. After answering: note marks on every answered note (correct, incorrect with the ghost note and its name, missed), data-result on keys, and the feedback panel (mark, verdict, musical fact, the right answer when anything was wrong, optional Why, actions Next Question and Replay) replacing the answer below md and following it from md.",
+          "components": [
+            "staff",
+            "cursor",
+            "highlight",
+            "keypad",
+            "kbd",
+            "shortcut-hints",
+            "note-mark",
+            "feedback",
+            "disclosure",
+            "button",
+            "spinner"
+          ]
+        }
+      ],
+      "primaryAction": "Answer with the keypad (submit on press, or after the last part); after feedback, Next Question (also Return or Space)",
+      "states": [
+        "ready",
+        "answering",
+        "part-answered",
+        "feedback-right",
+        "feedback-wrong",
+        "feedback-partly-right",
+        "hint-used",
+        "sounds-loading",
+        "offline",
+        "stopped"
+      ],
+      "controllers": [
+        "try-question",
+        "keypad-answer",
+        "answer-shortcuts",
+        "disclosure",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Try: Question screen",
+        "Try: feedback"
+      ],
+      "variants": [
+        {
+          "id": "piano",
+          "name": "On-screen piano",
+          "useWhen": "The learner answers by pressing keys on the on-screen piano.",
+          "changes": [
+            "The answer part holds the piano with its range label; the accidentals keypad appears only when Spelling is asked.",
+            "A key press answers; results show on the piano keys (data-result) and the plate."
+          ],
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Prompt; plate with cursor; answer: the piano with __range (hit targets at button-min-target, drawn black keys narrower, MN-04) and the accidentals keypad only for Spelling; status line; after answering, note marks, key results and the feedback panel.",
+              "components": [
+                "staff",
+                "cursor",
+                "highlight",
+                "piano",
+                "keypad",
+                "shortcut-hints",
+                "note-mark",
+                "feedback",
+                "disclosure",
+                "button",
+                "spinner"
+              ]
+            }
+          ],
+          "primaryAction": "Press the answer on the piano; after feedback, Next Question",
+          "controllers": [
+            "try-question",
+            "piano-keyboard",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen"
+          ]
+        },
+        {
+          "id": "midi",
+          "name": "MIDI keyboard",
+          "useWhen": "The learner answers by playing a connected MIDI keyboard.",
+          "changes": [
+            "The Try bar status holds the compact MIDI status; the answer part echoes played notes on the piano (heard) and keeps \"Or answer with buttons\".",
+            "Adds the input-paused state: a disconnect pauses the Question inline with Reconnect and Answer with buttons, never a dialog."
+          ],
+          "regions": [
+            {
+              "region": "chrome",
+              "contents": "Try bar with the compact MIDI status in __status.",
+              "components": [
+                "try-bar",
+                "try-progress",
+                "midi-status",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Prompt; plate; answer: the piano as an echo (heard), and \"Or answer with buttons\" (disclosure holding the keypad); status line \"Play the first note.\" / \"The Question is paused. Reconnect or answer with buttons.\"; feedback as the base.",
+              "components": [
+                "staff",
+                "cursor",
+                "piano",
+                "midi-status",
+                "disclosure",
+                "keypad",
+                "note-mark",
+                "feedback",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Play the answer on the MIDI keyboard; Space or a pedal for Next Question",
+          "states": [
+            "ready",
+            "listening",
+            "part-answered",
+            "feedback-right",
+            "feedback-wrong",
+            "feedback-partly-right",
+            "input-paused",
+            "fallback-buttons",
+            "offline",
+            "stopped"
+          ],
+          "controllers": [
+            "try-question",
+            "midi-connection",
+            "piano-keyboard",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen"
+          ]
+        },
+        {
+          "id": "mic",
+          "name": "Microphone",
+          "useWhen": "The learner plays or sings into the microphone.",
+          "changes": [
+            "The Try bar status holds the mic chip; a collapsed pitch meter sits under it; the answer part shows the detected note name or the echo piano and keeps \"Or answer with buttons\".",
+            "Adds listening, too-quiet and input-paused (mic lost) states, all inline in the status line."
+          ],
+          "regions": [
+            {
+              "region": "chrome",
+              "contents": "Try bar with the mic chip (listening) in __status.",
+              "components": [
+                "try-bar",
+                "try-progress",
+                "mic-chip",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Prompt; plate; answer: pitch meter (collapsed under the chip), the detected note name or echo piano, \"Or answer with buttons\" (disclosure with the keypad); status \"Listening. Play the first note.\"; feedback as the base.",
+              "components": [
+                "staff",
+                "cursor",
+                "pitch-meter",
+                "piano",
+                "disclosure",
+                "keypad",
+                "note-mark",
+                "feedback",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Play or sing the answer; Space or a pedal for Next Question",
+          "states": [
+            "ready",
+            "listening",
+            "hearing",
+            "too-quiet",
+            "feedback-right",
+            "feedback-wrong",
+            "feedback-partly-right",
+            "input-paused",
+            "fallback-buttons",
+            "offline",
+            "stopped"
+          ],
+          "controllers": [
+            "try-question",
+            "mic-permission",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen"
+          ]
+        },
+        {
+          "id": "tap-rhythm",
+          "name": "Tap the rhythm",
+          "useWhen": "A rhythm Trainer: the learner taps a strip against the metronome.",
+          "changes": [
+            "The plate is a rhythm staff; the answer part holds the count-in, the tap pad with its timeline and the metronome.",
+            "The strip is scored when its last bar ends; feedback adds early / on time / late / missed timing marks."
+          ],
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Prompt; plate: rhythm staff with the cursor on the current beat; answer: count-in (visual prep beats, never flashing), tap pad (Space or a pedal also taps) with its timeline, metronome; status line; after the strip, timing note marks and the feedback panel.",
+              "components": [
+                "staff",
+                "cursor",
+                "count-in",
+                "tap-pad",
+                "metronome",
+                "note-mark",
+                "feedback",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Tap the rhythm (pad, Space or a pedal); after feedback, Next Question",
+          "states": [
+            "ready",
+            "count-in",
+            "tapping",
+            "scoring",
+            "feedback-right",
+            "feedback-wrong",
+            "feedback-partly-right",
+            "offline",
+            "stopped"
+          ],
+          "controllers": [
+            "try-question",
+            "count-in",
+            "metronome",
+            "tap-rhythm",
+            "answer-shortcuts",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen"
+          ]
+        },
+        {
+          "id": "passage",
+          "name": "Passage in time",
+          "useWhen": "Sight-reading or look-ahead: a short passage plays through, or waits for each note in Wait mode.",
+          "changes": [
+            "The scrolling score with its play cursor replaces the plate; answers come by MIDI, mic, tap or letters.",
+            "Adds running, waiting-for-input (Wait mode) and paused states; the Question ends when the passage ends."
+          ],
+          "regions": [
+            {
+              "region": "chrome",
+              "contents": "Try bar with the input status of the chosen route.",
+              "components": [
+                "try-bar",
+                "try-progress",
+                "midi-status",
+                "mic-chip",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Prompt; the scrolling score (count-in first, the cursor on the current note, Wait mode holds it) in place of the plate; answer by the chosen route with \"Or answer with buttons\"; status line; after the passage, per-note marks on the score and the feedback panel.",
+              "components": [
+                "score-scroll",
+                "cursor",
+                "count-in",
+                "metronome",
+                "piano",
+                "keypad",
+                "disclosure",
+                "note-mark",
+                "feedback",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Play the passage; after feedback, Next Question",
+          "states": [
+            "ready",
+            "count-in",
+            "running",
+            "waiting-for-input",
+            "paused",
+            "input-paused",
+            "feedback-right",
+            "feedback-wrong",
+            "feedback-partly-right",
+            "offline",
+            "stopped"
+          ],
+          "controllers": [
+            "try-question",
+            "score-playback",
+            "count-in",
+            "metronome",
+            "midi-connection",
+            "mic-permission",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen"
+          ]
+        },
+        {
+          "id": "pick-on-staff",
+          "name": "Pick on the staff",
+          "useWhen": "Inner hearing and spot-the-difference: the learner picks notes on the staff itself.",
+          "changes": [
+            "The plate is the selectable staff and is also the answer; the answer part holds the verdict keypad.",
+            "Enter submits the picked notes."
+          ],
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Prompt; selectable staff (arrow keys move the cursor, Space picks, aria-pressed on picked notes); answer: verdict keypad and Submit; status line; feedback as the base.",
+              "components": [
+                "staff",
+                "cursor",
+                "keypad",
+                "button",
+                "note-mark",
+                "feedback",
+                "disclosure"
+              ]
+            }
+          ],
+          "primaryAction": "Submit the picked notes (Enter); after feedback, Next Question",
+          "controllers": [
+            "try-question",
+            "staff-selection",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen"
+          ]
+        },
+        {
+          "id": "stand",
+          "name": "Stand Try",
+          "useWhen": "data-knob=\"stand\": both hands are on the instrument and the device is 60–90 cm away.",
+          "changes": [
+            "Order: hands-free status first (MIDI status or mic chip in the Try bar, a listening line in the status), then the large plate at ≥ 2× staff-space fitted by engraving spacing, never scrolled (MN-05).",
+            "The keypad and the pedal-key hints sit together in one \"Or answer with buttons\" disclosure; no echo piano on a phone; no overlays; Space, Return and arrows (pedals) move on; optional auto-advance from settings.",
+            "Feedback is one line: large ✓/✗ mark, verdict and fact; the ghost note and its name carry the answer at distance."
+          ],
+          "knob": "stand",
+          "regions": [
+            {
+              "region": "chrome",
+              "contents": "Try bar at Stand size: the Level only (\"Level 2\"), the count in numeral-lg, the hands-free status, \"Stop for now\" as a button (never a pedal key).",
+              "components": [
+                "try-bar",
+                "try-progress",
+                "midi-status",
+                "mic-chip",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Prompt in heading-md; status line (\"Listening. Play the first note.\") read before the plate; the plate fitted at Stand size with every note visible; \"Or answer with buttons\" holding the keypad and pedal-key shortcut hints; feedback as a one-line mark, verdict and fact with Next on a pedal.",
+              "components": [
+                "staff",
+                "cursor",
+                "disclosure",
+                "keypad",
+                "shortcut-hints",
+                "kbd",
+                "note-mark",
+                "feedback",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Play the answer on the instrument; a pedal (Space, Return, arrows) for Next Question",
+          "states": [
+            "ready",
+            "listening",
+            "part-answered",
+            "feedback-right",
+            "feedback-wrong",
+            "feedback-partly-right",
+            "input-paused",
+            "fallback-buttons",
+            "auto-advance",
+            "offline",
+            "stopped"
+          ],
+          "controllers": [
+            "try-question",
+            "midi-connection",
+            "mic-permission",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen",
+            "Try: feedback"
+          ]
+        },
+        {
+          "id": "junior",
+          "name": "Junior Try",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "Larger staff-space with note names on; the keypad shows only the Level's choices; no shortcut hints; timer hidden.",
+            "\"Stop for now\" always visible; the verdict is warm (\"Nearly\") with one short fact; Why collapsed."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Prompt; plate at Junior staff-space with note names; keypad with only the Level's choices (no drag, swipe or long-press); status line; feedback with a warm verdict, one fact, Why collapsed, Next Question.",
+              "components": [
+                "staff",
+                "cursor",
+                "highlight",
+                "keypad",
+                "note-mark",
+                "feedback",
+                "disclosure",
+                "button"
+              ]
+            }
+          ],
+          "controllers": [
+            "try-question",
+            "keypad-answer",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: Question screen",
+            "Try: feedback"
+          ]
+        },
+        {
+          "id": "ear-training",
+          "name": "Ear training (listen, then answer)",
+          "useWhen": "An ear-training Trainer: the learner names an Interval, chord quality, rhythm or melody they hear (brief › Ear training).",
+          "changes": [
+            "The plate slot holds Question playback: Play with the replay count, state in words, and a staff only when the Question shows one.",
+            "The answer is the interval-name, chord-quality or choices keypad, or the piano to play it back; the keys work before, during and after playback.",
+            "Sound starts only from a press (Play, Space or a pedal); nothing autoplays; muted sound is said in the status line."
+          ],
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Prompt (\"Name the Interval you hear.\"); plate: playback (ready, playing with the sounding bar shaded by the cursor when a staff is shown, ended with \"1 replay left\", replays used up in words, sounds loading); answer: keypad (interval-name, chord-quality, choices) or piano, shortcut hints; status line (\"Listening first. Press Play or Space.\"); after answering, the feedback panel whose Replay plays the Question and then the right answer.",
+              "components": [
+                "playback",
+                "staff",
+                "cursor",
+                "keypad",
+                "piano",
+                "shortcut-hints",
+                "feedback",
+                "disclosure",
+                "button",
+                "spinner"
+              ]
+            }
+          ],
+          "primaryAction": "Play, then answer on the keypad; after feedback, Next Question",
+          "states": [
+            "ready",
+            "playing",
+            "ended",
+            "replays-used",
+            "sounds-loading",
+            "sound-muted",
+            "answering",
+            "feedback-right",
+            "feedback-wrong",
+            "offline"
+          ],
+          "controllers": [
+            "try-question",
+            "question-playback",
+            "keypad-answer",
+            "answer-shortcuts",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Try: ear-training Question"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try-result",
+      "name": "Try result",
+      "purpose": "Close a Try honestly: the grade A–D and how it was worked out, this Try beside the learner's own best, the wrong Questions as small plates, and one next step.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link; bottom nav below lg returns after the Try.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar returns.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Intervals · Level 2\"; focus lands on the grade heading.",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Saving (role=status, actions stay at full contrast, MN-01); saved offline (\"Saved on this device\"); save failed (role=alert: \"Kept on this device. Try again later.\").",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Milestone (only when earned: Level unlocked, grade up; reduced motion respected); the Try result: grade in a crop-marked card, score, time, best, explain, step-up, breakdown (table plus the wrong Questions as small staffs with note marks, in a disclosure), actions (Try again primary, Choose another Level, Home; Review mistakes once saved).",
+          "components": [
+            "milestone",
+            "try-result",
+            "grade",
+            "card",
+            "crop-marks",
+            "disclosure",
+            "table",
+            "staff",
+            "note-mark",
+            "button"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Try again (also Return or a pedal)",
+      "states": [
+        "finished",
+        "stopped",
+        "saving",
+        "saved",
+        "saved-offline",
+        "save-failed",
+        "milestone"
+      ],
+      "controllers": [
+        "try-result",
+        "navigation",
+        "menu-button",
+        "disclosure",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Try result"
+      ],
+      "variants": [
+        {
+          "id": "attempt-detail",
+          "name": "Attempt detail (read-only)",
+          "useWhen": "A learner opens an Attempt from History, or a teacher opens a student's Attempt.",
+          "changes": [
+            "Read-only: breadcrumbs (History › 3 Nov, or Class 4B › Maya › Attempt) and no Try again; every Question plate shown with its marks.",
+            "Teachers see it in compact density inside the teacher shell."
+          ],
+          "actors": [
+            "learner",
+            "teacher"
+          ],
+          "density": "either",
+          "regions": [
+            {
+              "region": "head",
+              "contents": "Breadcrumbs; h1 \"Intervals · Level 2 · 3 Nov\".",
+              "components": [
+                "breadcrumbs",
+                "page"
+              ]
+            },
+            {
+              "region": "feedback",
+              "contents": "Load error (role=alert) with Try again; offline (role=status): shown from the device.",
+              "components": [
+                "alert",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "The Try result read-only: grade, score, time, explain, every Question as a small staff with note marks; one action \"Practise this Level\" (learner) or none beyond Back (teacher). The teacher's comment (attempt-comment) above the breakdown: one marked bar with the highlight, ink arrow and \"Bar 2\" label, and one sentence; editable by the teacher, read-only for the learner (coverage G-23). \"Print\" prints the Attempt (print styles, coverage G-13).",
+              "components": [
+                "try-result",
+                "grade",
+                "card",
+                "crop-marks",
+                "table",
+                "staff",
+                "note-mark",
+                "button",
+                "skeleton",
+                "attempt-comment"
+              ]
+            }
+          ],
+          "primaryAction": "Practise this Level (learner); Back to the student (teacher)",
+          "states": [
+            "loading",
+            "populated",
+            "abandoned",
+            "error",
+            "offline"
+          ],
+          "controllers": [
+            "data-load",
+            "navigation",
+            "menu-button",
+            "connectivity",
+            "attempt-comment"
+          ],
+          "blueprints": [
+            "History",
+            "Student detail"
+          ]
+        },
+        {
+          "id": "junior",
+          "name": "Junior Try result",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "The grade with one encouraging musical fact; breakdown collapsed; only Try again and Home."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Milestone when earned; grade card with one musical fact; breakdown collapsed; Try again (primary) and Home.",
+              "components": [
+                "milestone",
+                "try-result",
+                "grade",
+                "card",
+                "crop-marks",
+                "disclosure",
+                "button"
+              ]
+            }
+          ],
+          "blueprints": [
+            "Try result"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "attempt-list",
+      "name": "History",
+      "purpose": "Find any Attempt, finished or abandoned, and open it.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "collection",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar, History current.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"History\".",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Offline (role=status): \"Showing Attempts saved on this device\"; load error (role=alert) with Try again.",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Tabs \"Attempts\" · \"Practice log\". Attempts: Filters: Trainer chips, Level select, date range (a date-field range) (a bottom sheet behind \"Filters\" below md); Attempt rows grouped by week (grade, status in words, abandoned shown plainly); \"Show earlier Attempts\" secondary button; empty and no-results states. Practice log: the learner's own record of practice outside Trainers, with the note that it never changes practice minutes or the practice week (coverage G-22).",
+          "components": [
+            "chip-group",
+            "chip",
+            "select",
+            "sheet",
+            "attempt-row",
+            "grade",
+            "badge",
+            "list-row",
+            "button",
+            "empty-state",
+            "skeleton",
+            "tabs",
+            "date-field",
+            "practice-log"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg, History current.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Open an Attempt (each row); Clear filters when filtered to nothing",
+      "states": [
+        "loading",
+        "empty",
+        "populated",
+        "no-results",
+        "error",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "list-query",
+        "modal-dialog",
+        "connectivity",
+        "tabs",
+        "date-field",
+        "practice-log"
+      ],
+      "blueprints": [
+        "History"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior History",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "The last 10 Attempts only, no filters, no Show earlier."
+          ],
+          "knob": "junior",
+          "layout": "single-column",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "The last 10 Attempt rows; empty state.",
+              "components": [
+                "attempt-row",
+                "grade",
+                "badge",
+                "empty-state",
+                "skeleton"
+              ]
+            }
+          ],
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "error",
+            "offline"
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "connectivity"
+          ],
+          "blueprints": [
+            "History"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "name": "Statistics",
+      "purpose": "Show how accuracy and speed change over time for one Trainer, compared only with the learner's own past, and turn the finding into practice.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar, Statistics current.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Statistics\" with the Trainer select.",
+          "components": [
+            "page",
+            "select"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Offline (role=status): from this device; load error (role=alert).",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Lead: one finding sentence in body-lg (the change that matters most) and the one primary action on it (\"Practise augmented 2nds\"); tabs Accuracy · Time · Weakest; each panel a line or bar chart with its finding, legend and data-table disclosure; Weakest lists the slowest notes, Keys or Interval names in a table with \"Practise these\". No equal-weight stat row.",
+          "components": [
+            "button",
+            "tabs",
+            "chart",
+            "legend",
+            "disclosure",
+            "table",
+            "empty-state",
+            "skeleton"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg, Statistics current.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "The lead's practice action (\"Practise augmented 2nds\")",
+      "states": [
+        "loading",
+        "not-enough-data",
+        "populated",
+        "error",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "tabs",
+        "disclosure",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Statistics"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior Statistics",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "One chart (Accuracy) and one sentence; no tabs, no Weakest table."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "One sentence and the Accuracy chart with its data-table disclosure; the practice action.",
+              "components": [
+                "button",
+                "chart",
+                "legend",
+                "disclosure",
+                "empty-state",
+                "skeleton"
+              ]
+            }
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "disclosure",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Statistics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "skill-map",
+      "name": "Skill map",
+      "purpose": "Show the grade-aligned path through every Trainer for the learner's exam board, with a suggested next node and nothing locked.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar, Skill map current.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Skill map\" with the exam board select (AMEB, ABRSM, Trinity, No exam board) and a popover on what a grade covers.",
+          "components": [
+            "page",
+            "select",
+            "popover"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Load error (role=alert); offline (role=status).",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "The skill map in groups by skill and grade; node states in words (Not started, In progress, Secure, Needs review, Suggested next) with a legend; every node is a link that opens its Trainer start. Never locked. From md the groups sit as grade columns; below md each group is an ordered list read top to bottom, so nothing scrolls sideways and no node needs dragging or zooming.",
+          "components": [
+            "skill-map",
+            "legend",
+            "badge",
+            "skeleton"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg, Skill map current.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Open the \"Suggested next\" node",
+      "states": [
+        "loading",
+        "nothing-started",
+        "populated",
+        "error",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "skill-map",
+        "toggletip",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Skill map"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior skill map",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "One group at a time with a \"Next group\" button."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "One skill-map group; \"Next group\" secondary button; legend.",
+              "components": [
+                "skill-map",
+                "legend",
+                "button",
+                "skeleton"
+              ]
+            }
+          ],
+          "blueprints": [
+            "Skill map"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "purpose": "Change display, answering, MIDI, microphone, sound and practice goal; each control saves on change.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link; toast region for \"Settings saved.\"",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar; settings icon button current.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Settings\".",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Offline (role=status): settings save on this device; per-panel save failures stay inline in their panel.",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Instrument first (#instrument): the instrument picker (piano, violin, cello, guitar, flute, clarinet in B♭, trumpet in B♭) with the profile in words: default clefs, range, and for a transposing instrument how it is written versus how it sounds, so mic and MIDI judge the written note (coverage G-03). Then: Panels in order, each an mn-panel whose head is an h2 with an id for deep links (#display, #answering, #midi, #microphone, #sound, #practice-goal), so Trainer start and the permission prompt link straight to the panel they need. Display: theme radios, knob radios (Standard, Junior, Stand, each with what changes; Stand shows a preview plate at Stand size), staff size slider with a live one-bar staff, uniform stems, page tint, note names. Answering: default input source, shortcuts on/off and remap (kbd with Change), pedal mapping, auto-advance (off by default). MIDI: full MIDI status, device select, echo piano test strip. Microphone: permission card, mic chip, level and pitch meters, calibration. Sound: volume sliders, click pattern. Practice goal: days a week, rest day, show timer. Last: destructive \"Reset History…\" with an alert dialog.",
+          "components": [
+            "panel",
+            "radio",
+            "slider",
+            "switch",
+            "staff",
+            "input-source",
+            "kbd",
+            "number-stepper",
+            "midi-status",
+            "select",
+            "piano",
+            "permission-card",
+            "mic-chip",
+            "level-meter",
+            "pitch-meter",
+            "calibration",
+            "chip-group",
+            "chip",
+            "toast",
+            "dialog",
+            "button",
+            "instrument-picker"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "None per page: every control saves on change; the one destructive action is Reset History…",
+      "states": [
+        "ready",
+        "saving",
+        "saved",
+        "save-failed",
+        "midi-unsupported",
+        "midi-no-device",
+        "mic-denied",
+        "mic-blocked",
+        "calibration-measuring",
+        "calibration-result",
+        "calibration-failed",
+        "reset-confirm",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "autosave",
+        "theme-switch",
+        "radio-group",
+        "switch",
+        "slider",
+        "number-stepper",
+        "input-source",
+        "midi-connection",
+        "mic-permission",
+        "piano-keyboard",
+        "calibration",
+        "modal-dialog",
+        "toast",
+        "connectivity",
+        "instrument-profile"
+      ],
+      "blueprints": [
+        "Settings"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior settings",
+          "useWhen": "data-knob=\"junior\".",
+          "changes": [
+            "Display and Practice goal only; MIDI and Microphone sit behind the grown-up check (grown-up-gate); no Reset History.",
+            "Instrument stays; MIDI and Microphone set-up open only through the grown-up check (coverage G-24)."
+          ],
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Display and Practice goal panels; an \"Ask a grown-up\" panel naming MIDI and Microphone.",
+              "components": [
+                "panel",
+                "radio",
+                "slider",
+                "switch",
+                "staff",
+                "number-stepper",
+                "chip-group",
+                "chip",
+                "toast",
+                "button"
+              ]
+            }
+          ],
+          "states": [
+            "ready",
+            "saving",
+            "saved",
+            "save-failed",
+            "offline"
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "autosave",
+            "theme-switch",
+            "radio-group",
+            "switch",
+            "slider",
+            "number-stepper",
+            "toast",
+            "connectivity",
+            "grown-up-gate"
+          ],
+          "blueprints": [
+            "Settings"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teacher-collection",
+      "name": "Class roster",
+      "purpose": "Show a teacher who is in the class and where the current assignment stands, in counts and names, never ranked.",
+      "actors": [
+        "teacher"
+      ],
+      "layout": "collection",
+      "density": "compact",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link; toast region (Undo after removing a student).",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar marked \"Teacher\" with the class switcher and account menu; a Menu button opens the side nav sheet below lg.",
+          "components": [
+            "app-bar",
+            "class-switcher",
+            "account-menu",
+            "icon-button"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Class 4B\" with the student count and the class share code.",
+          "components": [
+            "page",
+            "share-code"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Offline (role=status): \"Showing the roster saved on this device; changes are paused.\"; load error (role=alert).",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Lead: one finding sentence about the current assignment in counts only (\"9 of 14 have finished; 3 haven't started yet.\") and the one primary \"See the results\"; the roster at full width (toolbar with search and status chips; rows with student, activity, assignment status, row menu). Sort by name, last active or assignment status, never grade or accuracy.",
+          "components": [
+            "button",
+            "roster",
+            "table",
+            "avatar",
+            "badge",
+            "chip-group",
+            "chip",
+            "input",
+            "menu",
+            "empty-state",
+            "skeleton",
+            "dialog"
+          ]
+        },
+        {
+          "region": "side-nav",
+          "contents": "Classes (current), Students, Assignments, Results.",
+          "components": [
+            "side-nav",
+            "sheet"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "See the results (for the current assignment)",
+      "states": [
+        "loading",
+        "empty",
+        "populated",
+        "no-results",
+        "error",
+        "offline",
+        "remove-confirm"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "list-query",
+        "table-sort",
+        "share-code-copy",
+        "modal-dialog",
+        "toast",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Class roster"
+      ],
+      "variants": [
+        {
+          "id": "results",
+          "name": "Results table",
+          "useWhen": "A teacher compares assignment outcomes across the class: students in name order, assignments as columns.",
+          "changes": [
+            "The head holds Export; the main region is the results table (filter, cells with best grade, Tries and a status word, drill-down to the Attempt) with column status counts and never a class average.",
+            "No lead sentence; Export is the primary action; adds the export-preparing state."
+          ],
+          "regions": [
+            {
+              "region": "head",
+              "contents": "h1 \"Results\" with the export button (aria-busy while preparing).",
+              "components": [
+                "page",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Results table: filter (assignment chips, Trainer select), cells with grade, Tries and status word, drill-down to the read-only Attempt; column footers count statuses.",
+              "components": [
+                "results-table",
+                "table",
+                "grade",
+                "badge",
+                "chip-group",
+                "chip",
+                "select",
+                "button",
+                "empty-state",
+                "skeleton"
+              ]
+            },
+            {
+              "region": "side-nav",
+              "contents": "Results current.",
+              "components": [
+                "side-nav",
+                "sheet"
+              ]
+            }
+          ],
+          "primaryAction": "Export (CSV)",
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "no-results",
+            "export-preparing",
+            "error",
+            "offline"
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "list-query",
+            "table-sort",
+            "async-action",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Results"
+          ]
+        },
+        {
+          "id": "classes",
+          "name": "Classes",
+          "useWhen": "A teacher lists, creates and edits their classes (coverage P-02; the side nav's Classes).",
+          "changes": [
+            "The main region is a table of classes (name to the roster, students, share code, current assignment, row menu) instead of a roster.",
+            "Create and edit open the class form in a sheet: name, Levels students can choose per Trainer, allowed answer routes (Buttons always on); invalid shows the error summary.",
+            "Primary action New class in the head; no lead unless students are waiting to join."
+          ],
+          "regions": [
+            {
+              "region": "head",
+              "contents": "h1 \"Classes\" with the primary \"New class\".",
+              "components": [
+                "page",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Table of classes sorted by name (or year), never by results; row menu Edit class, Archive class…; the class form in a sheet (end from md, bottom below): name, Levels per Trainer as chip groups, allowed answer routes as checkboxes with \"Buttons are always allowed\", Save and Cancel, the error summary on an invalid save; archive asks in an alertdialog.",
+              "components": [
+                "table",
+                "share-code",
+                "menu",
+                "sheet",
+                "field",
+                "input",
+                "chip-group",
+                "chip",
+                "checkbox",
+                "error-summary",
+                "button",
+                "dialog",
+                "empty-state",
+                "skeleton"
+              ]
+            }
+          ],
+          "primaryAction": "New class",
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "creating",
+            "saving",
+            "saved",
+            "invalid",
+            "archive-confirm",
+            "offline",
+            "error"
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "modal-dialog",
+            "form-submit",
+            "field-validation",
+            "share-code-copy",
+            "toast",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Classes"
+          ]
+        },
+        {
+          "id": "assignments",
+          "name": "Assignments",
+          "useWhen": "A teacher sees every assignment of a class by status (coverage P-03; the side nav's Assignments); the builder returns here.",
+          "changes": [
+            "Tabs by status with counts: Open, Drafts, Past due date, Closed; each a list of teacher assignment rows with progress across students.",
+            "The head holds the class select and the primary New assignment (to the builder).",
+            "Past due date is neutral and still open for Tries; closed says Tries no longer count."
+          ],
+          "regions": [
+            {
+              "region": "head",
+              "contents": "h1 \"Assignments\", class select, primary \"New assignment\".",
+              "components": [
+                "page",
+                "select",
+                "button"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Tabs Open (2) · Drafts (1) · Past due date (1) · Closed (1); each panel lists assignment rows (title, due date in words, \"9 of 14 students done\" progress, status badge in words) with a row menu (Edit, Close assignment, Delete draft…); per-tab empty lines.",
+              "components": [
+                "tabs",
+                "assignment-row",
+                "progress",
+                "badge",
+                "menu",
+                "button",
+                "empty-state",
+                "skeleton",
+                "dialog"
+              ]
+            }
+          ],
+          "primaryAction": "New assignment",
+          "states": [
+            "loading",
+            "populated",
+            "tab-empty",
+            "closed",
+            "offline",
+            "error"
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "tabs",
+            "modal-dialog",
+            "toast",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Assignments"
+          ]
+        },
+        {
+          "id": "students",
+          "name": "Students",
+          "useWhen": "A teacher finds or acts on students across all classes (coverage P-04; the side nav's Students).",
+          "changes": [
+            "The toolbar is a search field with a live count and a no-match line, plus class and status chips.",
+            "The table has row selection; a sticky bulk tray says \"3 selected\" with Assign…, Move to class…, Remove from class….",
+            "No lead; no single primary action beyond the bulk tray's first action when rows are selected."
+          ],
+          "regions": [
+            {
+              "region": "main",
+              "contents": "Search students (live count \"4 students\", no-match line with Clear), class chips, status chips; a table with a select column (select-all goes mixed), name and avatar to the student detail, classes, last practised, assignment status in words; sorted by name, last active or class, never by grade.",
+              "components": [
+                "search",
+                "chip-group",
+                "chip",
+                "table",
+                "checkbox",
+                "avatar",
+                "badge",
+                "menu",
+                "empty-state",
+                "skeleton",
+                "dialog"
+              ]
+            },
+            {
+              "region": "tray",
+              "contents": "Sticky bulk tray: \"3 selected\", Assign…, Move to class…, Remove from class…; hidden when nothing is selected.",
+              "components": [
+                "tray",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Assign… (bulk tray, once students are selected)",
+          "states": [
+            "loading",
+            "empty",
+            "populated",
+            "no-match",
+            "selected",
+            "offline",
+            "error"
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "search-field",
+            "list-query",
+            "table-selection",
+            "modal-dialog",
+            "toast",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Students"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "student-detail",
+      "name": "Student detail",
+      "purpose": "One student's work for the teacher: activity, assignments, Attempts and statistics, compared only with the student's own past.",
+      "actors": [
+        "teacher"
+      ],
+      "layout": "single-column",
+      "density": "compact",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "Teacher app bar.",
+          "components": [
+            "app-bar",
+            "class-switcher",
+            "account-menu",
+            "icon-button"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Breadcrumbs Class 4B › Maya; h1 the student's name.",
+          "components": [
+            "breadcrumbs",
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Student left the class (role=status, read-only); offline; load error.",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Student summary (activity with a read-only practice week, focus with highlighted review items, private note textarea that autosaves); tabs Assignments · Attempts · Statistics, with the selected tab in the URL. Nothing here is a new structure: Assignments lists assignment rows; Attempts is History's attempt list read-only, each row opening try-result's attempt-detail variant; Statistics is the statistics archetype's panels read-only, without the lead's practice button. Below md the three tabs still share one row and each panel stacks. An Attempt opened from the Attempts tab carries the teacher's attempt-comment (edit): mark one bar and write one sentence the student sees on the Attempt and Home (coverage G-23).",
+          "components": [
+            "student-summary",
+            "practice-week",
+            "highlight",
+            "textarea",
+            "tabs",
+            "assignment-row",
+            "attempt-row",
+            "grade",
+            "chart",
+            "legend",
+            "table",
+            "empty-state",
+            "skeleton",
+            "attempt-comment"
+          ]
+        },
+        {
+          "region": "side-nav",
+          "contents": "Students current.",
+          "components": [
+            "side-nav",
+            "sheet"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Assign practice (opens the assignment builder with this student as the recipient, the way comparable teacher tools assign from a student record)",
+      "states": [
+        "loading",
+        "no-attempts",
+        "populated",
+        "left-class",
+        "error",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "tabs",
+        "autosave",
+        "connectivity",
+        "attempt-comment"
+      ],
+      "blueprints": [
+        "Student detail"
+      ]
+    },
+    {
+      "id": "assignment-builder",
+      "name": "Assignment builder",
+      "purpose": "Set practice for a class or students: Trainer, Level, settings, recipients and due date, with an example Question beside it and a summary that stays in view.",
+      "actors": [
+        "teacher"
+      ],
+      "layout": "workspace",
+      "density": "compact",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link; toast region (\"Sent to 14 students.\" with Undo).",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "Teacher app bar.",
+          "components": [
+            "app-bar",
+            "class-switcher",
+            "account-menu",
+            "icon-button"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Breadcrumbs Assignments › New; h1 \"New assignment\".",
+          "components": [
+            "breadcrumbs",
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Send failed (role=alert, nothing sent); editing a sent assignment (role=status: \"Changes apply to Tries from now on. Finished Tries keep their grades.\"); offline (sending paused).",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Workspace main: the assignment builder (Trainer select, Level picker, settings switches and steppers, recipients chips plus \"Choose students\" sheet with checkboxes, due date field) with field errors naming the fix.",
+          "components": [
+            "assignment-builder",
+            "select",
+            "level-picker",
+            "number-stepper",
+            "switch",
+            "chip-group",
+            "chip",
+            "checkbox",
+            "sheet",
+            "field",
+            "input"
+          ]
+        },
+        {
+          "region": "aside",
+          "contents": "An example Question at base staff-space labelled \"(example Question)\".",
+          "components": [
+            "staff"
+          ]
+        },
+        {
+          "region": "tray",
+          "contents": "The builder's summary (\"Intervals Level 2 · 3 Tries · 14 students · due Fri\") with Send (primary) and Save draft.",
+          "components": [
+            "tray",
+            "button"
+          ]
+        },
+        {
+          "region": "side-nav",
+          "contents": "Assignments current.",
+          "components": [
+            "side-nav",
+            "sheet"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Send (in the tray)",
+      "states": [
+        "new",
+        "draft",
+        "invalid",
+        "sending",
+        "sent",
+        "failed",
+        "editing-sent",
+        "leave-unsaved",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "assignment-builder",
+        "form-submit",
+        "field-validation",
+        "level-picker",
+        "number-stepper",
+        "switch",
+        "modal-dialog",
+        "leave-guard",
+        "toast",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Assignment builder"
+      ]
+    },
+    {
+      "id": "sign-in",
+      "name": "Sign-in",
+      "purpose": "Sign in, or join a class with a code, from one quiet panel with no endorsements or counts.",
+      "actors": [
+        "learner",
+        "teacher"
+      ],
+      "layout": "centred-panel",
+      "density": "either",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar with the wordmark only (signed out).",
+          "components": [
+            "app-bar"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Sign in to Music Notes\" and one lead sentence (\"Music theory and sight-reading practice for your instrument.\").",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Sign-in failed (role=alert inside the panel: \"That email and password don't match. Try again or reset your password.\"); offline.",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Crop-marked panel: the sign-in form (fields, inputs, primary Sign in, reset link) or the identity provider's card themed through --mn- roles; \"Join a class with a code\" (code input, field error naming the fix).",
+          "components": [
+            "panel",
+            "crop-marks",
+            "field",
+            "input",
+            "button",
+            "link"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Sign in",
+      "states": [
+        "signed-out",
+        "signing-in",
+        "error",
+        "class-code-invalid",
+        "signed-in",
+        "offline"
+      ],
+      "controllers": [
+        "form-submit",
+        "field-validation",
+        "navigation",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Sign-in"
+      ]
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding",
+      "purpose": "Optional, skippable setup after first sign-in: who's practising, instrument, exam board and grade, where to start.",
+      "actors": [
+        "learner",
+        "teacher"
+      ],
+      "layout": "centred-panel",
+      "density": "either",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar with the wordmark and account menu, no links.",
+          "components": [
+            "app-bar",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 the step title (\"Who's practising?\"); focus moves to it on each step.",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Offline (role=status): onboarding works and saves later.",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Onboarding steps (\"Step 2 of 4\" with a progress bar below md); one step per screen in a panel: Who's practising (radios: Me, My child sets Junior, I'm a teacher goes to roster setup), Instrument (the instrument picker with its profile: default clefs and, for a transposing instrument, written versus sounding pitch in words; sets how mic and MIDI judge notes), Exam board and grade (selects), Where to start (Start at the beginning, or Find my Level). Next primary, Skip ghost on every step.",
+          "components": [
+            "progress",
+            "panel",
+            "radio",
+            "chip-group",
+            "chip",
+            "select",
+            "button",
+            "instrument-picker"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Next (Done on the last step)",
+      "states": [
+        "step",
+        "skipped",
+        "done",
+        "offline"
+      ],
+      "controllers": [
+        "onboarding-steps",
+        "radio-group",
+        "navigation",
+        "connectivity",
+        "instrument-profile"
+      ],
+      "blueprints": [
+        "Onboarding and placement"
+      ],
+      "variants": [
+        {
+          "id": "placement",
+          "name": "Placement",
+          "useWhen": "\"Find my Level\": a short adaptive Try of up to 10 Questions across Trainers.",
+          "changes": [
+            "Uses the Try layout: the Try bar shows \"Placement\" and the count; the Question and feedback as on a Try.",
+            "Never shows a grade; ends with \"Start Intervals at Level 2\" per Trainer with Change links (level picker)."
+          ],
+          "actors": [
+            "learner"
+          ],
+          "density": "learner",
+          "layout": "try",
+          "regions": [
+            {
+              "region": "chrome",
+              "contents": "Try bar: \"Placement\", Question n of up to 10, \"Stop for now\" (keeps the Levels found so far).",
+              "components": [
+                "try-bar",
+                "try-progress",
+                "button"
+              ]
+            },
+            {
+              "region": "head",
+              "contents": "Visually hidden h1 \"Placement, Question 3\"; on the result, the visible h1 \"Where to start\".",
+              "components": [
+                "page",
+                "visually-hidden"
+              ]
+            },
+            {
+              "region": "feedback",
+              "contents": "Empty during Questions; on the result, offline (saved later).",
+              "components": [
+                "alert"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Question (prompt, staff, keypad, status) and feedback; then the placement result: one row per Trainer with its Level and a Change link opening the level picker.",
+              "components": [
+                "staff",
+                "cursor",
+                "keypad",
+                "note-mark",
+                "feedback",
+                "level-picker",
+                "list-row",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Answer each Question; on the result, Start practising",
+          "states": [
+            "ready",
+            "answering",
+            "feedback-right",
+            "feedback-wrong",
+            "stopped-early",
+            "placed",
+            "offline"
+          ],
+          "controllers": [
+            "onboarding-steps",
+            "try-question",
+            "keypad-answer",
+            "answer-shortcuts",
+            "level-picker",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Onboarding and placement"
+          ],
+          "omitRegions": [
+            "footer"
+          ]
+        },
+        {
+          "id": "junior",
+          "name": "Junior onboarding",
+          "useWhen": "\"My child\" was chosen, or data-knob=\"junior\".",
+          "changes": [
+            "Two steps only (Instrument, Where to start), one question per screen."
+          ],
+          "actors": [
+            "learner"
+          ],
+          "density": "learner",
+          "knob": "junior",
+          "regions": [
+            {
+              "region": "feedback",
+              "contents": "Offline (role=status): \"You can keep going; it saves later.\"",
+              "components": [
+                "alert"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Two onboarding steps: Instrument chips; Where to start (Start at the beginning, Find my Level). Next and Skip.",
+              "components": [
+                "progress",
+                "panel",
+                "chip-group",
+                "chip",
+                "button"
+              ]
+            }
+          ],
+          "primaryAction": "Next (Start on the last step)",
+          "controllers": [
+            "onboarding-steps",
+            "navigation",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Onboarding and placement"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "permission",
+      "name": "Permission prompt",
+      "purpose": "Explain why Music Notes wants the microphone (or, in the MIDI variant, a MIDI keyboard), ask only after the learner chooses it, check it works, and always offer buttons instead. This is the full-page form (from onboarding and deep links); Trainer start and settings show the same card inline.",
+      "actors": [
+        "learner"
+      ],
+      "layout": "centred-panel",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar.",
+          "components": [
+            "app-bar",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"Use your microphone\".",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty; the permission card carries every state in its own words (role=status for requesting and granted, role=alert for denied and blocked).",
+          "components": []
+        },
+        {
+          "region": "main",
+          "contents": "Permission card (title, reason, steps, actions: Allow primary, \"Use buttons instead\" always); denied shows browser-specific fix steps and Try again; blocked names a grown-up (\"A grown-up can allow the microphone\"); after grant, the check: mic chip, level meter and pitch meter with \"Play any note\" (too quiet says so); then optional calibration (mic and latency) and a link to Settings › Microphone.",
+          "components": [
+            "permission-card",
+            "mic-chip",
+            "level-meter",
+            "pitch-meter",
+            "calibration",
+            "button",
+            "link"
+          ]
+        }
+      ],
+      "primaryAction": "Allow (then Continue once the check hears a note)",
+      "states": [
+        "explain",
+        "requesting",
+        "granted",
+        "denied",
+        "blocked",
+        "unsupported",
+        "too-quiet",
+        "hearing",
+        "calibrating",
+        "calibration-failed"
+      ],
+      "controllers": [
+        "navigation",
+        "mic-permission",
+        "calibration"
+      ],
+      "blueprints": [
+        "Permission prompts (mic and MIDI)"
+      ],
+      "variants": [
+        {
+          "id": "midi",
+          "name": "MIDI keyboard",
+          "useWhen": "The learner chose MIDI keyboard.",
+          "changes": [
+            "The h1 is \"Connect a MIDI keyboard\"; after grant the check is the MIDI status and an echo piano (\"Press any key\").",
+            "Adds unsupported (no Web MIDI: names the on-screen piano, keyboard letters and mic), insecure (needs https), no device found and disconnected."
+          ],
+          "regions": [
+            {
+              "region": "head",
+              "contents": "h1 \"Connect a MIDI keyboard\".",
+              "components": [
+                "page"
+              ]
+            },
+            {
+              "region": "main",
+              "contents": "Permission card; unsupported names the on-screen piano, keyboard letters and mic; insecure says MIDI needs a secure (https) page; no device found: \"Check the cable or Bluetooth, then press Try again.\"; after grant: MIDI status with the device name and the piano as an echo (\"Press any key\"); calibration optional.",
+              "components": [
+                "permission-card",
+                "midi-status",
+                "piano",
+                "calibration",
+                "button",
+                "link"
+              ]
+            }
+          ],
+          "states": [
+            "explain",
+            "requesting",
+            "granted",
+            "denied",
+            "unsupported",
+            "insecure",
+            "no-device",
+            "connected",
+            "disconnected"
+          ],
+          "controllers": [
+            "navigation",
+            "midi-connection",
+            "piano-keyboard",
+            "calibration"
+          ],
+          "blueprints": [
+            "Permission prompts (mic and MIDI)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system-state",
+      "name": "System state",
+      "purpose": "Say what happened when a whole page cannot show (not found, unrecoverable error, a removed assignment), what still works, and one way on.",
+      "actors": [
+        "learner",
+        "teacher"
+      ],
+      "layout": "centred-panel",
+      "density": "either",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link.",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar (wordmark only when signed out).",
+          "components": [
+            "app-bar",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "The system-state title is the h1; focus moves to it.",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty; the card carries the message.",
+          "components": []
+        },
+        {
+          "region": "main",
+          "contents": "System-state card: one engraved emblem (aria-hidden), the title (\"We can't find that page\" / \"Something went wrong loading Statistics. Your Attempts are safe.\"), one or two sentences, actions (one primary, one secondary); an optional detail line with a reference code, never in the headline.",
+          "components": [
+            "card",
+            "button",
+            "link"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "The one recovery or next step: Try again (error), Home (not found, removed assignment)",
+      "states": [
+        "not-found",
+        "error",
+        "assignment-removed"
+      ],
+      "controllers": [
+        "navigation",
+        "async-action"
+      ],
+      "blueprints": [
+        "Error",
+        "Not found"
+      ],
+      "variants": [
+        {
+          "id": "offline-only",
+          "name": "Offline-only page",
+          "useWhen": "A page that needs the server (a teacher action, sign-in on a new device) is opened offline and nothing is saved on the device.",
+          "changes": [
+            "The card says what still works offline (Trainers, saved Attempts) and offers Home; it returns to the page on reconnect."
+          ],
+          "primaryAction": "Home (the page reopens when back online)",
+          "states": [
+            "offline",
+            "back-online"
+          ],
+          "controllers": [
+            "navigation",
+            "connectivity"
+          ],
+          "blueprints": [
+            "Offline"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review-mistakes",
+      "name": "Review mistakes",
+      "purpose": "Step through one Attempt's wrong Questions one at a time, each with the right answer, the fact and Replay, then practise just those (coverage P-01).",
+      "actors": [
+        "learner"
+      ],
+      "layout": "try",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link \"Skip to the mistake\".",
+          "components": [
+            "skip-link"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "A Try bar labelled Review: \"Review · Intervals, Level 2\", the count \"Mistake 1 of 2\", and \"Done\" back to the result. No app bar, no navigation.",
+          "components": [
+            "try-bar",
+            "try-progress",
+            "button"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Visually hidden h1 \"Review mistakes, 1 of 2\".",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty: problems speak in the Question status.",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "The Question layout: the Question's prompt; the plate with note marks (your answer incorrect with words, the right note as a ghost with its name); the answer part holds the feedback panel in its wrong state (\"Not quite\", the right answer in words, the fact, Why open) with Next mistake and Replay (Question playback for sounding Questions); shortcut hints (→ Space next, ← previous, R replay); the status line. After the last step an end panel: \"That's both mistakes.\" with the primary \"Practise these\" and \"Back to the result\".",
+          "components": [
+            "staff",
+            "note-mark",
+            "feedback",
+            "playback",
+            "shortcut-hints",
+            "kbd",
+            "panel",
+            "button",
+            "empty-state",
+            "skeleton"
+          ]
+        }
+      ],
+      "primaryAction": "Next mistake; on the end panel, Practise these",
+      "states": [
+        "loading",
+        "stepping",
+        "last-step",
+        "no-mistakes",
+        "offline"
+      ],
+      "controllers": [
+        "answer-shortcuts",
+        "question-playback",
+        "disclosure",
+        "navigation",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Review mistakes"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior",
+          "useWhen": "A younger learner reviews.",
+          "knob": "junior",
+          "changes": [
+            "One fact per step, Why closed; at most five mistakes, then Practise these."
+          ]
+        },
+        {
+          "id": "stand",
+          "name": "Stand",
+          "useWhen": "The device is on the stand.",
+          "knob": "stand",
+          "changes": [
+            "Plate at Stand size; Next on the pedal; Replay on R; the answer in words read at distance."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assignment-detail",
+      "name": "Learner assignment detail",
+      "purpose": "Show a learner what their teacher asked for and how far they are: due date, Tries done of required, pass mark, their Tries and the teacher's comment, with one way to start (coverage P-05).",
+      "actors": [
+        "learner"
+      ],
+      "layout": "single-column",
+      "density": "learner",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link to main#main; toast region.",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar: wordmark, top-level links from lg, settings and account menu.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Breadcrumbs Home › Intervals, Level 2; h1 \"Intervals · Level 2 · 3 Tries\"; \"Set by Ms Rivera\".",
+          "components": [
+            "breadcrumbs",
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty; offline (role=status) with what still works; load or save errors (role=alert) with Try again.",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Lead: one sentence (\"You've done 2 of 3 Tries. Your best is B; the pass mark is at least B.\") and the primary \"Start Try 3\"; a \"What to do\" panel: due date in words with \"You can still practise after that\", Tries done as a progress bar, pass mark as a grade, allowed answer routes, whether timing counts; \"Your Tries\" shelf of attempt rows; the teacher's comment (attempt-comment, read-only) when there is one.",
+          "components": [
+            "button",
+            "panel",
+            "progress",
+            "shelf",
+            "attempt-row",
+            "grade",
+            "badge",
+            "attempt-comment",
+            "empty-state",
+            "skeleton"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg: Home, History, Statistics, Skill map.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Start Try 3 (\"Practise again\" when done)",
+      "states": [
+        "loading",
+        "not-started",
+        "in-progress",
+        "done",
+        "past-due-date",
+        "removed",
+        "offline",
+        "error"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "attempt-comment",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Assignment detail"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior",
+          "useWhen": "A younger learner.",
+          "knob": "junior",
+          "changes": [
+            "The lead and Start only, with the due day and Tries left in one sentence; the panel and list collapse behind \"More about this\"."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "name": "Account and privacy",
+      "purpose": "Let the account holder change their profile, manage learners on a family account, and download or delete their data, told in plain words (coverage P-06).",
+      "actors": [
+        "learner",
+        "teacher"
+      ],
+      "layout": "single-column",
+      "density": "either",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link to main#main; toast region.",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar: wordmark, top-level links from lg, settings and account menu.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "Breadcrumbs Settings › Account and privacy; h1 \"Account and privacy\".",
+          "components": [
+            "breadcrumbs",
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty; offline (role=status) with what still works; load or save errors (role=alert) with Try again.",
+          "components": [
+            "alert",
+            "button"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Panels with deep-link ids: Profile (#profile: name, email, password link; Save, the error summary on an invalid save); Learners on this account (#learners: list rows with avatar, name and a Junior badge; Add a learner; Rename, Remove learner…); Your data (#data: what is kept and what is not, \"Nothing the microphone hears is recorded or uploaded. There are no analytics or advertising cookies, so there is no cookie banner.\"; Download my data; Delete my History… and Delete account… as destructive buttons that open an alertdialog naming what goes).",
+          "components": [
+            "panel",
+            "field",
+            "input",
+            "error-summary",
+            "list-row",
+            "avatar",
+            "badge",
+            "menu",
+            "button",
+            "dialog",
+            "grown-up-gate",
+            "toast"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg: Home, History, Statistics, Skill map.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "Save profile (per panel); none page-wide",
+      "states": [
+        "loading",
+        "saving",
+        "saved",
+        "invalid",
+        "export-preparing",
+        "export-ready",
+        "export-failed",
+        "delete-confirm",
+        "deleted",
+        "offline",
+        "error"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "data-load",
+        "form-submit",
+        "field-validation",
+        "async-action",
+        "modal-dialog",
+        "toast",
+        "connectivity"
+      ],
+      "blueprints": [
+        "Account and privacy"
+      ],
+      "variants": [
+        {
+          "id": "junior",
+          "name": "Junior",
+          "useWhen": "A Junior learner on a family account opens it.",
+          "knob": "junior",
+          "changes": [
+            "Profile shows the name only; Learners is hidden.",
+            "Delete History… opens only through the grown-up check (coverage G-24)."
+          ],
+          "controllers": [
+            "navigation",
+            "menu-button",
+            "data-load",
+            "form-submit",
+            "grown-up-gate",
+            "modal-dialog",
+            "toast",
+            "connectivity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "name": "About, licences and accessibility",
+      "purpose": "Say what Music Notes is, show its licences (Bravura, SIL OFL 1.1), its privacy in brief, and its accessibility statement: the footer's targets (coverage P-07).",
+      "actors": [
+        "learner",
+        "teacher"
+      ],
+      "layout": "single-column",
+      "density": "either",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link to main#main; toast region.",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "App bar: wordmark, top-level links from lg, settings and account menu.",
+          "components": [
+            "app-bar",
+            "icon-button",
+            "account-menu"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 \"About Music Notes\".",
+          "components": [
+            "page"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty; offline (role=status): served from the device.",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Tabs from md (sections stacked with an in-page link list below): About (two sentences, no counts, testimonials or endorsements); Licences (#licences: Bravura under the SIL Open Font License 1.1 with the licence link; UI fonts; open-source notices in a disclosure); Privacy (#privacy: no non-essential storage, analytics or audio upload, so no consent banner); Accessibility statement (#accessibility: WCAG 2.2 AA target, what is supported, known limits in words, how to report a problem, date last reviewed).",
+          "components": [
+            "tabs",
+            "link",
+            "disclosure",
+            "list-row",
+            "grown-up-gate"
+          ]
+        },
+        {
+          "region": "bottom-nav",
+          "contents": "Below lg: Home, History, Statistics, Skill map.",
+          "components": [
+            "bottom-nav"
+          ]
+        },
+        {
+          "region": "footer",
+          "contents": "Help, Privacy, Accessibility statement, Licences, and the Bravura licence line.",
+          "components": [
+            "footer"
+          ]
+        }
+      ],
+      "primaryAction": "None: a reading page; links only",
+      "states": [
+        "static",
+        "offline"
+      ],
+      "controllers": [
+        "navigation",
+        "menu-button",
+        "tabs",
+        "disclosure",
+        "connectivity"
+      ],
+      "blueprints": [
+        "About, licences and accessibility"
+      ]
+    },
+    {
+      "id": "print-report",
+      "name": "Print report",
+      "purpose": "Print a Try result, an Attempt or a class's results for a lesson: the screen page with Print, and its printed form on white with a print header (coverage P-08, G-13).",
+      "actors": [
+        "learner",
+        "teacher"
+      ],
+      "layout": "single-column",
+      "density": "either",
+      "regions": [
+        {
+          "region": "shell",
+          "contents": "Skip link to main#main; toast region.",
+          "components": [
+            "skip-link",
+            "toast-region"
+          ]
+        },
+        {
+          "region": "chrome",
+          "contents": "The page's own app bar on screen; hidden in print.",
+          "components": [
+            "app-bar"
+          ]
+        },
+        {
+          "region": "head",
+          "contents": "h1 of the report; the Print button (data-print=\"hide\").",
+          "components": [
+            "page",
+            "button"
+          ]
+        },
+        {
+          "region": "feedback",
+          "contents": "Empty.",
+          "components": [
+            "alert"
+          ]
+        },
+        {
+          "region": "main",
+          "contents": "Print header (hidden on screen): what, whose and when. The Try result, Attempt or results table with every disclosure printed open, plates and table rows kept whole (data-print=\"keep\"), notation in ink on white; the teacher's comment with its marked bar (the ink arrow and Bar label carry the mark when the highlight prints pale).",
+          "components": [
+            "print-header",
+            "try-result",
+            "grade",
+            "table",
+            "staff",
+            "note-mark",
+            "attempt-comment",
+            "results-table"
+          ]
+        }
+      ],
+      "primaryAction": "Print",
+      "states": [
+        "screen",
+        "print"
+      ],
+      "controllers": [
+        "navigation"
+      ],
+      "blueprints": [
+        "Print report"
+      ]
+    }
+  ],
+  "conventions": [
+    {
+      "id": "chrome-by-context",
+      "concern": "Chrome",
+      "rule": "Pick chrome by the context row in components/navigation-and-chrome.md: learner pages get the app bar plus the bottom nav below lg; Trainer start has no bottom nav; Try screens get the Try bar only; teacher pages get the Teacher app bar plus the side nav from lg (a start sheet below); system pages get the app bar, wordmark only when signed out. Every app-bar page runs navigation and menu-button.",
+      "source": "brief.md › Blueprints; components/navigation-and-chrome.md › Page chrome at a glance"
+    },
+    {
+      "id": "nothing-leads-away",
+      "concern": "Leaving a Try",
+      "rule": "During a Try nothing can lead away by accident: no links, no account menu, no settings, no navigation, no overlays. The only exit is \"Stop for now\", which stops at once with no confirmation, saves the Attempt as abandoned without guilt copy and shows the stopped Try result with focus on its heading.",
+      "source": "review MN-07; research/comparable-apps.md §4 Children's UI (exit dark patterns)"
+    },
+    {
+      "id": "one-h1",
+      "concern": "Titles",
+      "rule": "One h1 per page, the page title in .mn-page__title; on a Question screen it is visually hidden and the prompt is the visible heading. No eyebrow kicker. The document title is \"Page · Music Notes\".",
+      "source": "components/navigation-and-chrome.md › Accessibility summary; review MN-14"
+    },
+    {
+      "id": "wayfinding",
+      "concern": "Breadcrumbs and back links",
+      "rule": "Breadcrumbs only where they are real navigation: Trainer start (Home › Intervals), Attempt detail, student detail (Class 4B › Maya), assignment builder. Below md they become one back link to the parent. On teacher pages the side nav's current item replaces a section breadcrumb.",
+      "source": "review MN-14; components/navigation-and-chrome.md › Breadcrumbs"
+    },
+    {
+      "id": "one-primary",
+      "concern": "Primary action",
+      "rule": "Each page has one primary action: in the head, at the end of the lead sentence (home, Statistics, roster), in the tray (assignment builder) or at the end of a centred panel; on a Try the answer is the action, then Next Question. A lead is one finding sentence plus one button; no row of equal-weight stats.",
+      "source": "review › Resolution, Editorial hierarchy (system note)"
+    },
+    {
+      "id": "feedback-slot",
+      "concern": "Page feedback",
+      "rule": "Page-wide results and errors land in .mn-page__feedback: role=status for offline, saved and synced, role=alert only for blocking errors, with what still works and one next step. A toast only confirms a finished action that may be undone or synced (\"Settings saved.\", \"Synced 3 Attempts.\"), never an error and never on a Try. Forms never report errors by toast alone.",
+      "source": "patterns/system-blueprints.md › Error, Offline"
+    },
+    {
+      "id": "try-inline-problems",
+      "concern": "Problems during a Try",
+      "rule": "On a Try every problem is inline in .mn-question__status and never a dialog: sounds loading (the keypad still answers), MIDI or mic lost (\"The Question is paused\" with Reconnect and Answer with buttons), offline (everything works, saved later). The plate never moves or disappears.",
+      "source": "patterns/system-blueprints.md › Error; patterns/learner-blueprints.md › Try: Question screen"
+    },
+    {
+      "id": "wrong-is-information",
+      "concern": "Right and wrong",
+      "rule": "A wrong answer is information: never shake, flash, red screen, failure sound or dialog. Feedback stays on the same screen, always shows the right answer on the plate (ghost note and name), on the keys and in words, and names the musical fact. Right and wrong always carry a mark (✓ ✗) or text as well as colour.",
+      "source": "brief.md › Brand constraints; research/comparable-apps.md §6 (colour-independent right/wrong)"
+    },
+    {
+      "id": "fixed-question-order",
+      "concern": "Question layout",
+      "rule": "Every Try uses .mn-question in fixed order (prompt → plate → answer → status); the plate is the widest element and never moves once the Question appears; only the Question plate folds on the Pop-up Score world, and progress changes quietly.",
+      "source": "patterns/learner-blueprints.md › Question layout; review MN-12, MN-15"
+    },
+    {
+      "id": "scoped-shortcuts",
+      "concern": "Keyboard and pedals",
+      "rule": "Answer shortcuts belong to the Question: active only while focus is inside the Question or on nothing in particular, never from the Try bar or other controls; Return and Space continue; Space, Return and arrows work as page-turner pedals without set-up; single-key shortcuts can be turned off and remapped in settings.",
+      "source": "review MN-06; research/stand-and-junior-conditions.md §3; WCAG 2.1.4 via research/comparable-apps.md §4"
+    },
+    {
+      "id": "input-fallback",
+      "concern": "Input routes",
+      "rule": "Every route has a non-audio fallback: MIDI and mic screens keep \"Or answer with buttons\"; permission is asked only after the learner chooses Microphone or MIDI, never on page load, and every permission state (explain, requesting, granted, denied, blocked, unsupported, insecure, no device, disconnected) is explicit and offers buttons.",
+      "source": "brief.md › Accessibility; research/comparable-apps.md §4 Mic permission, MIDI"
+    },
+    {
+      "id": "stand-pages",
+      "concern": "Stand knob",
+      "rule": "Stand applies from Trainer start through the Try result. A Stand Try shows the hands-free status first, then one plate at ≥ 2× staff-space fitted by engraving spacing (never horizontal scrolling, never a smaller staff-space), the keypad inside \"Or answer with buttons\"; nothing mid-Try needs a precise touch. Home, History, Statistics, skill map and settings are not Stand screens.",
+      "source": "review MN-05; research/stand-and-junior-conditions.md §1–3"
+    },
+    {
+      "id": "junior-pages",
+      "concern": "Junior knob",
+      "rule": "Junior makes every learner page bigger and fewer: at most two tile columns, at most four Levels, only the Level's choices on the keypad, no drag, swipe or long-press, timer hidden, \"Stop for now\" always visible, warm one-line copy, MIDI and Microphone behind \"Ask a grown-up\". Never a cartoon or mascot.",
+      "source": "brief.md › Knobs; research/stand-and-junior-conditions.md §5"
+    },
+    {
+      "id": "density-by-actor",
+      "concern": "Density",
+      "rule": "Teacher pages set data-density=\"compact\" and never use Junior or Stand; notation in teacher previews keeps base staff-space. A page a learner can reach is never compact; Attempt detail is compact only inside the teacher shell.",
+      "source": "brief.md › Density; patterns/teacher-blueprints.md › Density"
+    },
+    {
+      "id": "no-ranking",
+      "concern": "Comparison",
+      "rule": "No page ranks people. Learners are compared only with their own past (\"Your best\"); teacher pages sort by name, last active or assignment status, show counts not leaderboards, and never a class average. No XP, leagues, lives, hearts or loss-aversion copy; the practice week never shames a missed day.",
+      "source": "brief.md › Motivation; research/comparable-apps.md §5 Avoid"
+    },
+    {
+      "id": "celebration-rare",
+      "concern": "Celebration",
+      "rule": "The milestone appears only on the Try result and only on rare events (Level unlocked, grade up), respects reduced motion, and never interrupts a Try.",
+      "source": "brief.md › Motivation; research/comparable-apps.md §2 Celebration (rare)"
+    },
+    {
+      "id": "loading",
+      "concern": "Loading",
+      "rule": "Every fetching region declares loading in its final layout: .mn-skeleton with a text label and aria-busy on the region. No whole-page spinners; an .mn-spinner appears only inside a button or the Question status (\"Loading piano sounds…\").",
+      "source": "patterns/system-blueprints.md › Loading"
+    },
+    {
+      "id": "empty",
+      "concern": "Empty and no results",
+      "rule": "One empty-state component: first-time empty says what will appear and the one next step, without blame; filtered-to-nothing names the filters and offers Clear filters. Both keep the head and the filters.",
+      "source": "patterns/system-blueprints.md › Empty"
+    },
+    {
+      "id": "offline",
+      "concern": "Offline",
+      "rule": "Every structure that declares offline runs the connectivity controller. Learner pages say Trainers still work and Tries sync later; Try screens work fully and the result says \"Saved on this device\"; teacher pages are read-only from the device with server actions disabled and the reason given; back online, a toast says what synced (never on a Try).",
+      "source": "patterns/system-blueprints.md › Offline; research/comparable-apps.md §3 System states (Tenuto works offline)"
+    },
+    {
+      "id": "focus-after-change",
+      "concern": "Focus",
+      "rule": "A new page focuses its h1; an onboarding step change focuses the step heading; the Try result focuses its grade heading; a system state that replaces content focuses its title; other results announce once through the feedback slot or the Question status and leave focus where it is.",
+      "source": "patterns/system-blueprints.md › Accessibility; review MN-07"
+    },
+    {
+      "id": "dialog-or-page",
+      "concern": "Dialogs",
+      "rule": "Dialogs only for short confirmations that return to the same page: Reset History, remove a student (alertdialog naming the person). Sheets for filters (History below md) and choosing students. Never a dialog on a Try, for permissions or for errors. Unsaved builder changes are guarded with leave-guard.",
+      "source": "patterns/teacher-blueprints.md › Class roster; patterns/learner-blueprints.md › Try: Question screen"
+    },
+    {
+      "id": "plate-semantics",
+      "concern": "Notation on pages",
+      "rule": "Every plate is a native figure named by its figcaption with a text description; the staff is the only notation scroll owner and, when it must scroll, is focusable with a visible ring. Staff lines are never coloured; larger staves and fewer bars per line are the reading aid.",
+      "source": "review MN-03, MN-09; research/stand-and-junior-conditions.md §4"
+    },
+    {
+      "id": "landmark-names",
+      "concern": "Landmarks",
+      "rule": "Each landmark appears once per page with a distinct name (header, nav \"Main\" or \"Teacher\", main, aside named for its content); catalogue frames that show whole pages scope names by example and device without renaming product landmarks.",
+      "source": "review MN-11"
+    },
+    {
+      "id": "no-fabrication",
+      "concern": "Copy",
+      "rule": "No testimonials, learner counts, endorsements or accuracy claims on any page; illustrative data is labelled illustrative; the product name is Music Notes in words and the glossary terms (Trainer, Level, Try, Question, Attempt…) are used as written.",
+      "source": "brief.md › Brand constraints"
+    },
+    {
+      "id": "footer",
+      "concern": "Footer",
+      "rule": "Every page except Try screens, Review mistakes, the full-page permission prompt and print may end with mn-footer: Help, Privacy, Accessibility statement, Licences and the Bravura licence line. It is the only region after the navigation.",
+      "source": "research/coverage-gaps.md G-09; brief.md › Coverage additions"
+    },
+    {
+      "id": "practice-minutes",
+      "concern": "Practice minutes",
+      "rule": "Practice minutes and the practice week count only time spent in Trainers. The practice log records instrument practice outside Trainers but never adds to them, and says so in words beside its form.",
+      "source": "brief.md › Owner decisions › Practice minutes; research/coverage-gaps.md G-22"
+    },
+    {
+      "id": "storage-consent",
+      "concern": "Storage and consent",
+      "rule": "No non-essential storage, analytics or audio upload; audio stays on the device. So there is no consent banner, and the privacy and account pages say so plainly.",
+      "source": "brief.md › Owner decisions › Storage and consent; research/coverage-gaps.md §6 Q4, P-06, P-07"
+    },
+    {
+      "id": "sound-on-press",
+      "concern": "Question playback",
+      "rule": "Sound starts only from a press (Play, Space or a pedal), never on load; answering never waits for sound; replays are counted per Level and their limit is said in words; muted sound is said in the Question status.",
+      "source": "brief.md › Owner decisions › Ear training; research/coverage-gaps.md G-01"
+    },
+    {
+      "id": "instrument-first",
+      "concern": "Instrument",
+      "rule": "The instrument chosen in onboarding or Settings › Instrument sets default clefs and how mic and MIDI judge the written pitch through its transposition, stated in words on the profile.",
+      "source": "brief.md › Owner decisions › Instruments first; research/coverage-gaps.md G-03"
+    },
+    {
+      "id": "theory-before-practice",
+      "concern": "Theory card",
+      "rule": "Trainer start offers the skill's theory card in a disclosure, open on the first visit and collapsed after; a skill-map node opens the same card in a sheet. It is never the page's primary action.",
+      "source": "research/coverage-gaps.md G-07; components/progress-widgets.md › Theory card"
+    },
+    {
+      "id": "teacher-comment",
+      "concern": "Teacher comment",
+      "rule": "A teacher leaves one comment per Attempt on at most one bar (highlight plus ink arrow and Bar label); the learner sees it on the Attempt and, until opened, on Home and the assignment detail. Never on a Try; never a grade or comparison.",
+      "source": "research/coverage-gaps.md G-23; components/teacher-widgets.md › Attempt comment"
+    },
+    {
+      "id": "review-not-graded",
+      "concern": "Review mistakes",
+      "rule": "Reviewing mistakes is never graded, timed or saved as an Attempt; each step shows the right answer and the fact, and the review ends on Practise these.",
+      "source": "research/coverage-gaps.md P-01; brief.md › Brand constraints (a wrong answer is information)"
+    },
+    {
+      "id": "grown-up-check",
+      "concern": "Grown-up check",
+      "rule": "Under Junior, mic and MIDI set-up, links out of Music Notes and deleting data pass the grown-up check first; never a puzzle presented as a game, never on practice itself.",
+      "source": "research/coverage-gaps.md G-24; brief.md › Knobs (Junior)"
+    },
+    {
+      "id": "error-summary",
+      "concern": "Form errors",
+      "rule": "A form with more than one field shows an error summary at the top on an invalid submit, each item linking to its field, as well as the error beside the field.",
+      "source": "research/coverage-gaps.md G-04; components/inputs.md › Error summary"
+    },
+    {
+      "id": "dates-in-words",
+      "concern": "Dates",
+      "rule": "Dates are shown in words (\"Due Fri 21 Nov\") beside native date inputs; past the due date is a neutral status and learners never see \"late\".",
+      "source": "research/coverage-gaps.md G-10; components/teacher-widgets.md › Shared rules"
+    },
+    {
+      "id": "print",
+      "concern": "Print",
+      "rule": "Reports print from the normal page through @media print: a print header, chrome and controls dropped, plates and rows kept whole, notation in ink on white. No separate print page.",
+      "source": "research/coverage-gaps.md G-13, P-08; foundations/print.md"
+    },
+    {
+      "id": "teacher-nav-targets",
+      "concern": "Teacher navigation",
+      "rule": "The side nav's Classes, Students and Assignments each open their own teacher-collection variant; the roster, student detail and builder sit under them.",
+      "source": "research/coverage-gaps.md P-02, P-03, P-04"
+    }
+  ]
+}

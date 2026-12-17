@@ -1,0 +1,2037 @@
+{
+  "$description": "Machine-readable specs for components/navigation-and-chrome.md: the frame around every page and the Try bar. Selectors and bindings follow preview/music-notes-components.css; the focus ring is the global :focus-visible rule in app/globals.css.",
+  "family": "Navigation and chrome",
+  "components": [
+    {
+      "id": "page",
+      "name": "Page",
+      "category": "layout",
+      "summary": "The page frame every blueprint fills: head with the one h1, an empty feedback slot, and the main regions.",
+      "element": "main",
+      "className": "mn-page",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-page",
+          "required": true,
+          "description": "<main id=\"main\"> centred to layout-content-max on learner pages."
+        },
+        {
+          "part": "head",
+          "selector": ".mn-page__head",
+          "required": true,
+          "description": "Title row with optional register mark and page actions."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-page__title",
+          "required": true,
+          "description": "The one h1 (visually hidden on a Question screen)."
+        },
+        {
+          "part": "register-mark",
+          "selector": ".mn-page__head > .mn-register-mark",
+          "required": false,
+          "description": "Section-opening ornament."
+        },
+        {
+          "part": "feedback",
+          "selector": ".mn-page__feedback",
+          "required": true,
+          "description": "Feedback slot for role=\"alert\" errors and role=\"status\" notes; empty (hidden) at first paint."
+        },
+        {
+          "part": "main",
+          "selector": ".mn-page__main",
+          "required": true,
+          "description": "The blueprint's regions."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "h1.mn-page__title",
+          "description": "Page title.",
+          "rules": [
+            "One h1 per page; never the wordmark.",
+            "On a Question screen it is visually hidden (\"Intervals, Question 3\")."
+          ]
+        },
+        {
+          "name": "actions",
+          "type": "node",
+          "required": false,
+          "dom": "Children of .mn-page__head after the title",
+          "description": "Page-level actions.",
+          "rules": [
+            "At most one primary."
+          ]
+        },
+        {
+          "name": "feedback",
+          "type": "node",
+          "required": false,
+          "dom": "Children injected into .mn-page__feedback",
+          "description": "Page alerts.",
+          "rules": [
+            "Render empty at first paint so injected messages are announced."
+          ]
+        },
+        {
+          "name": "width",
+          "type": "enum",
+          "values": [
+            "learner",
+            "teacher",
+            "try"
+          ],
+          "default": "learner",
+          "required": false,
+          "dom": "Learner: max-inline-size layout-content-max; teacher: fills the workspace beside the side nav",
+          "description": "Column width.",
+          "rules": [
+            "A Try uses the layout-try-max column inside .mn-page__main."
+          ]
+        },
+        {
+          "name": "density",
+          "type": "enum",
+          "values": [
+            "default",
+            "compact"
+          ],
+          "default": "default",
+          "required": false,
+          "dom": "data-density=\"compact\" on a teacher region",
+          "description": "Compact teacher density."
+        },
+        {
+          "name": "stickyOffset",
+          "type": "string",
+          "required": false,
+          "dom": "scroll-padding-block-start on the scroller equal to the sticky bar height",
+          "description": "Keeps focus from landing under a sticky bar."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "max-inline-size",
+          "token": "layout-content-max"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap (max of space-8 and 2 × density-gap)",
+          "token": "space-8"
+        },
+        {
+          "part": "root",
+          "property": "gap (max of space-8 and 2 × density-gap)",
+          "token": "density-gap"
+        },
+        {
+          "part": "head",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-lg-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-lg-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-lg-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-lg-weight"
+        },
+        {
+          "part": "feedback",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "main",
+          "property": "gap (max of space-8 and 2 × density-gap)",
+          "token": "space-8"
+        },
+        {
+          "part": "main",
+          "property": "gap (max of space-8 and 2 × density-gap)",
+          "token": "density-gap"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Head, hidden empty feedback slot, regions."
+        },
+        {
+          "id": "feedback-shown",
+          "trigger": "An alert is injected",
+          "visual": "Feedback slot appears with the message.",
+          "aria": "role=\"status\" or role=\"alert\" on the message"
+        },
+        {
+          "id": "loading",
+          "trigger": "Regions loading",
+          "visual": "Regions show skeletons.",
+          "aria": "aria-busy=\"true\" on the loading region"
+        }
+      ],
+      "knobs": {
+        "junior": "Larger gaps through density-gap.",
+        "stand": "Larger gaps; on a Try the title is visually hidden and only the Try bar is chrome."
+      },
+      "a11y": [
+        "<main id=\"main\"> is the skip-link target.",
+        "One h1 per page.",
+        "The feedback slot exists and is empty at first paint.",
+        "Sticky bars set scroll-padding so focus never lands underneath."
+      ],
+      "usage": {
+        "do": [
+          "Fill every blueprint into the page frame.",
+          "Inject alerts into the feedback slot."
+        ],
+        "dont": [
+          "Put two h1s on a page.",
+          "Render alerts into the slot at first paint."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "app-bar",
+      "name": "App bar",
+      "category": "navigation",
+      "summary": "The top bar on every page except a Try: wordmark, top-level links (lg and up), settings and the account menu.",
+      "element": "header",
+      "className": "mn-app-bar",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-app-bar",
+          "required": true,
+          "description": "Sticky <header> with a bottom rule."
+        },
+        {
+          "part": "wordmark",
+          "selector": ".mn-app-bar__wordmark",
+          "required": true,
+          "description": "\"Music Notes\" in words, links home."
+        },
+        {
+          "part": "nav",
+          "selector": ".mn-app-bar nav",
+          "required": false,
+          "description": "<nav aria-label=\"Main\"> with Home, History, Statistics, Skill map; shown at lg and up."
+        },
+        {
+          "part": "nav-link",
+          "selector": ".mn-app-bar nav a",
+          "required": false,
+          "description": "A top-level link; bold with a thick underline when current."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-app-bar__actions",
+          "required": true,
+          "description": "Settings icon button and the account menu."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "links",
+          "type": "list",
+          "required": false,
+          "dom": "li > a inside nav ul",
+          "description": "Top-level destinations.",
+          "rules": [
+            "Learner: Home, History, Statistics, Skill map. Teacher: shown in the side nav instead."
+          ]
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "dom": "aria-current=\"page\" on the matching link",
+          "description": "Current destination."
+        },
+        {
+          "name": "role",
+          "type": "enum",
+          "values": [
+            "learner",
+            "teacher",
+            "signed-out"
+          ],
+          "default": "learner",
+          "required": false,
+          "dom": "A \"Teacher\" badge and a class switcher in the bar when teacher",
+          "description": "Who the chrome is for.",
+          "rules": [
+            "Signed out: wordmark only."
+          ]
+        },
+        {
+          "name": "actions",
+          "type": "node",
+          "required": false,
+          "dom": "Children of .mn-app-bar__actions",
+          "description": "Settings and account menu."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "background"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-sticky"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "row-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "space-6"
+        },
+        {
+          "part": "wordmark",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "wordmark",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "wordmark",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "wordmark",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "wordmark",
+          "property": "font-weight",
+          "token": "font-weight-heavy"
+        },
+        {
+          "part": "wordmark",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "wordmark",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "wordmark",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "nav",
+          "property": "gap",
+          "token": "space-4"
+        },
+        {
+          "part": "nav-link",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "nav-link",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thick",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "nav-link",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "nav-link",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "nav-link",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-1"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Wordmark, links (lg+) and actions on a background bar."
+        },
+        {
+          "id": "current-link",
+          "trigger": "A link matches the page",
+          "visual": "Bold link with a thick underline.",
+          "aria": "aria-current=\"page\""
+        },
+        {
+          "id": "compact-width",
+          "trigger": "Below lg",
+          "visual": "Links hidden; the bottom nav carries them."
+        },
+        {
+          "id": "hidden-in-try",
+          "trigger": "A Try is running",
+          "visual": "Replaced by the Try bar."
+        }
+      ],
+      "knobs": {
+        "junior": "Targets grow with button-min-target.",
+        "stand": "Not shown during a Try."
+      },
+      "a11y": [
+        "<header> landmark; links in <nav aria-label=\"Main\">.",
+        "The wordmark is a link named \"Music Notes, home\".",
+        "Current page marked with aria-current=\"page\"."
+      ],
+      "usage": {
+        "do": [
+          "Show the wordmark in words."
+        ],
+        "dont": [
+          "Add brand marks beyond the wordmark.",
+          "Show the app bar during a Try."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "side-nav",
+      "name": "Side nav",
+      "category": "navigation",
+      "summary": "Teacher navigation at lg and up: Classes, Students, Assignments, Results. Below lg it moves into a start sheet.",
+      "element": "nav",
+      "className": "mn-side-nav",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-side-nav",
+          "required": true,
+          "description": "Vertical list of links in a <nav aria-label=\"Teacher\">."
+        },
+        {
+          "part": "item",
+          "selector": ".mn-side-nav__item",
+          "required": true,
+          "description": "Link with optional icon and label."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-side-nav__item > span",
+          "required": true,
+          "description": "Item words; foreground and bold when current."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "dom": "a.mn-side-nav__item children",
+          "description": "Destinations."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "dom": "aria-current=\"page\" on the matching item",
+          "description": "Current destination."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Teacher",
+          "required": false,
+          "dom": "aria-label on the nav",
+          "description": "Landmark name."
+        },
+        {
+          "name": "placement",
+          "type": "enum",
+          "values": [
+            "inline",
+            "sheet"
+          ],
+          "default": "inline",
+          "required": false,
+          "dom": "Inline at lg and up; inside .mn-sheet[data-side=\"start\"] below",
+          "description": "Where it renders."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "item",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "item",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "item",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "item",
+          "property": "padding-inline",
+          "token": "space-3"
+        },
+        {
+          "part": "item",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "item",
+          "property": "background-color",
+          "token": "accent",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "item",
+          "property": "color",
+          "token": "accent-foreground",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "item",
+          "property": "background-color",
+          "token": "muted",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "item",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "item",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "label",
+          "property": "color",
+          "token": "foreground",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "item",
+          "property": "min-block-size",
+          "token": "button-min-target",
+          "when": "[data-density=\"compact\"] lowers the token, never below 24 CSS px"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Plain ink links."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over",
+          "visual": "Accent fill."
+        },
+        {
+          "id": "current",
+          "trigger": "Item matches the page",
+          "visual": "Muted fill across the whole item and a bold label; never a side stripe.",
+          "aria": "aria-current=\"page\""
+        },
+        {
+          "id": "in-sheet",
+          "trigger": "Below lg",
+          "visual": "Opened from the app bar menu button in a start sheet."
+        }
+      ],
+      "knobs": {
+        "junior": "Teacher only.",
+        "stand": "Teacher only."
+      },
+      "a11y": [
+        "<nav> labelled \"Teacher\".",
+        "Current item marked with aria-current=\"page\", bold and filled, never a side stripe or cyan."
+      ],
+      "usage": {
+        "do": [
+          "Use on teacher pages at lg and up."
+        ],
+        "dont": [
+          "Use a side stripe for the current item.",
+          "Use cursor cyan for current."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "bottom-nav",
+      "name": "Bottom nav",
+      "category": "navigation",
+      "summary": "Learner navigation below lg: up to four destinations, icon and word.",
+      "element": "nav",
+      "className": "mn-bottom-nav",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-bottom-nav",
+          "required": true,
+          "description": "Sticky bottom <nav> of equal columns with a top rule."
+        },
+        {
+          "part": "item",
+          "selector": ".mn-bottom-nav__item",
+          "required": true,
+          "description": "Link stacking icon over word."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-bottom-nav__item > span",
+          "required": true,
+          "description": "Word; underlined heavy when current."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-bottom-nav__item > .mn-icon",
+          "required": true,
+          "description": "Decorative icon."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "dom": "a.mn-bottom-nav__item children (max 4)",
+          "description": "Home, History, Statistics, Skill map.",
+          "rules": [
+            "At most four."
+          ]
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "dom": "aria-current=\"page\" on the matching item",
+          "description": "Current destination."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Main",
+          "required": false,
+          "dom": "aria-label on the nav",
+          "description": "Landmark name."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "background"
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-sticky"
+        },
+        {
+          "part": "item",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "item",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "item",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "item",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "item",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "item",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "item",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "label",
+          "property": "text-decoration-thickness",
+          "token": "border-width-heavy",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "label",
+          "property": "text-underline-offset",
+          "token": "space-1",
+          "when": "aria-current=\"page\""
+        },
+        {
+          "part": "icon",
+          "property": "inline-size",
+          "token": "icon-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Below lg",
+          "visual": "Four items."
+        },
+        {
+          "id": "current",
+          "trigger": "Item matches the page",
+          "visual": "Bold word with a heavy foreground underline.",
+          "aria": "aria-current=\"page\""
+        },
+        {
+          "id": "hidden-wide",
+          "trigger": "lg and up",
+          "visual": "display none; the app bar carries links."
+        },
+        {
+          "id": "hidden-in-try",
+          "trigger": "A Try is running",
+          "visual": "Not rendered."
+        }
+      ],
+      "knobs": {
+        "junior": "Targets grow with button-min-target.",
+        "stand": "Not shown during a Try."
+      },
+      "a11y": [
+        "<nav> landmark; each item has visible words.",
+        "Current marked by aria-current=\"page\", bold and underlined."
+      ],
+      "usage": {
+        "do": [
+          "Use on learner pages below lg."
+        ],
+        "dont": [
+          "Show during a Try.",
+          "Use more than four items."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "try-bar",
+      "name": "Try bar",
+      "category": "navigation",
+      "summary": "The only chrome during a Try: Trainer and Level, \"Question 3 of 10\", the input status, and \"Stop for now\".",
+      "element": "header",
+      "className": "mn-try-bar",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-try-bar",
+          "required": true,
+          "description": "Sticky <header aria-label=\"Try\"> with a bottom rule; one row, wraps below md."
+        },
+        {
+          "part": "trainer",
+          "selector": ".mn-try-bar__trainer",
+          "required": true,
+          "description": "\"Intervals · Level 2\" (Stand: \"Level 2\")."
+        },
+        {
+          "part": "count",
+          "selector": ".mn-try-bar__count",
+          "required": true,
+          "description": "\"Question 3 of 10\" with the number in numeral-lg, wrapping an mn-try-progress; aria-live polite."
+        },
+        {
+          "part": "count-numeral",
+          "selector": ".mn-try-bar__count .mn-numeral",
+          "required": true,
+          "description": "The current Question number; always foreground, never cyan."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-try-bar__status",
+          "required": false,
+          "description": "Compact mn-mic-chip or mn-midi-status; hidden when empty (buttons route)."
+        },
+        {
+          "part": "end",
+          "selector": ".mn-try-bar__end",
+          "required": true,
+          "description": "\"Stop for now\", an .mn-button--ghost pushed to the end."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "trainer",
+          "type": "string",
+          "required": true,
+          "dom": "Text of .mn-try-bar__trainer",
+          "description": "Trainer and Level in words."
+        },
+        {
+          "name": "index",
+          "type": "number",
+          "required": true,
+          "dom": "Numeral inside .mn-try-bar__count",
+          "description": "Current Question number (1-based)."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "dom": "Text \"of N\" inside .mn-try-bar__count",
+          "description": "Questions in the Try."
+        },
+        {
+          "name": "progress",
+          "type": "node",
+          "required": true,
+          "dom": ".mn-try-progress inside .mn-try-bar__count",
+          "description": "Per-Question steps."
+        },
+        {
+          "name": "status",
+          "type": "node",
+          "required": false,
+          "dom": ".mn-mic-chip or .mn-midi-status (compact) inside .mn-try-bar__status",
+          "description": "Live input status.",
+          "rules": [
+            "Empty for the buttons route."
+          ]
+        },
+        {
+          "name": "timer",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "A timer numeral in the count",
+          "description": "Shows elapsed time.",
+          "rules": [
+            "Junior: hidden unless turned on."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "background"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-sticky"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "row-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "space-6"
+        },
+        {
+          "part": "trainer",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "trainer",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "trainer",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "trainer",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "count",
+          "property": "row-gap",
+          "token": "space-1"
+        },
+        {
+          "part": "count",
+          "property": "column-gap",
+          "token": "space-3"
+        },
+        {
+          "part": "count-numeral",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "count-numeral",
+          "property": "font-family",
+          "token": "type-numeral-lg-family"
+        },
+        {
+          "part": "count-numeral",
+          "property": "font-size",
+          "token": "type-numeral-lg-size"
+        },
+        {
+          "part": "count-numeral",
+          "property": "line-height",
+          "token": "type-numeral-lg-line-height"
+        },
+        {
+          "part": "count-numeral",
+          "property": "font-weight",
+          "token": "type-numeral-lg-weight"
+        },
+        {
+          "part": "status",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "answering",
+          "trigger": "Question on screen",
+          "visual": "Count shows the current Question.",
+          "aria": "aria-live=\"polite\" on the count, changes once per Question"
+        },
+        {
+          "id": "listening",
+          "trigger": "Mic or MIDI live",
+          "visual": "Status shows the listening chip."
+        },
+        {
+          "id": "paused",
+          "trigger": "Input lost",
+          "visual": "Status shows the paused input; the Question pauses inline."
+        },
+        {
+          "id": "stopped",
+          "trigger": "\"Stop for now\" activated",
+          "visual": "Try ends at once with no confirmation; the stopped Try result shows with focus on its grade heading."
+        }
+      ],
+      "knobs": {
+        "junior": "\"Stop for now\" is always visible; no timer unless turned on.",
+        "stand": "Count and label grow through type-numeral-lg-size and type-label-size; trainer text drops to \"Level 2\"; \"Stop for now\" stays a button, never a pedal key."
+      },
+      "a11y": [
+        "<header aria-label=\"Try\">; the count is aria-live=\"polite\" and changes once per Question.",
+        "\"Stop for now\" is a real button with no confirm.",
+        "Never uses cyan for the Question number."
+      ],
+      "usage": {
+        "do": [
+          "Show only the Try bar during a Try.",
+          "Keep it to one row in Stand."
+        ],
+        "dont": [
+          "Add navigation, settings or the account menu.",
+          "Confirm \"Stop for now\".",
+          "Colour the current number cyan."
+        ]
+      },
+      "controllers": [
+        "try-question",
+        "try-result"
+      ]
+    },
+    {
+      "id": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "category": "navigation",
+      "summary": "Where this page sits: \"Home › Intervals\", \"Class 4B › Maya\". Below md only a back link to the parent.",
+      "element": "nav",
+      "className": "mn-breadcrumbs",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-breadcrumbs",
+          "required": true,
+          "description": "<nav aria-label=\"Breadcrumb\">."
+        },
+        {
+          "part": "list",
+          "selector": ".mn-breadcrumbs ol",
+          "required": true,
+          "description": "Ordered list of ancestor links."
+        },
+        {
+          "part": "separator",
+          "selector": ".mn-breadcrumbs li + li::before",
+          "required": true,
+          "description": "\"/\" separator with empty alt text; \"←\" below md."
+        },
+        {
+          "part": "current",
+          "selector": ".mn-breadcrumbs [aria-current=\"page\"]",
+          "required": true,
+          "description": "The current page, bold, not underlined."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "dom": "li > a.mn-link in the ol; last item aria-current=\"page\"",
+          "description": "Path from home."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Breadcrumb",
+          "required": false,
+          "dom": "aria-label on the nav",
+          "description": "Landmark name."
+        }
+      ],
+      "design": [
+        {
+          "part": "list",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "list",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "separator",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "separator",
+          "property": "margin-inline-end",
+          "token": "space-2"
+        },
+        {
+          "part": "current",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        }
+      ],
+      "states": [
+        {
+          "id": "full",
+          "trigger": "md and up",
+          "visual": "Full trail."
+        },
+        {
+          "id": "back-only",
+          "trigger": "Below md",
+          "visual": "Only the parent, as \"← Parent\"."
+        },
+        {
+          "id": "current",
+          "trigger": "Last item",
+          "visual": "Bold, no underline.",
+          "aria": "aria-current=\"page\""
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not shown during a Try."
+      },
+      "a11y": [
+        "APG Breadcrumb: nav labelled \"Breadcrumb\", ordered list, last item aria-current=\"page\".",
+        "Separators are generated content with empty alt text, so they are not read."
+      ],
+      "usage": {
+        "do": [
+          "Use on Trainer start, Attempt detail and teacher student detail."
+        ],
+        "dont": [
+          "Use as the main navigation."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "link",
+      "name": "Link",
+      "category": "navigation",
+      "summary": "Underlined text in ink that goes somewhere.",
+      "element": "a",
+      "className": "mn-link",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-link",
+          "required": true,
+          "description": "Underlined foreground text."
+        },
+        {
+          "part": "external-icon",
+          "selector": ".mn-link > .mn-icon",
+          "required": false,
+          "description": "External icon plus visually hidden \"(opens in a new tab)\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "href",
+          "type": "string",
+          "required": true,
+          "dom": "href",
+          "description": "Destination."
+        },
+        {
+          "name": "external",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "target=\"_blank\" rel=\"noopener\", external icon and .mn-visually-hidden \"(opens in a new tab)\"",
+          "description": "Leaves Music Notes.",
+          "rules": [
+            "Say so in words."
+          ]
+        },
+        {
+          "name": "current",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-current=\"page\"",
+          "description": "Points at the current page."
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": true,
+          "dom": "Link text",
+          "description": "Names the destination.",
+          "rules": [
+            "Never \"click here\"."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "text-underline-offset",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thick",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "external-icon",
+          "property": "inline-size",
+          "token": "icon-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Thin underline in ink."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over",
+          "visual": "Underline thickens."
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Focus ring."
+        },
+        {
+          "id": "current",
+          "trigger": "Current page",
+          "visual": "Bold where styled by its container.",
+          "aria": "aria-current=\"page\""
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not used mid-Try except the skip link."
+      },
+      "a11y": [
+        "Always underlined; never colour alone.",
+        "External links say so in words."
+      ],
+      "usage": {
+        "do": [
+          "Write link text that names the destination."
+        ],
+        "dont": [
+          "Colour links cyan.",
+          "Use a link for an action."
+        ]
+      },
+      "controllers": [
+        "navigation",
+        "leave-guard"
+      ]
+    },
+    {
+      "id": "skip-link",
+      "name": "Skip link",
+      "category": "navigation",
+      "summary": "First focusable element on every page: \"Skip to main content\" (on a Try: \"Skip to the Question\").",
+      "element": "a",
+      "className": "mn-skip-link",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-skip-link",
+          "required": true,
+          "description": "Translated off-screen until focused, then shown on surface-card."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "href",
+          "type": "string",
+          "default": "#main",
+          "required": true,
+          "dom": "href=\"#main\" (or the Question id on a Try)",
+          "description": "Target."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Skip to main content",
+          "required": false,
+          "dom": "Link text",
+          "description": "Words.",
+          "rules": [
+            "On a Try: \"Skip to the Question\"."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "ring"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-skip-link"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "inset-block-start",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "inset-inline-start",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "hidden",
+          "trigger": "Not focused",
+          "visual": "Translated above the viewport."
+        },
+        {
+          "id": "shown",
+          "trigger": "Focused",
+          "visual": "Shown at the top start on surface-card with a ring border."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "\"Skip to the Question\"."
+      },
+      "a11y": [
+        "First focusable element; moves focus to the main landmark or the Question.",
+        "Never visually hidden while focused."
+      ],
+      "usage": {
+        "do": [
+          "Put one on every page."
+        ],
+        "dont": [
+          "Hide it with display none."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "tabs",
+      "name": "Tabs",
+      "category": "navigation",
+      "summary": "Switch views of one object: Statistics (Accuracy · Time · Weakest), a student detail (Assignments · Attempts · Statistics).",
+      "element": "div",
+      "className": "mn-tabs",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-tabs",
+          "required": true,
+          "description": "Stack of tab list and panels."
+        },
+        {
+          "part": "list",
+          "selector": ".mn-tabs__list",
+          "required": true,
+          "description": "role=\"tablist\" with a bottom rule; scrolls sideways if it must."
+        },
+        {
+          "part": "tab",
+          "selector": ".mn-tabs__tab",
+          "required": true,
+          "description": "role=\"tab\" button; heavy underline when selected."
+        },
+        {
+          "part": "panel",
+          "selector": ".mn-tabs__panel",
+          "required": true,
+          "description": "role=\"tabpanel\" region; hidden when not selected."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "aria-label or aria-labelledby on the tablist",
+          "description": "Names the set."
+        },
+        {
+          "name": "tabs",
+          "type": "list",
+          "required": true,
+          "dom": "button.mn-tabs__tab[role=\"tab\"] with aria-controls",
+          "description": "Tab names."
+        },
+        {
+          "name": "selected",
+          "type": "string",
+          "required": true,
+          "dom": "aria-selected=\"true\" and tabindex=\"0\" on the selected tab; others tabindex=\"-1\"",
+          "description": "Selected tab."
+        },
+        {
+          "name": "panels",
+          "type": "list",
+          "required": true,
+          "dom": "div.mn-tabs__panel[role=\"tabpanel\"] aria-labelledby=<tab id>, hidden when not selected",
+          "description": "Panel content."
+        },
+        {
+          "name": "activation",
+          "type": "enum",
+          "values": [
+            "automatic",
+            "manual"
+          ],
+          "default": "automatic",
+          "required": false,
+          "dom": "Arrow keys select on focus (automatic) or need Enter (manual)",
+          "description": "Activation mode."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-4"
+        },
+        {
+          "part": "list",
+          "property": "gap",
+          "token": "space-6"
+        },
+        {
+          "part": "list",
+          "property": "border-block-end-color",
+          "token": "border"
+        },
+        {
+          "part": "list",
+          "property": "border-block-end-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "tab",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "tab",
+          "property": "padding-inline",
+          "token": "space-1"
+        },
+        {
+          "part": "tab",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "tab",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "tab",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "tab",
+          "property": "font-weight",
+          "token": "font-weight-regular"
+        },
+        {
+          "part": "tab",
+          "property": "border-block-end-width",
+          "token": "border-width-heavy"
+        },
+        {
+          "part": "tab",
+          "property": "border-block-end-color",
+          "token": "foreground",
+          "when": "aria-selected=\"true\""
+        },
+        {
+          "part": "tab",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-selected=\"true\""
+        },
+        {
+          "part": "tab",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "tab",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "tab",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "panel",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "panel",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "panel",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "selected",
+          "trigger": "Arrow, Home/End or click",
+          "visual": "Bold label with a heavy foreground underline; panel shown.",
+          "aria": "aria-selected=\"true\""
+        },
+        {
+          "id": "unselected",
+          "trigger": "Other tabs",
+          "visual": "Regular label; panel hidden.",
+          "aria": "aria-selected=\"false\" tabindex=\"-1\""
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Focus ring."
+        }
+      ],
+      "knobs": {
+        "junior": "Targets grow.",
+        "stand": "Never on a Try screen."
+      },
+      "a11y": [
+        "APG Tabs: Left/Right move and select, Home/End jump, Tab moves into the panel.",
+        "Selected is bold plus underline, never colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Use for views of one object."
+        ],
+        "dont": [
+          "Use tabs on a Try screen.",
+          "Use tabs as page navigation."
+        ]
+      },
+      "controllers": [
+        "tabs"
+      ]
+    },
+    {
+      "id": "account-menu",
+      "name": "Account menu",
+      "category": "navigation",
+      "summary": "The signed-in person: initials and name; Settings, Switch learner, Teacher view, Sign out.",
+      "element": "div",
+      "className": "mn-account-menu",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-account-menu",
+          "required": true,
+          "description": "Positioned wrapper for the trigger and menu."
+        },
+        {
+          "part": "trigger",
+          "selector": ".mn-account-menu > .mn-button",
+          "required": true,
+          "description": "Ghost button with avatar initials and name; aria-haspopup=\"menu\"."
+        },
+        {
+          "part": "avatar",
+          "selector": ".mn-account-menu .mn-avatar",
+          "required": true,
+          "description": "Initials, aria-hidden beside the name."
+        },
+        {
+          "part": "menu",
+          "selector": ".mn-account-menu > .mn-menu",
+          "required": true,
+          "description": "The menu popup."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "Trigger text",
+          "description": "Signed-in person."
+        },
+        {
+          "name": "learners",
+          "type": "list",
+          "required": false,
+          "dom": "menuitemradio items in a labelled group, check icon on the current learner",
+          "description": "Family learners to switch to."
+        },
+        {
+          "name": "isTeacher",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "\"Teacher view\" menuitem",
+          "description": "Shows the teacher entry."
+        },
+        {
+          "name": "expanded",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-expanded on the trigger",
+          "description": "Menu open."
+        }
+      ],
+      "design": [
+        {
+          "part": "trigger",
+          "property": "padding-inline",
+          "token": "space-2"
+        },
+        {
+          "part": "trigger",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "trigger",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "trigger",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Default",
+          "visual": "Trigger only.",
+          "aria": "aria-expanded=\"false\""
+        },
+        {
+          "id": "open",
+          "trigger": "Trigger activated",
+          "visual": "Menu below the trigger.",
+          "aria": "aria-expanded=\"true\""
+        },
+        {
+          "id": "learner-switched",
+          "trigger": "menuitemradio chosen",
+          "visual": "Check icon and bold name on the current learner; page reloads for that learner.",
+          "aria": "aria-checked=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Trigger grows with button-min-target.",
+        "stand": "Hidden during a Try."
+      },
+      "a11y": [
+        "APG Menu Button built on mn-menu.",
+        "Switch learner uses menuitemradio with a check icon."
+      ],
+      "usage": {
+        "do": [
+          "Keep it in the app bar actions."
+        ],
+        "dont": [
+          "Show it during a Try."
+        ]
+      },
+      "controllers": [
+        "menu-button"
+      ]
+    },
+    {
+      "id": "footer",
+      "name": "Footer",
+      "category": "navigation",
+      "summary": "Help, Privacy, Accessibility statement and Licences (Bravura, SIL OFL) at the end of learner, teacher and system pages; never on Try screens.",
+      "element": "footer",
+      "className": "mn-footer",
+      "doc": "components/navigation-and-chrome.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-footer",
+          "required": true,
+          "description": "<footer>: contentinfo when a child of body."
+        },
+        {
+          "part": "links",
+          "selector": ".mn-footer__links",
+          "required": true,
+          "description": "List of .mn-link at button-min-target."
+        },
+        {
+          "part": "note",
+          "selector": ".mn-footer__note",
+          "required": true,
+          "description": "Bravura under the SIL Open Font License; audio stays on the device."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "links",
+          "type": "list",
+          "required": false,
+          "dom": "li > a.mn-link",
+          "description": "Footer links.",
+          "rules": [
+            "External links say \"(opens in a new tab)\" and carry the external icon.",
+            "Under Junior, external links pass the grown-up check."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "background"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-6"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "links",
+          "property": "column-gap",
+          "token": "space-5"
+        },
+        {
+          "part": "links",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "note",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "note",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Learner, teacher or system page",
+          "visual": "Rule, links, note."
+        },
+        {
+          "id": "hidden",
+          "trigger": "Try screen or print",
+          "visual": "Not rendered / display none in print."
+        }
+      ],
+      "knobs": {
+        "junior": "External links pass the grown-up check; Privacy has a children's version.",
+        "stand": "Not on Try screens."
+      },
+      "a11y": [
+        "contentinfo landmark on product pages.",
+        "Links at button-min-target; external links say so in words."
+      ],
+      "usage": {
+        "do": [
+          "Put it on every page except Try screens.",
+          "Name the Bravura licence."
+        ],
+        "dont": [
+          "Add a consent banner beside it.",
+          "Put navigation the person needs mid-task in it."
+        ]
+      },
+      "controllers": [
+        "navigation"
+      ]
+    }
+  ]
+}

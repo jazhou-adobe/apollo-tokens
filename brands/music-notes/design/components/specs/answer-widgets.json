@@ -1,0 +1,1862 @@
+{
+  "$description": "Machine-readable specs for the answer widgets in components/answer-widgets.md: answer keypad, on-screen piano, feedback panel and shortcut hints. Types: preview/spec-types.ts (ComponentSpecs). Tokens are named without the --mn- prefix.",
+  "family": "answer-widgets",
+  "components": [
+    {
+      "id": "keypad",
+      "name": "Answer keypad",
+      "category": "answer",
+      "summary": "A group of answer keys for one kind of answer (letters, accidentals, Interval size or number, Keys, time classes, written choices, verdicts), directly under the plate. Keys never move after the Question appears; activation on release.",
+      "element": "div",
+      "className": "mn-keypad",
+      "doc": "components/answer-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-keypad",
+          "required": true,
+          "description": "The group: role=\"toolbar\" (letters, accidentals, interval-size, interval-number, verdict), role=\"grid\" (keys, time-class) or role=\"radiogroup\" (choices), labelled by the visually hidden prompt."
+        },
+        {
+          "part": "row",
+          "selector": ".mn-keypad__row",
+          "required": true,
+          "description": "One row of keys (role=\"row\" in grid variants); wraps below md only where the variant allows."
+        },
+        {
+          "part": "column",
+          "selector": ".mn-keypad__column",
+          "required": false,
+          "description": "--keys only: one letter column (role=\"row\", \"C column\"), natural / ♭ / ♯ down it; empty slots are aria-hidden placeholders (data-empty)."
+        },
+        {
+          "part": "key",
+          "selector": ".mn-keypad__key",
+          "required": true,
+          "description": "One answer <button> at keypad-key-size: gridcell in grids, radio in --choices."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-keypad__label",
+          "required": true,
+          "description": "The answer in words or signs; Bravura signs ([data-music=true]) are aria-hidden with their words visually hidden."
+        },
+        {
+          "part": "caption",
+          "selector": ".mn-keypad__caption",
+          "required": false,
+          "description": "Secondary words under the label (\"minor 2nd · augmented unison\"); also the disabled reason line (data-reason)."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-keypad__mark",
+          "required": false,
+          "description": "Result glyph and word after answering (✓ Right, ✗ Your answer, outlined ✓ Answer), or the selected check (data-mark=selected)."
+        },
+        {
+          "part": "kbd",
+          "selector": ".mn-keypad__key > .mn-kbd",
+          "required": false,
+          "description": "Shortcut cap in the key's corner, aria-hidden; the key carries aria-keyshortcuts."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "letters",
+            "accidentals",
+            "interval-size",
+            "interval-number",
+            "keys",
+            "time-class",
+            "choices",
+            "verdict",
+            "interval-name",
+            "chord-quality"
+          ],
+          "required": true,
+          "dom": "Modifier class mn-keypad--<variant> and the group role",
+          "description": "Which kind of answer.",
+          "rules": [
+            "Pick from the Question type.",
+            "Show only the Level's choices."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "Visually hidden span referenced by aria-labelledby on the group",
+          "description": "The prompt the group answers (\"Interval size\")."
+        },
+        {
+          "name": "keys",
+          "type": "list",
+          "required": true,
+          "dom": "One button.mn-keypad__key per entry: id, label, name, caption, kbd, music, column, row",
+          "description": "The answer keys.",
+          "rules": [
+            "A key's accessible name is its visible text (plus visually hidden words for signs or the mode), never a different aria-label.",
+            "--keys: the 15 Keys of one mode as a letter × accidental grid.",
+            "--choices: exactly four written choices."
+          ]
+        },
+        {
+          "name": "results",
+          "type": "list",
+          "required": false,
+          "dom": "data-result on keys after answering",
+          "description": "Per-key result once the Question is judged.",
+          "rules": [
+            "A wrong answer always reveals the right key (revealed)."
+          ]
+        },
+        {
+          "name": "selected",
+          "type": "idref",
+          "required": false,
+          "dom": "aria-pressed=\"true\" (toolbar) or aria-checked/aria-selected (radio, grid) on the chosen key",
+          "description": "Part of a multi-part answer before submit (a letter before its accidental)."
+        },
+        {
+          "name": "answered",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-disabled=\"true\" on keys without a result",
+          "description": "The Question is answered; other keys wait for Next."
+        },
+        {
+          "name": "disabledReason",
+          "type": "string",
+          "required": false,
+          "dom": "p.mn-keypad__caption[data-reason] linked by aria-describedby; every key aria-disabled",
+          "description": "Every key waits, with this reason (\"Choose a letter first\").",
+          "rules": [
+            "--accidentals uses it until a letter is chosen."
+          ]
+        },
+        {
+          "name": "showKbd",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "Renders .mn-kbd caps",
+          "description": "Shortcut caps on keys.",
+          "rules": [
+            "Hidden on touch-only devices and by default in Junior."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "row",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "column",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "key",
+          "property": "min-inline-size",
+          "token": "keypad-key-size"
+        },
+        {
+          "part": "key",
+          "property": "min-block-size",
+          "token": "keypad-key-size"
+        },
+        {
+          "part": "key",
+          "property": "min-inline-size",
+          "token": "button-min-target",
+          "when": "floor"
+        },
+        {
+          "part": "key",
+          "property": "padding",
+          "token": "space-2"
+        },
+        {
+          "part": "key",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "key",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "key",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "key",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "key",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "key",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "key",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "key",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "key",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "key",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "key",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "border",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "key",
+          "property": "outline-width",
+          "token": "border-width-thick",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "key",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "key",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "key",
+          "property": "transform",
+          "token": "press-scale",
+          "when": "active"
+        },
+        {
+          "part": "key",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "aria-pressed=true"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "foreground",
+          "when": "aria-pressed=true"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "font-weight-heavy",
+          "when": "aria-pressed=true"
+        },
+        {
+          "part": "key",
+          "property": "background",
+          "token": "correct",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "key",
+          "property": "color",
+          "token": "correct-foreground",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "key",
+          "property": "background",
+          "token": "incorrect",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "key",
+          "property": "color",
+          "token": "incorrect-foreground",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "key",
+          "property": "border-color",
+          "token": "correct",
+          "when": "data-result=revealed"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "correct",
+          "when": "data-result=revealed"
+        },
+        {
+          "part": "key",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "aria-disabled=true without result"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "font-music",
+          "when": "[data-music=true] sign"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-body-lg-size",
+          "when": "[data-music=true] sign"
+        },
+        {
+          "part": "caption",
+          "property": "font-family",
+          "token": "type-body-sm-family"
+        },
+        {
+          "part": "caption",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "caption",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "caption",
+          "property": "font-weight",
+          "token": "type-body-sm-weight"
+        },
+        {
+          "part": "caption",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": "data-reason=true"
+        },
+        {
+          "part": "mark",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "mark",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "mark",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "kbd",
+          "property": "margin",
+          "token": "space-1"
+        },
+        {
+          "part": "key",
+          "property": "flex-basis",
+          "token": "keypad-key-size",
+          "when": "variant=chord-quality"
+        },
+        {
+          "part": "key",
+          "property": "flex-basis",
+          "token": "keypad-key-size",
+          "when": "variant=interval-name"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "The Question appears",
+          "visual": "Label, caption and shortcut cap on every key; keys never move or resize afterwards."
+        },
+        {
+          "id": "hover",
+          "trigger": "Fine pointer over a key",
+          "visual": "Outline border-width-thick adds weight."
+        },
+        {
+          "id": "focus",
+          "trigger": "Roving focus lands on a key",
+          "visual": "ring at focus-ring-width, focus-ring-offset.",
+          "aria": "One tab stop: tabindex=\"0\" on the focused key, -1 on the rest."
+        },
+        {
+          "id": "pressed",
+          "trigger": "Pointer or key down",
+          "visual": "Compressed by press-scale on motion-fast; activation happens on release, sliding off cancels."
+        },
+        {
+          "id": "selected",
+          "trigger": "First part of a multi-part answer chosen (a letter before its accidental)",
+          "visual": "Heavy foreground boundary, check glyph and bold label.",
+          "aria": "aria-pressed=\"true\" (toolbar), aria-checked (radio), aria-selected (grid)."
+        },
+        {
+          "id": "correct",
+          "trigger": "The chosen key was right",
+          "visual": "correct fill, ✓ and \"Right\".",
+          "aria": "The mark's word joins the key's accessible name."
+        },
+        {
+          "id": "incorrect",
+          "trigger": "The chosen key was wrong",
+          "visual": "incorrect fill, ✗ and \"Your answer\"."
+        },
+        {
+          "id": "revealed",
+          "trigger": "The right key after a wrong answer",
+          "visual": "Heavy correct outline on surface-card, outlined ✓ and \"Answer\"."
+        },
+        {
+          "id": "answered",
+          "trigger": "The Question is judged (other keys)",
+          "visual": "muted-foreground labels; keys wait for Next.",
+          "aria": "aria-disabled=\"true\"."
+        },
+        {
+          "id": "disabled",
+          "trigger": "A precondition is unmet",
+          "visual": "Every key waits; the reason shows under the group.",
+          "aria": "aria-disabled=\"true\" plus aria-describedby to the reason (\"Choose a letter first\")."
+        }
+      ],
+      "knobs": {
+        "junior": "keypad-key-size rises (3.5 → 4.5rem); only the Level's choices; captions on; shortcut caps hidden by default; at most six keys per row; --keys shows one mode with letter columns labelled.",
+        "stand": "keypad-key-size rises (5rem) and labels use the raised type-label-size. With a hands-free route chosen at Trainer start the keypad sits below the plate as the fallback (\"Or answer with buttons\") and needs no touch to move on; Space or Return submits the selected answer and moves on."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard",
+        "piano",
+        "midi",
+        "mic"
+      ],
+      "a11y": [
+        "APG Toolbar (one tab stop, arrows, Home/End), APG Grid (--keys, --time-class: arrows by row and column, Enter chooses) or radio group (--choices).",
+        "Shortcuts (A–G, 1–8, M/D) are scoped to the plate and answer area, never window-level, and can be remapped or turned off (SC 2.1.4); keys expose aria-keyshortcuts.",
+        "Activation on release; sliding off cancels (SC 2.5.2). No drag, swipe, long-press or double-tap.",
+        "Results are glyph + word on the key, a mark on the plate and the feedback sentence; never colour alone. The revealed answer differs from a right answer by outline and the word \"Answer\".",
+        "Ear-training variants (--interval-name, --chord-quality) accept buttons and keyboard only; --interval-name has no letter shortcuts because names collide, and is reached by arrows."
+      ],
+      "usage": {
+        "do": [
+          "Pick the variant from the Question type and show only the Level's choices.",
+          "Keep the keypad as a fallback whenever MIDI, mic or tap is the route.",
+          "For listening Questions put mn-playback above the keypad and show only the Level's Interval names or chord qualities."
+        ],
+        "dont": [
+          "Shuffle, reflow or resize keys after the Question appears.",
+          "Show colour codes on keys.",
+          "Give a key an aria-label different from its visible text."
+        ]
+      },
+      "controllers": [
+        "keypad-answer",
+        "try-question",
+        "answer-shortcuts"
+      ]
+    },
+    {
+      "id": "piano",
+      "name": "On-screen piano",
+      "category": "answer",
+      "summary": "A flat engraved keyboard for answering by key, and for echoing what MIDI or the mic hears. White keys at piano-key-width; black keys derived from it.",
+      "element": "div",
+      "className": "mn-piano",
+      "doc": "components/answer-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-piano",
+          "required": true,
+          "description": "role=\"group\" labelled \"Piano, C4 to B5\" (or \"Piano echo, …: heard G4\"); data-echo when it only echoes."
+        },
+        {
+          "part": "range",
+          "selector": ".mn-piano__range",
+          "required": true,
+          "description": "\"Lower octave\" / \"Higher octave\" mn-buttons (full size) and the visible range in words, aria-live=\"polite\"."
+        },
+        {
+          "part": "keys",
+          "selector": ".mn-piano__keys",
+          "required": true,
+          "description": "The keyboard row: APG toolbar with one tab stop and roving focus (no role when echoing); data-black-tappable=\"false\" when black targets are below the context's button-min-target."
+        },
+        {
+          "part": "key",
+          "selector": ".mn-piano__key",
+          "required": true,
+          "description": "A white key <button> at piano-key-width."
+        },
+        {
+          "part": "key-black",
+          "selector": ".mn-piano__key--black",
+          "required": true,
+          "description": "A black key <button>: one piano-key-width target centred on the join; the drawn key (::before) is 0.6 × piano-key-width and carries focus, Heard and Answer outlines."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-piano__label",
+          "required": false,
+          "description": "Note name at the key's foot (\"C4\", \"F♯/G♭\"); always on for C, on for all with \"Show note names\" or Junior."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-piano__mark",
+          "required": false,
+          "description": "Result or echo band at the key's foot: icon plus \"Heard\", \"Hint\", \"Right\", \"Played\", \"Answer\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "from",
+          "type": "string",
+          "default": "C4",
+          "required": false,
+          "dom": "First key of .mn-piano__keys; range words in .mn-piano__range",
+          "description": "The lowest C shown."
+        },
+        {
+          "name": "octaves",
+          "type": "number",
+          "default": 2,
+          "required": false,
+          "dom": "Keys rendered; octave buttons shift the range",
+          "description": "Octaves wanted; fewer show (with octave buttons) when the row is narrower."
+        },
+        {
+          "name": "showLabels",
+          "type": "boolean",
+          "required": false,
+          "dom": "Renders .mn-piano__label on every key",
+          "description": "Note names on every key.",
+          "rules": [
+            "Defaults on under Junior; C is always named."
+          ]
+        },
+        {
+          "name": "keys",
+          "type": "list",
+          "required": false,
+          "dom": "data-state and data-result on .mn-piano__key, plus .mn-piano__mark",
+          "description": "Per-key states and results, keyed by pitch (\"G4\", \"F#4\")."
+        },
+        {
+          "name": "echo",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-echo=\"true\" on the root; keys take no input; the label says \"Piano echo\"",
+          "description": "Echo only: shows what MIDI or the mic heard.",
+          "rules": [
+            "Forced on under Stand."
+          ]
+        },
+        {
+          "name": "sound",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "Plays a short tone on press",
+          "description": "Audible key press."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "range",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "key",
+          "property": "inline-size",
+          "token": "piano-key-width"
+        },
+        {
+          "part": "key",
+          "property": "block-size",
+          "token": "piano-key-width"
+        },
+        {
+          "part": "key",
+          "property": "padding",
+          "token": "space-2"
+        },
+        {
+          "part": "key",
+          "property": "background",
+          "token": "key-white"
+        },
+        {
+          "part": "key",
+          "property": "color",
+          "token": "key-white-foreground"
+        },
+        {
+          "part": "key",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "key",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "key",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "key",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "key",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "key",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "key",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "key",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "key",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "key",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "key",
+          "property": "transform",
+          "token": "press-scale",
+          "when": "active or data-state=pressed"
+        },
+        {
+          "part": "key-black",
+          "property": "inline-size",
+          "token": "piano-key-width"
+        },
+        {
+          "part": "key-black",
+          "property": "z-index",
+          "token": "layer-raised"
+        },
+        {
+          "part": "key-black",
+          "property": "background",
+          "token": "key-black",
+          "when": "::before"
+        },
+        {
+          "part": "key-black",
+          "property": "color",
+          "token": "key-black-foreground"
+        },
+        {
+          "part": "key-black",
+          "property": "border-radius",
+          "token": "radius-sm",
+          "when": "::before"
+        },
+        {
+          "part": "key-black",
+          "property": "outline-color",
+          "token": "key-black-foreground",
+          "when": "focus-visible ::before"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "listening",
+          "when": "data-state=heard"
+        },
+        {
+          "part": "key",
+          "property": "outline-width",
+          "token": "border-width-thick",
+          "when": "data-state=heard"
+        },
+        {
+          "part": "mark",
+          "property": "background",
+          "token": "highlight",
+          "when": "data-state=hint"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "highlight-foreground",
+          "when": "data-state=hint"
+        },
+        {
+          "part": "mark",
+          "property": "background",
+          "token": "correct",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "correct-foreground",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "mark",
+          "property": "background",
+          "token": "incorrect",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "incorrect-foreground",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "key",
+          "property": "outline-color",
+          "token": "correct",
+          "when": "data-result=revealed"
+        },
+        {
+          "part": "key",
+          "property": "outline-width",
+          "token": "border-width-heavy",
+          "when": "data-result=revealed"
+        },
+        {
+          "part": "mark",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "mark",
+          "property": "padding",
+          "token": "space-1"
+        },
+        {
+          "part": "mark",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Shown",
+          "visual": "White and black engraved keys; labels per setting."
+        },
+        {
+          "id": "focus",
+          "trigger": "Roving focus on a key",
+          "visual": "ring on the key (key-black-foreground outline on the drawn black key).",
+          "aria": "tabindex=\"0\" on one key."
+        },
+        {
+          "id": "pressed",
+          "trigger": "Pointer down or Enter/Space",
+          "visual": "Compressed by press-scale while held; a short tone when sound is on.",
+          "aria": "aria-pressed=\"true\" while held."
+        },
+        {
+          "id": "heard",
+          "trigger": "MIDI note-on or a detected mic pitch",
+          "visual": "listening inset outline at border-width-thick with \"Heard\" in the mark.",
+          "aria": "\"Heard\" joins the key's accessible name; the group label lists heard notes in echo mode."
+        },
+        {
+          "id": "hint",
+          "trigger": "The learner asks for a hint",
+          "visual": "highlight band at the key's foot with a key-black arrow and \"Hint\"."
+        },
+        {
+          "id": "correct",
+          "trigger": "The played key was right",
+          "visual": "correct band with ✓ and \"Right\"."
+        },
+        {
+          "id": "incorrect",
+          "trigger": "The played key was wrong",
+          "visual": "incorrect band with ✗ and \"Played\"."
+        },
+        {
+          "id": "revealed",
+          "trigger": "The right key after a wrong answer",
+          "visual": "Heavy correct outline and \"Answer\".",
+          "aria": "Name reads \"F♯ or G♭ 4, Answer\"."
+        },
+        {
+          "id": "echo",
+          "trigger": "Stand, or MIDI/mic chosen as the route",
+          "visual": "Keys take no touch; marks echo what was heard.",
+          "aria": "No toolbar role; group named \"Piano echo, C4 to B5: heard G4\"."
+        },
+        {
+          "id": "black-untappable",
+          "trigger": "Black targets narrower than the context's button-min-target",
+          "visual": "Black keys take no pointer input; keyboard, MIDI and mic still reach them.",
+          "aria": "data-black-tappable=\"false\"."
+        }
+      ],
+      "knobs": {
+        "junior": "piano-key-width rises to Junior's button-min-target (3.5rem) so every key meets the target; one octave fits a phone; labels on by default; no glissando or slide-to-play.",
+        "stand": "Always an echo, never an answer surface (data-echo forced, because piano-key-width stays below Stand's button-min-target); piano-key-width is not raised, so on narrow screens the range scrolls with the octave buttons rather than shrinking."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard",
+        "midi",
+        "mic"
+      ],
+      "a11y": [
+        "A key's accessible name is its printed label plus visually hidden octave and other spelling (\"F♯ or G♭ 4\"), then the mark's word.",
+        "APG Toolbar: Left/Right by semitone, Home/End to range ends, Enter/Space plays and answers; an optional computer-keyboard piano mapping when turned on in settings.",
+        "Octave buttons are full-size mn-buttons, never data-size=\"sm\".",
+        "Every state has a word in the mark and a glyph; key colours are white and black, never a state."
+      ],
+      "usage": {
+        "do": [
+          "Add the piano only when the Trainer answers by key or echoes MIDI/mic input.",
+          "Keep marked keys in view when the range is narrower than the request."
+        ],
+        "dont": [
+          "Shrink keys to fit more octaves.",
+          "Use the piano as a touch surface under Stand.",
+          "Show state by recolouring keys."
+        ]
+      },
+      "controllers": [
+        "piano-keyboard",
+        "try-question",
+        "answer-shortcuts"
+      ]
+    },
+    {
+      "id": "feedback",
+      "name": "Feedback panel",
+      "category": "feedback",
+      "summary": "What happens after every answer: a mark, a one-word verdict, the musical fact, the right answer after anything wrong, an optional \"Why?\", and Next. Never covers the plate.",
+      "element": "section",
+      "className": "mn-feedback",
+      "doc": "components/answer-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-feedback",
+          "required": true,
+          "description": "Named section (aria-label) with data-result; replaces the answer area below md, sits under it from md."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-feedback > [role='status']",
+          "required": true,
+          "description": "Live region holding mark, verdict, fact and answer, announced once."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-feedback__mark",
+          "required": true,
+          "description": "✓, ✗ or ◐ (partial) at twice icon-size in correct or incorrect."
+        },
+        {
+          "part": "verdict",
+          "selector": ".mn-feedback__verdict",
+          "required": true,
+          "description": "One word or phrase: \"Right\", \"Not this time\", \"3 of 4 right\" (+ \"Hint used\")."
+        },
+        {
+          "part": "fact",
+          "selector": ".mn-feedback__fact",
+          "required": true,
+          "description": "The musical fact in one sentence: \"E to C is a minor 6th up.\""
+        },
+        {
+          "part": "answer",
+          "selector": ".mn-feedback__answer",
+          "required": false,
+          "description": "After anything wrong: \"You chose 5th. It's a 6th.\" Visually hidden under Stand (the plate shows it)."
+        },
+        {
+          "part": "why",
+          "selector": ".mn-feedback__why",
+          "required": false,
+          "description": "An mn-disclosure \"Why?\" with one more sentence and, if useful, a small staff example."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-feedback__actions",
+          "required": true,
+          "description": "\"Next Question\" (primary, Enter/Space/pedal, with kbd cap) and \"Replay\" (secondary)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "result",
+          "type": "enum",
+          "values": [
+            "correct",
+            "incorrect",
+            "partial"
+          ],
+          "required": true,
+          "dom": "data-result on the root; mark glyph",
+          "description": "How the answer went."
+        },
+        {
+          "name": "verdict",
+          "type": "string",
+          "required": true,
+          "dom": "Text of .mn-feedback__verdict",
+          "description": "The verdict word.",
+          "rules": [
+            "Never \"Wrong\"; Junior is warmer (\"Nearly\")."
+          ]
+        },
+        {
+          "name": "fact",
+          "type": "string",
+          "required": true,
+          "dom": "Text of .mn-feedback__fact",
+          "description": "One sentence of musical fact.",
+          "rules": [
+            "Junior: shorter sentence."
+          ]
+        },
+        {
+          "name": "answer",
+          "type": "string",
+          "required": false,
+          "dom": ".mn-feedback__answer",
+          "description": "Your answer and the right one.",
+          "rules": [
+            "Required whenever anything was wrong."
+          ]
+        },
+        {
+          "name": "why",
+          "type": "node",
+          "required": false,
+          "dom": "details.mn-disclosure.mn-feedback__why",
+          "description": "Optional extra explanation."
+        },
+        {
+          "name": "hinted",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-state=\"hinted\"",
+          "description": "A hint was used; adds \"Hint used\" to the verdict."
+        },
+        {
+          "name": "autoAdvance",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "Settings-driven timer before Next",
+          "description": "Optional auto-advance.",
+          "rules": [
+            "Off by default; adjustable or off in settings."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-standard"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter"
+        },
+        {
+          "part": "status",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "mark",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "correct",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "mark",
+          "property": "color",
+          "token": "incorrect",
+          "when": "data-result=incorrect|partial"
+        },
+        {
+          "part": "verdict",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "verdict",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "verdict",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "verdict",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "fact",
+          "property": "font-family",
+          "token": "type-body-lg-family"
+        },
+        {
+          "part": "fact",
+          "property": "font-size",
+          "token": "type-body-lg-size"
+        },
+        {
+          "part": "fact",
+          "property": "line-height",
+          "token": "type-body-lg-line-height"
+        },
+        {
+          "part": "fact",
+          "property": "font-weight",
+          "token": "type-body-lg-weight"
+        },
+        {
+          "part": "answer",
+          "property": "font-family",
+          "token": "type-body-family"
+        },
+        {
+          "part": "answer",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "answer",
+          "property": "line-height",
+          "token": "type-body-line-height"
+        },
+        {
+          "part": "answer",
+          "property": "font-weight",
+          "token": "type-body-weight"
+        },
+        {
+          "part": "why",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "verdict",
+          "property": "font-size",
+          "token": "type-body-size",
+          "when": "knob=stand"
+        },
+        {
+          "part": "fact",
+          "property": "font-size",
+          "token": "type-body-size",
+          "when": "knob=stand"
+        }
+      ],
+      "states": [
+        {
+          "id": "correct",
+          "trigger": "The answer was right",
+          "visual": "✓ mark, \"Right\", the fact; Next focused.",
+          "aria": "role=\"status\" announces verdict and fact once."
+        },
+        {
+          "id": "incorrect",
+          "trigger": "Anything was wrong",
+          "visual": "✗ mark, \"Not this time\", the fact and the answer line; the plate keeps the marks and the ghost of the right note.",
+          "aria": "Announced once; focus on Next."
+        },
+        {
+          "id": "partial",
+          "trigger": "Part of a multi-note answer was right",
+          "visual": "◐ mark, \"3 of 4 right\", fact and answer."
+        },
+        {
+          "id": "hinted",
+          "trigger": "A hint was used",
+          "visual": "\"Hint used\" after the verdict.",
+          "aria": "Part of the status text."
+        }
+      ],
+      "knobs": {
+        "junior": "Shorter fact sentence and a warmer verdict (\"Nearly\"); never \"Wrong\".",
+        "stand": "One large mark with verdict and fact on one line at type-body-size; the right answer is shown on the plate (ghost and note name) and kept visually hidden in the panel; Next answers to pedal keys."
+      },
+      "a11y": [
+        "role=\"status\" region announces verdict and fact once.",
+        "Focus moves to \"Next Question\" so Enter or Space continues.",
+        "Mark shape, verdict word and fact sentence: never colour alone; no red or green panel fill."
+      ],
+      "usage": {
+        "do": [
+          "Render one feedback panel after every answer.",
+          "Always reveal the right answer after a wrong one."
+        ],
+        "dont": [
+          "Cover the plate.",
+          "Shake, flash or fill the screen with incorrect.",
+          "Auto-advance by default."
+        ]
+      },
+      "controllers": [
+        "try-question",
+        "disclosure",
+        "question-playback",
+        "hint-reveal",
+        "fingerboard-answer"
+      ]
+    },
+    {
+      "id": "shortcut-hints",
+      "name": "Shortcut hints",
+      "category": "content",
+      "summary": "The keyboard map for the current Question type: a collapsed disclosure under the answer area listing scoped shortcuts, with a link to remap or turn them off.",
+      "element": "details",
+      "className": "mn-shortcut-hints",
+      "doc": "components/answer-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-shortcut-hints",
+          "required": true,
+          "description": "details.mn-disclosure, collapsed by default."
+        },
+        {
+          "part": "tray",
+          "selector": ".mn-shortcut-hints .mn-tray",
+          "required": true,
+          "description": "The tray holding the list and the remap link."
+        },
+        {
+          "part": "list",
+          "selector": ".mn-shortcut-hints__list",
+          "required": true,
+          "description": "<ul> of shortcuts."
+        },
+        {
+          "part": "item",
+          "selector": ".mn-shortcut-hints__item",
+          "required": true,
+          "description": "Kbd caps then the action: \"A–G note letters\", \"1 ♮ 2 ♯ 3 ♭\", \"↵ Next\", \"H Hint\"."
+        },
+        {
+          "part": "remap",
+          "selector": ".mn-shortcut-hints__remap",
+          "required": true,
+          "description": "Link to settings: \"Change or turn off shortcuts\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "dom": "li.mn-shortcut-hints__item with mn-kbd caps",
+          "description": "Shortcuts for this Question type.",
+          "rules": [
+            "Stand lists only pedal keys (Space, ↵, arrows)."
+          ]
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "open attribute on <details>",
+          "description": "Expanded."
+        }
+      ],
+      "design": [
+        {
+          "part": "tray",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "list",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "item",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "item",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "item",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "remap",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "remap",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "collapsed",
+          "trigger": "Default",
+          "visual": "Summary line only.",
+          "aria": "aria-expanded via native details."
+        },
+        {
+          "id": "expanded",
+          "trigger": "Summary activated",
+          "visual": "The tray lists the scoped shortcuts and the remap link."
+        },
+        {
+          "id": "hidden",
+          "trigger": "Touch-only device, or Junior default",
+          "visual": "Not rendered."
+        }
+      ],
+      "knobs": {
+        "junior": "Hidden by default.",
+        "stand": "Lists only pedal keys (Space, ↵, arrows) and their actions."
+      },
+      "a11y": [
+        "Native details/summary; kbd caps carry visible text.",
+        "Shortcuts listed are the scoped ones the answer region honours; remappable or off (SC 2.1.4)."
+      ],
+      "usage": {
+        "do": [
+          "Show under the answer area on devices with a keyboard.",
+          "Keep the remap link."
+        ],
+        "dont": [
+          "Show on touch-only devices.",
+          "List window-level shortcuts."
+        ]
+      },
+      "controllers": [
+        "answer-shortcuts",
+        "disclosure"
+      ]
+    },
+    {
+      "id": "fingerboard",
+      "name": "String fingerboard",
+      "category": "answer",
+      "summary": "Strings as rows (highest at the top), the open string then each first-position stop; display shows fingerings, answer mode asks where a note is played (pick a stop) with ✓/✗ marks. Violin, cello and guitar.",
+      "element": "div",
+      "className": "mn-fingerboard",
+      "doc": "components/answer-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-fingerboard",
+          "required": true,
+          "description": "Wrapper with data-instrument (violin | cello | guitar) and data-mode (display | answer)."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-fingerboard__label",
+          "required": true,
+          "description": "What the board shows or asks; names the grid."
+        },
+        {
+          "part": "board",
+          "selector": ".mn-fingerboard__board",
+          "required": true,
+          "description": "role=\"grid\" on score; scrolls inside itself when wider than its column (display mode then tabindex=\"0\")."
+        },
+        {
+          "part": "positions",
+          "selector": ".mn-fingerboard__positions",
+          "required": true,
+          "description": "Header row: Open, then the stops in finger-pattern words (Low 1, 1, Low 2 … / Back 1, 1, 2 … Ext 4 / Fret 1 … Fret 5)."
+        },
+        {
+          "part": "string",
+          "selector": ".mn-fingerboard__string",
+          "required": true,
+          "description": "One string as a row with its letter as rowheader; the string is a staff-line rule through every stop."
+        },
+        {
+          "part": "stop",
+          "selector": ".mn-fingerboard__stop",
+          "required": true,
+          "description": "One stop: a gridcell, a <button> in answer mode; data-stop = semitones above the open string; the nut after Open; frets only on guitar."
+        },
+        {
+          "part": "finger",
+          "selector": ".mn-fingerboard__finger",
+          "required": false,
+          "description": "Finger number in an ink disc; the open string a hollow ring with 0."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-fingerboard__mark",
+          "required": false,
+          "description": "Result or echo words with an icon: Right, Your answer, Answer, Heard."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "instrument",
+          "type": "enum",
+          "values": [
+            "violin",
+            "cello",
+            "guitar"
+          ],
+          "required": true,
+          "dom": "data-instrument on the root",
+          "description": "Which board."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "values": [
+            "display",
+            "answer"
+          ],
+          "default": "display",
+          "required": false,
+          "dom": "data-mode on the root; buttons in answer mode",
+          "description": "Show fingerings, or ask for a stop."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "Text of .mn-fingerboard__label (grid aria-labelledby)",
+          "description": "What the board shows or asks."
+        },
+        {
+          "name": "stops",
+          "type": "list",
+          "required": false,
+          "dom": "data-state=\"fingered\" and a finger disc on each stop",
+          "description": "Display: stops to draw, keyed \"<open string>:<semitones>\" (\"A4:2\")."
+        },
+        {
+          "name": "results",
+          "type": "list",
+          "required": false,
+          "dom": "data-result on stops",
+          "description": "Answer results: correct | incorrect | revealed, by stop key."
+        },
+        {
+          "name": "heard",
+          "type": "string",
+          "required": false,
+          "dom": "data-state=\"heard\" on one stop",
+          "description": "Mic echo: the stop heard."
+        },
+        {
+          "name": "showNames",
+          "type": "boolean",
+          "required": false,
+          "dom": "Note names inside stops",
+          "description": "Note names on every stop.",
+          "rules": [
+            "Defaults on under Junior."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "board",
+          "property": "background",
+          "token": "score"
+        },
+        {
+          "part": "board",
+          "property": "color",
+          "token": "score-foreground"
+        },
+        {
+          "part": "board",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "board",
+          "property": "padding",
+          "token": "space-2"
+        },
+        {
+          "part": "stop",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "stop",
+          "property": "border-inline-end-color",
+          "token": "score-foreground",
+          "when": "data-stop=0 (nut)"
+        },
+        {
+          "part": "stop",
+          "property": "border-inline-end-width",
+          "token": "border-width-heavy",
+          "when": "data-stop=0 (nut)"
+        },
+        {
+          "part": "stop",
+          "property": "border-inline-end-color",
+          "token": "staff-line",
+          "when": "guitar frets"
+        },
+        {
+          "part": "stop",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "stop",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "stop",
+          "property": "outline-color",
+          "token": "correct",
+          "when": "data-result=correct|revealed"
+        },
+        {
+          "part": "stop",
+          "property": "outline-color",
+          "token": "incorrect",
+          "when": "data-result=incorrect"
+        },
+        {
+          "part": "stop",
+          "property": "outline-width",
+          "token": "border-width-heavy",
+          "when": "data-result"
+        },
+        {
+          "part": "stop",
+          "property": "outline-color",
+          "token": "listening",
+          "when": "data-state=heard"
+        },
+        {
+          "part": "finger",
+          "property": "background",
+          "token": "score-foreground"
+        },
+        {
+          "part": "finger",
+          "property": "color",
+          "token": "score"
+        },
+        {
+          "part": "finger",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "finger",
+          "property": "background",
+          "token": "correct",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "finger",
+          "property": "color",
+          "token": "correct-foreground",
+          "when": "data-result=correct"
+        },
+        {
+          "part": "mark",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "stop",
+          "property": "background",
+          "token": "staff-line",
+          "when": "::before: the string through the stop"
+        },
+        {
+          "part": "stop",
+          "property": "block-size",
+          "token": "border-width-thick",
+          "when": "::before: the string"
+        },
+        {
+          "part": "string",
+          "property": "grid-template-columns",
+          "token": "button-min-target"
+        }
+      ],
+      "states": [
+        {
+          "id": "fingered",
+          "trigger": "Display: a stop in the fingering",
+          "visual": "Ink disc with the finger number and the note name."
+        },
+        {
+          "id": "heard",
+          "trigger": "Mic heard this stop",
+          "visual": "listening outline and \"Heard\"."
+        },
+        {
+          "id": "correct",
+          "trigger": "The learner picked the right stop",
+          "visual": "Solid correct outline, the disc filled correct, ✓ \"Right\".",
+          "aria": "aria-selected=\"true\"."
+        },
+        {
+          "id": "incorrect",
+          "trigger": "The learner picked a wrong stop",
+          "visual": "Dashed incorrect outline, ✗ \"Your answer\".",
+          "aria": "aria-selected=\"true\"."
+        },
+        {
+          "id": "revealed",
+          "trigger": "After a wrong pick",
+          "visual": "Solid correct outline, ink disc, outlined ✓ \"Answer\"."
+        },
+        {
+          "id": "answered",
+          "trigger": "Any other stop after an answer",
+          "visual": "No change in look.",
+          "aria": "aria-disabled=\"true\" until Next."
+        }
+      ],
+      "knobs": {
+        "junior": "Larger stops via button-min-target; note names on every stop; finger numbers always shown; one string asked at a time.",
+        "stand": "The mic is the route (play the stop); the board echoes the heard stop and stays readable via the larger button-min-target; tapping never required."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard",
+        "mic"
+      ],
+      "a11y": [
+        "APG Grid: one tab stop; arrows move along and across strings, Home/End to the string ends, Enter or Space chooses.",
+        "Each stop's name is its words, visually hidden: \"A string, finger 1: B 4\", then \", fingered\" or the mark's word.",
+        "Results differ by outline style, disc, glyph and word, never colour alone.",
+        "A board wider than its column scrolls inside itself; in display mode it is then a focusable region with the ring outline."
+      ],
+      "usage": {
+        "do": [
+          "Pair an answer-mode board with a plate showing the written note.",
+          "Name the fingering pattern in the feedback fact (\"1st finger, a tone above the open A\")."
+        ],
+        "dont": [
+          "Colour strings or fingers to mean anything.",
+          "Use it for instruments other than violin, cello and guitar without a board definition.",
+          "Answer it with MIDI or the piano."
+        ]
+      },
+      "controllers": [
+        "fingerboard-answer"
+      ]
+    },
+    {
+      "id": "hint",
+      "name": "Hint control",
+      "category": "answer",
+      "summary": "Offers the Level's hint and says before use whether it affects the grade; off / available / shown; a shown hint stays for the Question and marks the plate.",
+      "element": "div",
+      "className": "mn-hint",
+      "doc": "components/answer-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-hint",
+          "required": true,
+          "description": "Wrapper with data-state (off | available | shown) and data-grade (none | counts)."
+        },
+        {
+          "part": "toggle",
+          "selector": ".mn-hint__toggle",
+          "required": true,
+          "description": "mn-button--secondary: \"Show a hint\" with an H cap; aria-expanded; aria-disabled when off or shown."
+        },
+        {
+          "part": "grade",
+          "selector": ".mn-hint__grade",
+          "required": true,
+          "description": "Always visible; the toggle's description: whether the hint changes the grade, or why hints are off."
+        },
+        {
+          "part": "text",
+          "selector": ".mn-hint__text",
+          "required": false,
+          "description": "The hint in one sentence after \"Hint\", on highlight; role=\"status\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "off",
+            "available",
+            "shown"
+          ],
+          "required": true,
+          "dom": "data-state on the root",
+          "description": "Hint availability."
+        },
+        {
+          "name": "grade",
+          "type": "enum",
+          "values": [
+            "none",
+            "counts"
+          ],
+          "required": true,
+          "dom": "data-grade on the root; text of .mn-hint__grade",
+          "description": "Whether using the hint changes the grade."
+        },
+        {
+          "name": "hint",
+          "type": "string",
+          "required": true,
+          "dom": "Text of .mn-hint__text",
+          "description": "The Level's hint in one sentence."
+        },
+        {
+          "name": "offReason",
+          "type": "string",
+          "default": "Hints are off at this Level.",
+          "required": false,
+          "dom": "Text of .mn-hint__grade when off",
+          "description": "Why hints are off."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "grade",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "grade",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "text",
+          "property": "background",
+          "token": "highlight"
+        },
+        {
+          "part": "text",
+          "property": "color",
+          "token": "highlight-foreground"
+        },
+        {
+          "part": "text",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "text",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "text",
+          "property": "padding",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "off",
+          "trigger": "The Level has no hint, or hints are turned off",
+          "visual": "\"No hint\" toggle, disabled; the reason in the grade line.",
+          "aria": "aria-disabled=\"true\"."
+        },
+        {
+          "id": "available",
+          "trigger": "The Level offers a hint",
+          "visual": "\"Show a hint\" with an H cap; the grade line says what it costs.",
+          "aria": "aria-expanded=\"false\"; aria-describedby the grade line."
+        },
+        {
+          "id": "shown",
+          "trigger": "The learner showed the hint",
+          "visual": "\"Hint shown\" (disabled); the hint text on highlight; the plate highlights the target.",
+          "aria": "aria-expanded=\"true\"; the text is a status region."
+        }
+      ],
+      "knobs": {
+        "junior": "Grade line in short words (\"Hints are free at this Level.\"); short hint text.",
+        "stand": "Large toggle; H from a keyboard or remapped pedal; the hint shows on the plate as the highlight, readable at distance."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard"
+      ],
+      "a11y": [
+        "H shows the hint only while the Question owns focus; the shortcut is remappable and can be turned off.",
+        "The grade line is the toggle's description, so the cost is heard before the hint is used.",
+        "The plate's highlight carries an ink arrow and \"Hint\"; the feedback verdict adds \"Hint used\"."
+      ],
+      "usage": {
+        "do": [
+          "Say whether a hint affects the grade before it is used.",
+          "Mark the plate with mn-highlight and the note-mark hint after answering."
+        ],
+        "dont": [
+          "Take a hint back once shown.",
+          "Charge anything other than the stated grade effect.",
+          "Offer a hint at a Level that has none."
+        ]
+      },
+      "controllers": [
+        "hint-reveal"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1771 @@
+{
+  "$description": "Machine-readable specs for the teacher widgets in components/teacher-widgets.md: class switcher, roster, student summary, assignment builder, assignment row, share code and results table. Types: preview/spec-types.ts (ComponentSpecs). Tokens are named without the --mn- prefix.",
+  "family": "teacher-widgets",
+  "components": [
+    {
+      "id": "class-switcher",
+      "name": "Class switcher",
+      "category": "teacher",
+      "summary": "Chooses the class in the teacher app bar: an mn-menu button showing \"Class 4B · 14 students\" whose items are menuitemradio classes, then \"New class…\" and \"Manage classes\". One class still renders as a menu.",
+      "element": "div",
+      "className": "mn-class-switcher",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-class-switcher",
+          "required": true,
+          "description": "mn-menu wrapper; the trigger is the menu button labelled \"Choose a class\"."
+        },
+        {
+          "part": "name",
+          "selector": ".mn-class-switcher [data-part='name']",
+          "required": true,
+          "description": "Current class name in bold."
+        },
+        {
+          "part": "count",
+          "selector": ".mn-class-switcher [data-part='count']",
+          "required": true,
+          "description": "\" · 14 students\" at regular weight."
+        },
+        {
+          "part": "menu",
+          "selector": ".mn-class-switcher > .mn-menu",
+          "required": true,
+          "description": "The menu: menuitemradio per class (check icon and bold name on the current), a separator, \"New class…\", \"Manage classes\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "current",
+          "type": "idref",
+          "required": true,
+          "dom": "aria-checked=\"true\" on the current class's menuitemradio; trigger text",
+          "description": "The active class."
+        },
+        {
+          "name": "classes",
+          "type": "list",
+          "required": true,
+          "dom": "One menuitemradio per class",
+          "description": "The teacher's classes with student counts."
+        }
+      ],
+      "design": [
+        {
+          "part": "name",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "count",
+          "property": "font-weight",
+          "token": "font-weight-regular"
+        },
+        {
+          "part": "menu",
+          "property": "inset-block-start",
+          "token": "space-1"
+        },
+        {
+          "part": "menu",
+          "property": "z-index",
+          "token": "layer-dropdown"
+        },
+        {
+          "part": "menu",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "item aria-checked=true"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Default",
+          "visual": "Trigger shows the current class and count.",
+          "aria": "aria-expanded=\"false\" on the trigger."
+        },
+        {
+          "id": "open",
+          "trigger": "Trigger activated (click, Enter, Space, Down)",
+          "visual": "Menu below the trigger; focus on the current class.",
+          "aria": "aria-expanded=\"true\"; APG Menu Button."
+        },
+        {
+          "id": "switched",
+          "trigger": "A class item chosen",
+          "visual": "Menu closes; the page reloads for that class; trigger updates.",
+          "aria": "aria-checked moves; focus returns to the trigger."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used (teacher pages are never Junior).",
+        "stand": "Not used (teacher pages are never Stand)."
+      },
+      "a11y": [
+        "APG Menu Button: menuitemradio with aria-checked; Escape closes and returns focus.",
+        "Current class shown by check icon and bold name, not colour."
+      ],
+      "usage": {
+        "do": [
+          "Keep \"New class…\" reachable even with one class."
+        ],
+        "dont": [
+          "Replace with a select.",
+          "Show other teachers' classes."
+        ]
+      },
+      "controllers": [
+        "menu-button"
+      ]
+    },
+    {
+      "id": "roster",
+      "name": "Roster",
+      "category": "teacher",
+      "summary": "The class list: a toolbar (search, status filter chips, \"Add students\" with the share code) and a compact table with one row per student, last activity and current assignment status. Sorts by name, last active or status only; never by grade.",
+      "element": "div",
+      "className": "mn-roster",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-roster",
+          "required": true,
+          "description": "Wrapper; aria-busy while loading; inside a data-density=\"compact\" region."
+        },
+        {
+          "part": "toolbar",
+          "selector": ".mn-roster__toolbar",
+          "required": true,
+          "description": "Search field, filter chip group (\"Not started · In progress · Done · Past due date\"), \"Add students\" button (aria-expanded) revealing the share code."
+        },
+        {
+          "part": "chips",
+          "selector": ".mn-roster__toolbar [data-part='chips']",
+          "required": true,
+          "description": "Toggle chips (aria-pressed)."
+        },
+        {
+          "part": "sort",
+          "selector": ".mn-roster th [data-part='sort']",
+          "required": true,
+          "description": "Sort buttons in the name, last active and status headers; the header has aria-sort."
+        },
+        {
+          "part": "student",
+          "selector": ".mn-roster__student",
+          "required": true,
+          "description": "mn-avatar initials and name, linking to the student detail."
+        },
+        {
+          "part": "activity",
+          "selector": ".mn-roster__activity",
+          "required": true,
+          "description": "\"Last practised Tuesday\", \"3 days this week\"."
+        },
+        {
+          "part": "assignment",
+          "selector": ".mn-roster__assignment",
+          "required": true,
+          "description": "Current assignment status as an mn-badge with words, plus \"2 of 3 Tries\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "students",
+          "type": "list",
+          "required": true,
+          "dom": "One table row per student",
+          "description": "The class."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": true,
+          "dom": "Table caption (visually hidden) and region name",
+          "description": "The class name."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "required": false,
+          "dom": "Value of the search input",
+          "description": "Name search."
+        },
+        {
+          "name": "filters",
+          "type": "list",
+          "required": false,
+          "dom": "aria-pressed=\"true\" on chips",
+          "description": "Status filters.",
+          "rules": [
+            "Values: not-started, in-progress, done, past-due."
+          ]
+        },
+        {
+          "name": "sort",
+          "type": "enum",
+          "values": [
+            "name",
+            "active",
+            "status"
+          ],
+          "default": "name",
+          "required": false,
+          "dom": "aria-sort=\"ascending\" on the sorted header",
+          "description": "Sort key.",
+          "rules": [
+            "Never grade, accuracy or practice time."
+          ]
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "populated",
+            "filtered-empty",
+            "empty",
+            "loading",
+            "error",
+            "offline"
+          ],
+          "default": "populated",
+          "required": false,
+          "dom": "Rendered branch; aria-busy while loading",
+          "description": "Data state."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "toolbar",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "chips",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "sort",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "sort",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "sort",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "sort",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "sort",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "student",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "student",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "student",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "student",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thick",
+          "when": "hover"
+        },
+        {
+          "part": "student",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "student",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "populated",
+          "trigger": "Students loaded",
+          "visual": "Toolbar and table."
+        },
+        {
+          "id": "filtered-empty",
+          "trigger": "Filters match nobody",
+          "visual": "\"No students match 'Not started'. Clear filters.\"",
+          "aria": "role=\"status\"."
+        },
+        {
+          "id": "empty",
+          "trigger": "No students yet",
+          "visual": "mn-empty-state with the class code.",
+          "aria": "role=\"status\"."
+        },
+        {
+          "id": "loading",
+          "trigger": "Fetching",
+          "visual": "Skeleton rows; \"Loading the roster…\".",
+          "aria": "aria-busy=\"true\"."
+        },
+        {
+          "id": "error",
+          "trigger": "Load failed",
+          "visual": "Destructive alert with Try again.",
+          "aria": "role=\"alert\"."
+        },
+        {
+          "id": "offline",
+          "trigger": "No connection",
+          "visual": "Status alert \"You're offline.\"; Add students disabled with its reason.",
+          "aria": "role=\"status\"; aria-disabled on Add students."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used (teacher pages are never Junior).",
+        "stand": "Not used (teacher pages are never Stand)."
+      },
+      "a11y": [
+        "Table with scope=\"col\" headers and aria-sort; scroll region is focusable and named.",
+        "Status badges carry words and icons; never colour alone.",
+        "Compact density keeps every target at or above control-size-sm."
+      ],
+      "usage": {
+        "do": [
+          "Default to name order.",
+          "Offer filters by status."
+        ],
+        "dont": [
+          "Sort or rank by grade, accuracy or practice time.",
+          "Use words like \"failing\" or \"behind\"."
+        ]
+      },
+      "controllers": [
+        "list-query",
+        "share-code-copy",
+        "menu-button"
+      ]
+    },
+    {
+      "id": "student-summary",
+      "name": "Student summary",
+      "category": "teacher",
+      "summary": "The head of a student detail page: name as h1, read-only practice week and minutes, the student's own Trainers and review items, and the teacher's private note. Comparisons are with the student's own past only.",
+      "element": "section",
+      "className": "mn-student-summary",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-student-summary",
+          "required": true,
+          "description": "Named section on surface-panel."
+        },
+        {
+          "part": "name",
+          "selector": ".mn-student-summary__name",
+          "required": true,
+          "description": "Avatar and name as the page heading, and the class."
+        },
+        {
+          "part": "activity",
+          "selector": ".mn-student-summary__activity",
+          "required": true,
+          "description": "An mn-practice-week (data-readonly) plus \"42 minutes this week\"."
+        },
+        {
+          "part": "focus",
+          "selector": ".mn-student-summary__focus",
+          "required": true,
+          "description": "Trainers at a glance (Level and best grade with the student's own past) and \"Worth a review\" items."
+        },
+        {
+          "part": "highlight",
+          "selector": ".mn-student-summary__focus [data-part='highlight']",
+          "required": false,
+          "description": "Review item words on a highlight fill with a key-black arrow."
+        },
+        {
+          "part": "note",
+          "selector": ".mn-student-summary__note",
+          "required": true,
+          "description": "The teacher's private note: an mn-textarea with \"Only you can see this\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "student",
+          "type": "node",
+          "required": true,
+          "dom": "Section content",
+          "description": "The student: name, class, week, Trainers, review items, note."
+        },
+        {
+          "name": "headingLevel",
+          "type": "enum",
+          "values": [
+            "h1",
+            "h2",
+            "h3"
+          ],
+          "default": "h1",
+          "required": false,
+          "dom": "Heading element of the name",
+          "description": "h1 on the student detail page."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "dom": "Textarea value, aria-describedby the privacy hint",
+          "description": "The teacher's private note."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "root",
+          "property": "grid-template-columns",
+          "token": "overlay-sheet-width"
+        },
+        {
+          "part": "name",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "name",
+          "property": "font-family",
+          "token": "type-heading-lg-family"
+        },
+        {
+          "part": "name",
+          "property": "font-size",
+          "token": "type-heading-lg-size"
+        },
+        {
+          "part": "name",
+          "property": "line-height",
+          "token": "type-heading-lg-line-height"
+        },
+        {
+          "part": "name",
+          "property": "font-weight",
+          "token": "type-heading-lg-weight"
+        },
+        {
+          "part": "activity",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "focus",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "focus",
+          "property": "font-family",
+          "token": "type-label-family",
+          "when": "[data-part=title]"
+        },
+        {
+          "part": "highlight",
+          "property": "background",
+          "token": "highlight"
+        },
+        {
+          "part": "highlight",
+          "property": "color",
+          "token": "highlight-foreground"
+        },
+        {
+          "part": "highlight",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "highlight",
+          "property": "padding",
+          "token": "space-1"
+        },
+        {
+          "part": "note",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Loaded",
+          "visual": "Name, week, Trainers, review items and note."
+        },
+        {
+          "id": "editing-note",
+          "trigger": "Note textarea focused",
+          "visual": "Standard textarea focus ring; saved with the page.",
+          "aria": "Hint \"Only you can see this\" via aria-describedby."
+        },
+        {
+          "id": "no-review",
+          "trigger": "No review items",
+          "visual": "\"Worth a review\" list omitted."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "Name is the page h1.",
+        "Review items carry words and an arrow, not only the highlight fill."
+      ],
+      "usage": {
+        "do": [
+          "Compare the student with their own past (\"best C in March, A now\")."
+        ],
+        "dont": [
+          "Show other students' data or a class rank."
+        ]
+      },
+      "controllers": [
+        "practice-week"
+      ]
+    },
+    {
+      "id": "assignment-builder",
+      "name": "Assignment builder",
+      "category": "teacher",
+      "summary": "Set practice for a class or chosen students: Trainer, Level or custom set, settings (Tries, pass mark, timing, input routes), recipients, optional due date, a live example Question and a sticky summary tray with Save draft and Send.",
+      "element": "form",
+      "className": "mn-assignment-builder",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-assignment-builder",
+          "required": true,
+          "description": "<form> named by a visually hidden heading; aria-busy while sending."
+        },
+        {
+          "part": "trainer",
+          "selector": ".mn-assignment-builder__trainer",
+          "required": true,
+          "description": "mn-field with an mn-select of Trainers."
+        },
+        {
+          "part": "level",
+          "selector": ".mn-assignment-builder__level",
+          "required": true,
+          "description": "An mn-level-picker (or \"Custom set\" chip groups); aria-invalid with an inline error when nothing is chosen."
+        },
+        {
+          "part": "settings",
+          "selector": ".mn-assignment-builder__settings",
+          "required": true,
+          "description": "Fieldset: Tries required (mn-number-stepper 1–10), pass mark (optional grade), timing switch (off), input routes (checkboxes; Buttons always on and disabled with a hint)."
+        },
+        {
+          "part": "routes",
+          "selector": ".mn-assignment-builder [data-part='routes']",
+          "required": true,
+          "description": "Input routes fieldset."
+        },
+        {
+          "part": "recipients",
+          "selector": ".mn-assignment-builder__recipients",
+          "required": true,
+          "description": "\"Whole class\" or \"Chosen students\" radios; Choose students opens a sheet."
+        },
+        {
+          "part": "due",
+          "selector": ".mn-assignment-builder__due",
+          "required": false,
+          "description": "Optional due date with \"Students can still practise after the date\"."
+        },
+        {
+          "part": "preview",
+          "selector": ".mn-assignment-builder [data-part='preview']",
+          "required": false,
+          "description": "One sample Question plate from the chosen Level, \"(example Question)\"."
+        },
+        {
+          "part": "summary",
+          "selector": ".mn-assignment-builder__summary",
+          "required": true,
+          "description": "mn-tray docked to the bottom (data-sticky) with the assignment in one sentence, aria-live=\"polite\"."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-assignment-builder__actions",
+          "required": true,
+          "description": "\"Save draft\" and primary \"Send assignment\" (type=submit)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "trainer",
+          "type": "idref",
+          "required": true,
+          "dom": "select value",
+          "description": "The Trainer."
+        },
+        {
+          "name": "level",
+          "type": "idref",
+          "required": true,
+          "dom": "Checked level-picker radio, or the custom set",
+          "description": "The Level or custom set.",
+          "rules": [
+            "Required: \"Choose at least one Level or a custom set\"."
+          ]
+        },
+        {
+          "name": "tries",
+          "type": "number",
+          "default": 3,
+          "required": false,
+          "dom": "spinbutton aria-valuenow",
+          "description": "Tries required (1–10)."
+        },
+        {
+          "name": "passMark",
+          "type": "enum",
+          "values": [
+            "none",
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "default": "none",
+          "required": false,
+          "dom": "select value",
+          "description": "Minimum grade, optional."
+        },
+        {
+          "name": "timingCounts",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "role=\"switch\" aria-checked",
+          "description": "Timing counts toward the grade."
+        },
+        {
+          "name": "routes",
+          "type": "list",
+          "required": false,
+          "dom": "Checked route checkboxes",
+          "description": "Allowed input routes.",
+          "rules": [
+            "buttons is always allowed."
+          ]
+        },
+        {
+          "name": "recipients",
+          "type": "enum",
+          "values": [
+            "whole-class",
+            "chosen"
+          ],
+          "default": "whole-class",
+          "required": false,
+          "dom": "Checked radio",
+          "description": "Who gets it."
+        },
+        {
+          "name": "due",
+          "type": "string",
+          "required": false,
+          "dom": "Date input value",
+          "description": "Optional due date."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "new",
+            "editing",
+            "invalid",
+            "sending",
+            "sent",
+            "failed"
+          ],
+          "default": "new",
+          "required": false,
+          "dom": "Rendered state; aria-busy while sending",
+          "description": "Form state."
+        },
+        {
+          "name": "docked",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "data-sticky=\"true\" on the summary tray",
+          "description": "Dock the summary tray."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "trainer",
+          "property": "max-inline-size",
+          "token": "overlay-dialog-width"
+        },
+        {
+          "part": "due",
+          "property": "max-inline-size",
+          "token": "overlay-dialog-width"
+        },
+        {
+          "part": "level",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "level",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "aria-invalid=true (options)"
+        },
+        {
+          "part": "settings",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "settings",
+          "property": "grid-template-columns",
+          "token": "overlay-popover-width"
+        },
+        {
+          "part": "routes",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "recipients",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "preview",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "preview",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "summary",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "summary",
+          "property": "z-index",
+          "token": "layer-raised",
+          "when": "data-sticky=true"
+        },
+        {
+          "part": "summary",
+          "property": "box-shadow",
+          "token": "elevation-raised",
+          "when": "data-sticky=true"
+        },
+        {
+          "part": "summary",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "label"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "new",
+          "trigger": "Opened",
+          "visual": "Defaults; summary sentence updates as fields change.",
+          "aria": "Summary is aria-live=\"polite\"."
+        },
+        {
+          "id": "editing",
+          "trigger": "Editing a draft or a sent assignment",
+          "visual": "Status alert \"Editing a sent assignment\" when applicable.",
+          "aria": "role=\"status\"."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Send with a missing Level",
+          "visual": "Inline field error \"Choose at least one Level or a custom set\"; focus to the first invalid field.",
+          "aria": "aria-invalid=\"true\" and the error linked by aria-describedby."
+        },
+        {
+          "id": "sending",
+          "trigger": "Send pressed",
+          "visual": "Send shows busy; nothing else dims.",
+          "aria": "aria-busy=\"true\" on the form and the button."
+        },
+        {
+          "id": "sent",
+          "trigger": "Server confirms",
+          "visual": "Toast \"Assignment sent to 14 students.\" with Undo.",
+          "aria": "Toast role=\"status\"."
+        },
+        {
+          "id": "failed",
+          "trigger": "Send failed",
+          "visual": "Destructive alert; nothing sent; form keeps values.",
+          "aria": "role=\"alert\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "Native form controls with visible labels and hints; errors in words.",
+        "No drag-and-drop ordering.",
+        "Summary tray never covers the focused field."
+      ],
+      "usage": {
+        "do": [
+          "Say the assignment in one sentence in the tray.",
+          "Keep Buttons always allowed."
+        ],
+        "dont": [
+          "Require a due date.",
+          "Count timing by default."
+        ]
+      },
+      "controllers": [
+        "assignment-builder",
+        "level-picker"
+      ]
+    },
+    {
+      "id": "assignment-row",
+      "name": "Assignment row",
+      "category": "teacher",
+      "summary": "One assignment in a list (teacher's assignments, a student's detail, the learner's home): title, due, progress and status. The whole row opens the assignment's results.",
+      "element": "li",
+      "className": "mn-assignment-row",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-assignment-row",
+          "required": true,
+          "description": "li.mn-list-row."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-assignment-row__title",
+          "required": true,
+          "description": "Link \"Intervals · Level 2 · 3 Tries\" stretched over the row."
+        },
+        {
+          "part": "due",
+          "selector": ".mn-assignment-row__due",
+          "required": true,
+          "description": "\"Due Fri 21 Nov\" or \"No due date\"; learners see \"Due Friday\"."
+        },
+        {
+          "part": "progress",
+          "selector": ".mn-assignment-row__progress",
+          "required": true,
+          "description": "An mn-progress with words: teacher \"9 of 14 students done\", learner \"2 of 3 Tries\"."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-assignment-row__status",
+          "required": true,
+          "description": "mn-badge: \"Draft\" outline, \"Sent\" info, \"Done\" success, \"Past due date\" warning (teacher pages only)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "assignment",
+          "type": "node",
+          "required": true,
+          "dom": "Row content",
+          "description": "The assignment."
+        },
+        {
+          "name": "audience",
+          "type": "enum",
+          "values": [
+            "teacher",
+            "learner"
+          ],
+          "default": "teacher",
+          "required": false,
+          "dom": "Which words and progress are shown",
+          "description": "Teacher or learner view.",
+          "rules": [
+            "Learners never see \"late\" or \"Past due date\"."
+          ]
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "href of the title link",
+          "description": "The assignment's results."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "values": [
+            "draft",
+            "sent",
+            "done",
+            "past-due"
+          ],
+          "required": false,
+          "dom": "data-tone on the badge",
+          "description": "Assignment status."
+        }
+      ],
+      "design": [
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "title",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thick",
+          "when": "hover"
+        },
+        {
+          "part": "title",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "title",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "progress",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "progress",
+          "property": "min-inline-size",
+          "token": "overlay-tooltip-width"
+        },
+        {
+          "part": "progress",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "progress",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        }
+      ],
+      "states": [
+        {
+          "id": "draft",
+          "trigger": "Saved, not sent",
+          "visual": "Outline badge \"Draft\"."
+        },
+        {
+          "id": "sent",
+          "trigger": "Sent",
+          "visual": "Info badge \"Sent\"."
+        },
+        {
+          "id": "done",
+          "trigger": "All recipients done (or the learner's Tries done)",
+          "visual": "Success badge \"Done\"."
+        },
+        {
+          "id": "past-due",
+          "trigger": "Teacher view after the due date",
+          "visual": "Warning badge \"Past due date\"."
+        },
+        {
+          "id": "focus",
+          "trigger": "Link focused",
+          "visual": "ring around the row."
+        }
+      ],
+      "knobs": {
+        "junior": "Learner view uses friendly due words.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "Progress is role=\"progressbar\" with words in aria-valuetext.",
+        "Badges have words; neutral status words only."
+      ],
+      "usage": {
+        "do": [
+          "Use neutral words."
+        ],
+        "dont": [
+          "Say \"late\" to learners."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "share-code",
+      "name": "Share code",
+      "category": "teacher",
+      "summary": "How students join a class or open an assignment: six unambiguous letters in code type, spaced for reading aloud, also a link, with a copy button and a \"Copied\" status.",
+      "element": "div",
+      "className": "mn-share-code",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-share-code",
+          "required": true,
+          "description": "Wrapper with a field label (\"Class code\")."
+        },
+        {
+          "part": "code",
+          "selector": ".mn-share-code__code",
+          "required": true,
+          "description": "Link showing \"KXP RMV\" in code type."
+        },
+        {
+          "part": "copy",
+          "selector": ".mn-share-code__copy",
+          "required": true,
+          "description": "mn-icon-button \"Copy class code\"."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-share-code > [data-part='status']",
+          "required": true,
+          "description": "role=\"status\": \"Copied\" after copying."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "code",
+          "type": "string",
+          "required": true,
+          "dom": "Link text (spaced 3+3) and href",
+          "description": "The six-letter code.",
+          "rules": [
+            "No I, L, O, 0 or 1."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "Class code",
+          "required": false,
+          "dom": "Field label and the copy button's aria-label \"Copy <label>\"",
+          "description": "What the code is for."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "code",
+          "property": "font-family",
+          "token": "type-code-family"
+        },
+        {
+          "part": "code",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "code",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "code",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "code",
+          "property": "letter-spacing",
+          "token": "space-1"
+        },
+        {
+          "part": "code",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "code",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "code",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "copy",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "status",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        }
+      ],
+      "states": [
+        {
+          "id": "idle",
+          "trigger": "Default",
+          "visual": "Code and copy icon."
+        },
+        {
+          "id": "copied",
+          "trigger": "Copy pressed",
+          "visual": "Check icon and \"Copied\".",
+          "aria": "role=\"status\" announces \"Copied\"."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "The copy button has a text name; the result is announced in words."
+      ],
+      "usage": {
+        "do": [
+          "Space the code for reading aloud."
+        ],
+        "dont": [
+          "Use confusable letters."
+        ]
+      },
+      "controllers": [
+        "share-code-copy"
+      ]
+    },
+    {
+      "id": "results-table",
+      "name": "Results table",
+      "category": "teacher",
+      "summary": "Results for one assignment or one class across assignments: filters, a compact table with students as rows (alphabetical) and assignments or Tries as columns, best grade + Tries + status in each cell, status counts per column, and CSV export.",
+      "element": "div",
+      "className": "mn-results-table",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-results-table",
+          "required": true,
+          "description": "Wrapper; aria-busy while loading."
+        },
+        {
+          "part": "filter",
+          "selector": ".mn-results-table__filter",
+          "required": true,
+          "description": "Trainer, assignment, date range and student status selects."
+        },
+        {
+          "part": "sort",
+          "selector": ".mn-results-table th [data-part='sort']",
+          "required": true,
+          "description": "Sort by student name, or by status per column; header has aria-sort."
+        },
+        {
+          "part": "cell",
+          "selector": ".mn-results-table__cell",
+          "required": true,
+          "description": "Cell with data-state (status)."
+        },
+        {
+          "part": "drill",
+          "selector": ".mn-results-table__drill",
+          "required": true,
+          "description": "Link in each cell: best mn-grade, \"2 of 3 Tries\" and the status word; opens the student's Attempts."
+        },
+        {
+          "part": "export",
+          "selector": ".mn-results-table__export",
+          "required": true,
+          "description": "\"Download CSV\" and \"Print\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "rows",
+          "type": "list",
+          "required": true,
+          "dom": "Table rows, students scope=\"row\"",
+          "description": "Students, alphabetical by default."
+        },
+        {
+          "name": "columns",
+          "type": "list",
+          "required": true,
+          "dom": "Column headers scope=\"col\"",
+          "description": "Assignments or Tries."
+        },
+        {
+          "name": "sort",
+          "type": "enum",
+          "values": [
+            "name",
+            "status"
+          ],
+          "default": "name",
+          "required": false,
+          "dom": "aria-sort on the sorted header",
+          "description": "Sort key.",
+          "rules": [
+            "No sort by grade."
+          ]
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "ready",
+            "empty",
+            "loading",
+            "error",
+            "exporting"
+          ],
+          "default": "ready",
+          "required": false,
+          "dom": "Rendered branch",
+          "description": "Data state."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "filter",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "export",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "sort",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "sort",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "drill",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "drill",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "drill",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "drill",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "drill",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "cell",
+          "property": "font-size",
+          "token": "type-body-sm-size",
+          "when": "tfoot summaries"
+        }
+      ],
+      "states": [
+        {
+          "id": "ready",
+          "trigger": "Loaded",
+          "visual": "Table with column status counts (\"9 done · 3 in progress · 2 not started\")."
+        },
+        {
+          "id": "empty",
+          "trigger": "No results yet",
+          "visual": "Empty state with \"Set an assignment\".",
+          "aria": "role=\"status\"."
+        },
+        {
+          "id": "loading",
+          "trigger": "Fetching",
+          "visual": "Skeleton rows.",
+          "aria": "aria-busy=\"true\"."
+        },
+        {
+          "id": "error",
+          "trigger": "Load failed",
+          "visual": "Destructive alert with Try again.",
+          "aria": "role=\"alert\"."
+        },
+        {
+          "id": "exporting",
+          "trigger": "Download CSV pressed",
+          "visual": "Button busy.",
+          "aria": "aria-busy=\"true\" on the button."
+        },
+        {
+          "id": "not-started-cell",
+          "trigger": "A student has not started",
+          "visual": "\"Not started\" in words; never implies failure."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "Column headers scope=\"col\", student names scope=\"row\"; the table sits in a focusable, named scroll region on narrow screens.",
+        "Grades in foreground, no grade colours; statuses in words."
+      ],
+      "usage": {
+        "do": [
+          "Summarise columns as status counts."
+        ],
+        "dont": [
+          "Show a class average ranked against students.",
+          "Sort by grade."
+        ]
+      },
+      "controllers": [
+        "list-query"
+      ]
+    },
+    {
+      "id": "attempt-comment",
+      "name": "Attempt comment",
+      "category": "teacher",
+      "summary": "A teacher marks one bar of a learner's Attempt (highlight plus an ink arrow and \"Bar 2\" label) and writes one plain sentence; the learner sees it on that Attempt and, until opened, on Home (G-23).",
+      "element": "section",
+      "className": "mn-attempt-comment",
+      "doc": "components/teacher-widgets.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-attempt-comment",
+          "required": true,
+          "description": "Section named by its title; data-mode edit | view, data-state."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-attempt-comment [data-part='title']",
+          "required": false,
+          "description": "\"Comment for Maya\" (teacher) or \"Your teacher's comment\" (learner)."
+        },
+        {
+          "part": "plate",
+          "selector": ".mn-attempt-comment__plate",
+          "required": false,
+          "description": "The Attempt's mn-staff with the marked bar's mn-highlight, ink arrow and label; absent in the summary variant."
+        },
+        {
+          "part": "bar",
+          "selector": ".mn-attempt-comment__bar",
+          "required": false,
+          "description": "Teacher: chip radio group \"Mark a bar\": Bar 1, Bar 2…, No bar."
+        },
+        {
+          "part": "text",
+          "selector": ".mn-attempt-comment__text",
+          "required": true,
+          "description": "Teacher: mn-textarea with a live count; learner: a blockquote (summary: a q)."
+        },
+        {
+          "part": "count",
+          "selector": ".mn-attempt-comment__text [data-part='count']",
+          "required": false,
+          "description": "\"212 characters left\"."
+        },
+        {
+          "part": "author",
+          "selector": ".mn-attempt-comment__author",
+          "required": false,
+          "description": "\"Ms Rivera · Tue 14 Oct\"."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-attempt-comment__actions",
+          "required": false,
+          "description": "Teacher: \"Save comment\", \"Delete comment\"; after saving, \"Edit comment\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "mode",
+          "type": "enum",
+          "values": [
+            "edit",
+            "view"
+          ],
+          "default": "edit",
+          "required": false,
+          "dom": "data-mode",
+          "description": "Teacher editing or the saved/learner view."
+        },
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "full",
+            "summary"
+          ],
+          "default": "full",
+          "required": false,
+          "dom": "class mn-attempt-comment--summary",
+          "description": "Summary: one line on the learner's Home and assignment detail with a link to the Attempt."
+        },
+        {
+          "name": "bar",
+          "type": "number",
+          "required": false,
+          "dom": "Staff highlight on that bar; the plate description names it",
+          "description": "The marked bar (1-based in words); none for \"No bar\"."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-attempt-comment__text",
+          "description": "One plain sentence, at most 280 characters.",
+          "rules": [
+            "Plain text, no rich text or emoji",
+            "Names the musical fact and what to do",
+            "No grades or comparisons"
+          ]
+        },
+        {
+          "name": "author",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-attempt-comment__author",
+          "description": "Teacher name."
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-attempt-comment__author time",
+          "description": "When written."
+        },
+        {
+          "name": "state",
+          "type": "enum",
+          "values": [
+            "empty",
+            "editing",
+            "invalid",
+            "saving",
+            "saved",
+            "failed",
+            "unread",
+            "read"
+          ],
+          "default": "empty",
+          "required": false,
+          "dom": "data-state",
+          "description": "Editing and learner states."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "bar",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "text",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "mode=view"
+        },
+        {
+          "part": "text",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "mode=view"
+        },
+        {
+          "part": "text",
+          "property": "font-size",
+          "token": "type-body-lg-size",
+          "when": "mode=view"
+        },
+        {
+          "part": "text",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "count",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "author",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "author",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "space-3",
+          "when": "variant=summary"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "No comment yet",
+          "visual": "\"No comment yet. Mark a bar, then write one sentence.\"; plate unmarked."
+        },
+        {
+          "id": "editing",
+          "trigger": "The teacher marks a bar or types",
+          "visual": "Highlight, ink arrow and \"Bar 2\" on the chosen bar; live count."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Save with nothing or over 280 characters",
+          "visual": "\"Write a comment of up to 280 characters.\" beside the textarea.",
+          "aria": "aria-invalid on the textarea."
+        },
+        {
+          "id": "saving",
+          "trigger": "Save",
+          "visual": "Spinner in \"Save comment\".",
+          "aria": "aria-busy on the widget."
+        },
+        {
+          "id": "saved",
+          "trigger": "Saved",
+          "visual": "The comment as a quote with author and date; \"Edit comment\".",
+          "aria": "status: \"Comment saved. Maya will see it on this Attempt and on her Home.\""
+        },
+        {
+          "id": "failed",
+          "trigger": "Save failed",
+          "visual": "Alert \"The comment wasn't saved.\"; the words stay.",
+          "aria": "role=\"alert\"."
+        },
+        {
+          "id": "unread",
+          "trigger": "Learner has not opened it",
+          "visual": "Summary with an mn-badge \"New comment\" in words."
+        },
+        {
+          "id": "read",
+          "trigger": "Learner opened the Attempt",
+          "visual": "The comment on the Attempt; no Home summary."
+        }
+      ],
+      "knobs": {
+        "junior": "Learner view: the comment in full on Home with the bar named in words; note names on the plate.",
+        "stand": "Not shown on Try screens; the Attempt detail keeps standard size."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard"
+      ],
+      "a11y": [
+        "Bar chips are a radio group with roving tabindex and arrow keys.",
+        "The marked bar has an ink arrow and label as well as the highlight; the staff description names the marked bar.",
+        "The count is linked to the textarea by aria-describedby."
+      ],
+      "usage": {
+        "do": [
+          "Mark at most one bar and write one sentence naming the fact and what to do.",
+          "Show unread comments on the learner's Home until opened."
+        ],
+        "dont": [
+          "Use incorrect ink or grades in a comment.",
+          "Compare the student with others.",
+          "Use it for the teacher's private note (that is student-summary__note)."
+        ]
+      },
+      "controllers": [
+        "attempt-comment"
+      ]
+    }
+  ]
+}

@@ -69,20 +69,42 @@ const fonts = [
   ...worldVariables.map((variable) => fontCalls.find((c) => c.variable === variable) ?? fail(`No next/font call in app/fonts.ts declares ${variable}`)),
 ];
 
-// Density modes from preview/theme-constants.ts (DENSITIES entries keyed by `value` or `id`); '' is the default.
-const densities = [...read('preview/theme-constants.ts').matchAll(/\{\s*(?:value|id): '([\w-]*)',\s*label: '([^']+)'/g)]
-  .filter((m) => m[1])
-  .map((m) => ({ value: m[1], label: m[2] }));
+// Option lists from preview/theme-constants.ts: `export const <NAME> = [ { value|id: '…', label: '…' }, … ]`; '' is the
+// default (no attribute). DENSITIES → data-density; KNOBS (size knobs such as Music Notes' junior and stand) → data-knob.
+const themeConstants = read('preview/theme-constants.ts');
+const optionList = (name) =>
+  [...(themeConstants.match(new RegExp(`export const ${name} = \\[([\\s\\S]*?)\\]`))?.[1] ?? '').matchAll(/\{\s*(?:value|id): '([\w-]*)',\s*label: '([^']+)'/g)]
+    .filter((m) => m[1])
+    .map((m) => ({ value: m[1], label: m[2] }));
+const densities = optionList('DENSITIES');
+const knobs = optionList('KNOBS');
 
-const componentsCss = readdirSync(join(DESIGN, 'preview')).find((file) => file.endsWith('-components.css'));
+// Shippable component stylesheets, in import order: the core `*-components.css`, then every `preview/domain/*.css`, then
+// the motion recipes (`*-motion.css`). Preview-only sheets (`*-preview.css`, `*-specs.css`, `*-motion-demo.css`) never ship.
+const previewFiles = readdirSync(join(DESIGN, 'preview'));
+const componentsCss = previewFiles.find((file) => file.endsWith('-components.css'));
+const domainCss = existsSync(join(DESIGN, 'preview/domain'))
+  ? readdirSync(join(DESIGN, 'preview/domain'))
+      .filter((file) => file.endsWith('.css'))
+      .sort()
+      .map((file) => `preview/domain/${file}`)
+  : [];
+const motionCss = previewFiles.filter((file) => file.endsWith('-motion.css')).map((file) => `preview/${file}`);
+const componentStylesheets = [`preview/${componentsCss}`, ...domainCss, ...motionCss];
 // A brand may ship its icon set as framework-free path data (`preview/<brand>-icons.json`, icon name → SVG path).
-const iconsJson = readdirSync(join(DESIGN, 'preview')).find((file) => file.endsWith('-icons.json'));
+const iconsJson = previewFiles.find((file) => file.endsWith('-icons.json'));
+// Machine-readable specs (Phase 5): their TypeScript schema and the reference controller hooks.
+const specFiles = [
+  ...(existsSync(join(DESIGN, 'preview/spec-types.ts')) ? ['preview/spec-types.ts'] : []),
+  ...(existsSync(join(DESIGN, 'preview/controllers')) ? ['preview/controllers/'] : []),
+];
 const files = [
   'tokens/themes.css',
   'tokens/tailwind-theme.css',
   'tokens/tokens.json',
-  `preview/${componentsCss}`,
+  ...componentStylesheets,
   ...(iconsJson ? [`preview/${iconsJson}`] : []),
+  ...specFiles,
   'agent-contract/screen-generation-rules.md',
   'foundations/',
   'components/',
@@ -111,8 +133,10 @@ console.log(
       colorScheme,
       htmlAttributes: { 'data-theme': value, ...(palette ? { 'data-palette': palette } : {}) },
       densities,
+      knobs,
       sourceRoot: relative(process.cwd(), DESIGN) || '.',
       componentsCss: `preview/${componentsCss}`,
+      componentStylesheets,
       copy: files,
       fonts: {
         imports: [

@@ -6,13 +6,15 @@ The frame around every Music Notes page: page frame, app bar, side navigation (t
 
 | Context | Chrome |
 |---|---|
-| Learner pages (home, History, Statistics, skill map, settings), `lg` and up | Skip link → app bar (with top-level links) → page |
-| Learner pages, below `lg` | Skip link → app bar → page → bottom nav |
+| Learner pages (home, History, Statistics, skill map, settings), `lg` and up | Skip link → app bar (with top-level links) → page → footer |
+| Learner pages, below `lg` | Skip link → app bar → page → footer → bottom nav |
 | Trainer start | Skip link → app bar → breadcrumbs (Home › Intervals) → page. No bottom nav, so Start is the clear next step |
 | **During a Try** (Question, feedback) | Skip link → **Try bar** only. No app bar links, no bottom nav, no side nav: nothing to hit by accident, nothing to read at distance |
-| Try result | Skip link → app bar → page |
-| Teacher pages (`data-density="compact"`) | Skip link → app bar marked "Teacher" with class switcher → side nav (`lg` and up) or bottom sheet nav → page |
-| System pages | Skip link → app bar (wordmark only when signed out) → page |
+| Try result | Skip link → app bar → page → footer |
+| Teacher pages (`data-density="compact"`) | Skip link → app bar marked "Teacher" with class switcher → side nav (`lg` and up) or bottom sheet nav → page → footer |
+| System pages | Skip link → app bar (wordmark only when signed out) → page → footer |
+
+An app banner ([`mn-banner`](containers-and-primitives.md#banner--mn-banner)) may sit above the app bar on any page except a Try.
 
 ## Page — `.mn-page`
 
@@ -83,9 +85,20 @@ The signed-in person: avatar initials and name; menu items Settings, Switch lear
 - [APG Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) built on [`mn-menu`](overlays.md#menu--mn-menu); switching learner uses `menuitemradio` with a check icon and bold name for the current learner.
 - Hidden during a Try.
 
+## Footer — `.mn-footer`
+
+The last thing on learner, teacher and system pages: where to get help and what Music Notes promises. **Never on Try screens** (Question, feedback): nothing to hit by accident, nothing to read at distance.
+
+- Anatomy: `<footer class="mn-footer">` (the `contentinfo` landmark when it is a child of `body`) with `.mn-footer__links` (a list: Help, Privacy, Accessibility statement, Licences; each an `.mn-link` at `button-min-target`; external ones say "(opens in a new tab)" and carry the external icon) and `.mn-footer__note`: "Music is engraved in Bravura by Steinberg, used under the SIL Open Font License 1.1. What the microphone hears stays on this device: nothing is recorded or uploaded."
+- The Licences page (P-07) carries the full SIL OFL notice for Bravura; the footer only names it.
+- No consent banner sits beside it: Music Notes keeps no non-essential storage, analytics or audio upload.
+- Tokens: `background` / `foreground`; top rule `border` at `border-width-thin`; text `body-sm`; note in `muted-foreground` at `layout-measure`; padding `space-6` and `density-inset`.
+- Junior: links that leave Music Notes pass the [grown-up check](overlays.md#grown-up-check--mn-grown-up-gate) first; Privacy has a version written for children. Stand: not shown (Try screens), and on other pages no change.
+- Never print: the print stylesheet drops it ([print.md](../foundations/print.md)).
+
 ## Accessibility summary
 
-- Landmarks: `header`, `nav` (labelled), `main`, optional `aside`, `footer`.
+- Landmarks: `header`, `nav` (labelled), `main`, optional `aside`, `footer` (`.mn-footer`, not on Try screens).
 - One `h1` per page: the page title, not the wordmark. On a Question screen the `h1` is visually hidden ("Intervals, Question 3") and the prompt is the visible heading.
 - Every navigation target meets the current `button-min-target`.
 

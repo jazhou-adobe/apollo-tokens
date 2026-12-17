@@ -1,0 +1,1606 @@
+{
+  "$description": "Machine-readable specs for components/overlays.md: dialog, sheet, menu, toggletip, tooltip and toast. Nothing opens on its own while a Question is on screen; nothing opens mid-Try under Stand. Selectors and bindings follow preview/music-notes-components.css.",
+  "family": "Overlays",
+  "components": [
+    {
+      "id": "dialog",
+      "name": "Dialog",
+      "category": "overlay",
+      "summary": "A modal decision before going on: delete an assignment, remove a student, reset History. Never during a Try.",
+      "element": "dialog",
+      "className": "mn-dialog",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-dialog",
+          "required": true,
+          "description": "Native <dialog> opened with showModal(); docks to the bottom edge below md."
+        },
+        {
+          "part": "backdrop",
+          "selector": ".mn-dialog::backdrop",
+          "required": true,
+          "description": "Solid scrim; no blur; text never sits on it."
+        },
+        {
+          "part": "head",
+          "selector": ".mn-dialog__head",
+          "required": true,
+          "description": "h2 title and the icon-only Close."
+        },
+        {
+          "part": "close",
+          "selector": ".mn-dialog__head > .mn-icon-button",
+          "required": true,
+          "description": "Close, aria-label=\"Close\"."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-dialog__body",
+          "required": true,
+          "description": "Description, fields or an inline alert; scrolls."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-dialog__actions",
+          "required": true,
+          "description": "Cancel first, the primary or destructive action last."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "task",
+            "destructive"
+          ],
+          "default": "task",
+          "required": false,
+          "dom": "role=\"dialog\" (native) or role=\"alertdialog\" for destructive confirmation",
+          "description": "Task or destructive confirmation.",
+          "rules": [
+            "Destructive: the title names the object (\"Delete the Week 3 assignment?\"), the description names the consequence, focus starts on Cancel, the button names the result (\"Delete assignment\")."
+          ]
+        },
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "h2 in .mn-dialog__head; aria-labelledby on the dialog",
+          "description": "Names the decision."
+        },
+        {
+          "name": "description",
+          "type": "node",
+          "required": false,
+          "dom": "p in .mn-dialog__body; aria-describedby on the dialog",
+          "description": "The consequence."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "open attribute via showModal() / close()",
+          "description": "Shown."
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-busy=\"true\" on the dialog; primary label \"Deleting…\"",
+          "description": "Working.",
+          "rules": [
+            "Escape and Close do nothing while working."
+          ]
+        },
+        {
+          "name": "initialFocus",
+          "type": "idref",
+          "required": true,
+          "dom": "autofocus on the first field (task) or on Cancel (destructive)",
+          "description": "Where focus starts."
+        },
+        {
+          "name": "returnFocus",
+          "type": "idref",
+          "required": true,
+          "dom": "The trigger element; focus returns on close",
+          "description": "Where focus goes after."
+        },
+        {
+          "name": "actions",
+          "type": "node",
+          "required": true,
+          "dom": "Buttons in .mn-dialog__actions",
+          "description": "Cancel and the result.",
+          "rules": [
+            "Verb-first, name the result; never \"OK\" or \"Yes\"."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "box-shadow",
+          "token": "elevation-overlay"
+        },
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "overlay-dialog-width"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap",
+          "when": "[open]"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-overlay"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-standard",
+          "when": "opening"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter",
+          "when": "opening"
+        },
+        {
+          "part": "root",
+          "property": "transform (from)",
+          "token": "enter-scale",
+          "when": "opening"
+        },
+        {
+          "part": "root",
+          "property": "transform (from, translateY)",
+          "token": "enter-offset",
+          "when": "opening"
+        },
+        {
+          "part": "backdrop",
+          "property": "background-color",
+          "token": "scrim"
+        },
+        {
+          "part": "head",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "body",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "actions",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Default",
+          "visual": "Not rendered in the top layer."
+        },
+        {
+          "id": "open",
+          "trigger": "Trigger activated",
+          "visual": "Scrim behind; dialog enters with enter-scale on motion-standard; page inert.",
+          "aria": "aria-modal implied by showModal(); aria-labelledby/aria-describedby"
+        },
+        {
+          "id": "working",
+          "trigger": "Primary action running",
+          "visual": "Primary reads \"Deleting…\"; Escape disabled.",
+          "aria": "aria-busy=\"true\""
+        },
+        {
+          "id": "failed",
+          "trigger": "Action failed",
+          "visual": "An .mn-alert inside says nothing changed and what to do.",
+          "aria": "role=\"alert\" on the alert"
+        },
+        {
+          "id": "docked",
+          "trigger": "Below md",
+          "visual": "Full width, docked to the bottom edge with square bottom corners."
+        }
+      ],
+      "knobs": {
+        "junior": "Copy shortened to one sentence; targets grow.",
+        "stand": "Never opens mid-Try."
+      },
+      "a11y": [
+        "APG Dialog (Modal): Tab cycles inside, Escape closes (except while working), focus returns to the trigger.",
+        "Destructive confirmation is an alertdialog with focus on Cancel.",
+        "Close is an icon button named \"Close\"."
+      ],
+      "usage": {
+        "do": [
+          "Use for a decision before going on.",
+          "Name the object and the result."
+        ],
+        "dont": [
+          "Open a dialog during a Try.",
+          "Use window.confirm.",
+          "Confirm \"Stop for now\".",
+          "Hold a long form (use a sheet)."
+        ]
+      },
+      "controllers": [
+        "modal-dialog",
+        "leave-guard"
+      ]
+    },
+    {
+      "id": "sheet",
+      "name": "Sheet",
+      "category": "overlay",
+      "summary": "A modal dialog docked to one side: teacher side nav (start), editing one object (end), filters on phones (bottom).",
+      "element": "dialog",
+      "className": "mn-sheet",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-sheet",
+          "required": true,
+          "description": "Native modal <dialog> docked by data-side: head, scrolling body, foot."
+        },
+        {
+          "part": "backdrop",
+          "selector": ".mn-sheet::backdrop",
+          "required": true,
+          "description": "Solid scrim."
+        },
+        {
+          "part": "head",
+          "selector": ".mn-sheet > .mn-dialog__head",
+          "required": true,
+          "description": "Title and Close, as in the dialog."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-sheet > .mn-dialog__body",
+          "required": true,
+          "description": "The form or nav."
+        },
+        {
+          "part": "actions",
+          "selector": ".mn-sheet > .mn-dialog__actions",
+          "required": false,
+          "description": "Primary action naming what it will show (\"Show 12 Attempts\")."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "side",
+          "type": "enum",
+          "values": [
+            "start",
+            "end",
+            "bottom"
+          ],
+          "default": "end",
+          "required": true,
+          "dom": "data-side on the root",
+          "description": "Docked edge.",
+          "rules": [
+            "start: teacher side nav below lg. end: edit one object. bottom: History and Statistics filters on phones."
+          ]
+        },
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "h2 in the head; aria-labelledby",
+          "description": "Names the task."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "showModal() / close()",
+          "description": "Shown."
+        },
+        {
+          "name": "initialFocus",
+          "type": "idref",
+          "required": true,
+          "dom": "autofocus on the first field or nav item",
+          "description": "Where focus starts."
+        },
+        {
+          "name": "returnFocus",
+          "type": "idref",
+          "required": true,
+          "dom": "Trigger",
+          "description": "Focus on close."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "box-shadow",
+          "token": "elevation-overlay"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap",
+          "when": "[open]"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-overlay"
+        },
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "overlay-sheet-width",
+          "when": "data-side=\"start\" | \"end\""
+        },
+        {
+          "part": "root",
+          "property": "border-inline-start-color",
+          "token": "border",
+          "when": "data-side=\"end\""
+        },
+        {
+          "part": "root",
+          "property": "border-inline-start-width",
+          "token": "border-width-thin",
+          "when": "data-side=\"end\""
+        },
+        {
+          "part": "root",
+          "property": "border-inline-end-color",
+          "token": "border",
+          "when": "data-side=\"start\""
+        },
+        {
+          "part": "root",
+          "property": "border-inline-end-width",
+          "token": "border-width-thin",
+          "when": "data-side=\"start\""
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-color",
+          "token": "border",
+          "when": "data-side=\"bottom\""
+        },
+        {
+          "part": "root",
+          "property": "border-block-start-width",
+          "token": "border-width-thin",
+          "when": "data-side=\"bottom\""
+        },
+        {
+          "part": "root",
+          "property": "border-start-start-radius",
+          "token": "radius-lg",
+          "when": "data-side=\"bottom\""
+        },
+        {
+          "part": "root",
+          "property": "border-start-end-radius",
+          "token": "radius-lg",
+          "when": "data-side=\"bottom\""
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-panel",
+          "when": "opening"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-drawer",
+          "when": "opening"
+        },
+        {
+          "part": "backdrop",
+          "property": "background-color",
+          "token": "scrim"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Default",
+          "visual": "Not rendered."
+        },
+        {
+          "id": "open",
+          "trigger": "Trigger activated",
+          "visual": "Travels in from its side on motion-panel; scrim behind.",
+          "aria": "aria-labelledby on the dialog"
+        },
+        {
+          "id": "working",
+          "trigger": "Primary running",
+          "visual": "Primary busy.",
+          "aria": "aria-busy=\"true\""
+        },
+        {
+          "id": "reduced-motion",
+          "trigger": "prefers-reduced-motion: reduce",
+          "visual": "Appears without travel."
+        }
+      ],
+      "knobs": {
+        "junior": "Same rules as the dialog.",
+        "stand": "Never opens mid-Try."
+      },
+      "a11y": [
+        "Same as the dialog: modal, focus trapped, Escape closes, focus returns.",
+        "The primary action says what it will show."
+      ],
+      "usage": {
+        "do": [
+          "Use to edit one thing while keeping the page in view."
+        ],
+        "dont": [
+          "Open during a Try.",
+          "Nest a sheet in a sheet."
+        ]
+      },
+      "controllers": [
+        "modal-dialog"
+      ]
+    },
+    {
+      "id": "menu",
+      "name": "Menu",
+      "category": "overlay",
+      "summary": "A popup of a few actions on an object (APG Menu Button): row overflow, the account menu.",
+      "element": "div",
+      "className": "mn-menu",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-menu",
+          "required": true,
+          "description": "role=\"menu\" popup below its trigger; hidden when closed."
+        },
+        {
+          "part": "item",
+          "selector": ".mn-menu__item",
+          "required": true,
+          "description": "menuitem, menuitemradio or menuitemcheckbox."
+        },
+        {
+          "part": "separator",
+          "selector": ".mn-menu .mn-divider",
+          "required": false,
+          "description": "role=\"separator\" before destructive items."
+        },
+        {
+          "part": "destructive-icon",
+          "selector": ".mn-menu__item[data-tone=\"destructive\"] .mn-icon",
+          "required": false,
+          "description": "Cross icon on a destructive item."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "trigger",
+          "type": "idref",
+          "required": true,
+          "dom": "Trigger with aria-haspopup=\"menu\", aria-expanded, aria-controls=<menu id>",
+          "description": "The button that opens it.",
+          "rules": [
+            "A row overflow trigger is an icon button named for its row: \"More actions for Maya\"."
+          ]
+        },
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-menu__item children with role menuitem | menuitemradio | menuitemcheckbox",
+          "description": "Actions.",
+          "rules": [
+            "An item that opens a dialog ends with an ellipsis (\"Delete assignment…\").",
+            "Destructive items go last after a separator, with data-tone=\"destructive\" and the cross icon."
+          ]
+        },
+        {
+          "name": "itemRole",
+          "type": "enum",
+          "values": [
+            "menuitem",
+            "menuitemradio",
+            "menuitemcheckbox"
+          ],
+          "default": "menuitem",
+          "required": false,
+          "dom": "role on each item",
+          "description": "Item kind."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "required": false,
+          "dom": "aria-checked on menuitemradio / menuitemcheckbox, check icon when true",
+          "description": "Item state."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "hidden attribute removed; aria-expanded=\"true\" on the trigger",
+          "description": "Shown."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "box-shadow",
+          "token": "elevation-overlay"
+        },
+        {
+          "part": "root",
+          "property": "min-inline-size",
+          "token": "overlay-menu-width"
+        },
+        {
+          "part": "root",
+          "property": "padding",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-dropdown"
+        },
+        {
+          "part": "root",
+          "property": "inset-block-start (gap)",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-fast",
+          "when": "opening"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter",
+          "when": "opening"
+        },
+        {
+          "part": "item",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "item",
+          "property": "padding-inline",
+          "token": "space-3"
+        },
+        {
+          "part": "item",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "item",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "item",
+          "property": "background-color",
+          "token": "accent",
+          "when": "hover | focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "color",
+          "token": "accent-foreground",
+          "when": "hover | focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "item",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-checked=\"true\""
+        },
+        {
+          "part": "separator",
+          "property": "margin-block",
+          "token": "space-1"
+        },
+        {
+          "part": "destructive-icon",
+          "property": "color",
+          "token": "destructive"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Default",
+          "visual": "hidden.",
+          "aria": "aria-expanded=\"false\" on the trigger"
+        },
+        {
+          "id": "open",
+          "trigger": "Enter, Space, Down or click on the trigger",
+          "visual": "Popup below; focus on the first item (Up: last).",
+          "aria": "aria-expanded=\"true\""
+        },
+        {
+          "id": "item-focused",
+          "trigger": "Arrow keys or typing a letter",
+          "visual": "Accent fill on the focused item."
+        },
+        {
+          "id": "item-checked",
+          "trigger": "menuitemradio/checkbox chosen",
+          "visual": "Bold label and a check icon.",
+          "aria": "aria-checked=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Fewer items; targets grow.",
+        "stand": "Never opens mid-Try."
+      },
+      "a11y": [
+        "APG Menu Button: Enter, Space or Down open on the first item; Up on the last; arrows wrap; Home/End; type-ahead; Escape closes and returns focus.",
+        "Compact teacher regions lower item height, never below 24 CSS px."
+      ],
+      "usage": {
+        "do": [
+          "Use for a few actions on an object."
+        ],
+        "dont": [
+          "Use a menu for a form value (use a select).",
+          "Put destructive items first."
+        ]
+      },
+      "controllers": [
+        "menu-button"
+      ]
+    },
+    {
+      "id": "popover",
+      "name": "Popover (toggletip)",
+      "category": "overlay",
+      "summary": "A toggletip explaining a word: \"compound duple\", \"enharmonic\", \"Spelling\". One or two plain sentences.",
+      "element": "div",
+      "className": "mn-popover",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-popover",
+          "required": true,
+          "description": "Non-modal bubble below its help button; hidden when closed."
+        },
+        {
+          "part": "trigger",
+          "selector": ".mn-icon-button[aria-expanded]",
+          "required": true,
+          "description": "Icon-only help button (\"What is compound duple?\")."
+        },
+        {
+          "part": "message",
+          "selector": ".mn-popover > [role=\"status\"]",
+          "required": true,
+          "description": "Paragraph filled on open so it is announced."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "trigger",
+          "type": "idref",
+          "required": true,
+          "dom": "Help icon button with aria-expanded and aria-controls",
+          "description": "Opens and closes it.",
+          "rules": [
+            "Named as the question: \"What is compound duple?\"."
+          ]
+        },
+        {
+          "name": "content",
+          "type": "node",
+          "required": true,
+          "dom": "p[role=\"status\"] inside the root, inserted on open",
+          "description": "The explanation.",
+          "rules": [
+            "One or two plain sentences; optionally one small staff example at base staff-space; no links or controls."
+          ]
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "hidden removed; aria-expanded=\"true\" on the trigger",
+          "description": "Shown."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "max-inline-size",
+          "token": "overlay-popover-width"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-popover"
+        },
+        {
+          "part": "root",
+          "property": "inset-block-start (gap)",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "font-weight-regular"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-fast",
+          "when": "opening"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter",
+          "when": "opening"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Default",
+          "visual": "hidden.",
+          "aria": "aria-expanded=\"false\""
+        },
+        {
+          "id": "open",
+          "trigger": "Help button activated",
+          "visual": "Bubble below; text announced.",
+          "aria": "aria-expanded=\"true\"; role=\"status\" message"
+        },
+        {
+          "id": "dismissed",
+          "trigger": "Escape, the button again, or a click outside",
+          "visual": "Closed; focus stays on the button."
+        }
+      ],
+      "knobs": {
+        "junior": "One sentence.",
+        "stand": "Not used mid-Try; the feedback sentence carries the explanation."
+      },
+      "a11y": [
+        "Toggletip: works on touch and keyboard; content in a role=\"status\" region on open.",
+        "Escape closes; focus never moves into it."
+      ],
+      "usage": {
+        "do": [
+          "Use on Trainer start, Level descriptions, the feedback \"Why?\" and teacher settings."
+        ],
+        "dont": [
+          "Open while a learner is answering.",
+          "Put links or controls inside."
+        ]
+      },
+      "controllers": [
+        "toggletip"
+      ]
+    },
+    {
+      "id": "tooltip",
+      "name": "Tooltip",
+      "category": "overlay",
+      "summary": "Names an icon-only button on hover or focus; never the only copy of anything; touch never opens it.",
+      "element": "div",
+      "className": "mn-tooltip",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-tooltip",
+          "required": true,
+          "description": "Small bubble above its trigger; hidden when closed; display none on touch."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "kind",
+          "type": "enum",
+          "values": [
+            "label",
+            "description"
+          ],
+          "default": "label",
+          "required": false,
+          "dom": "Label: aria-hidden=\"true\" repeating the aria-label. Description: role=\"tooltip\" linked by aria-describedby",
+          "description": "Tooltip job."
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "required": true,
+          "dom": "Text content",
+          "description": "The name or description."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "hidden removed on hover or focus",
+          "description": "Shown."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "max-inline-size",
+          "token": "overlay-tooltip-width"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-tooltip"
+        },
+        {
+          "part": "root",
+          "property": "inset-block-end (gap)",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        }
+      ],
+      "states": [
+        {
+          "id": "hidden",
+          "trigger": "Default",
+          "visual": "hidden."
+        },
+        {
+          "id": "shown",
+          "trigger": "Hover or focus on the trigger (fine pointer)",
+          "visual": "Bubble above the trigger."
+        },
+        {
+          "id": "dismissed",
+          "trigger": "Escape",
+          "visual": "Hidden while the pointer stays."
+        },
+        {
+          "id": "touch",
+          "trigger": "@media (hover: none)",
+          "visual": "Never shown."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "SC 1.4.13: dismissible with Escape, hoverable, persistent.",
+        "Label tooltips are aria-hidden; description tooltips are role=\"tooltip\" via aria-describedby.",
+        "APG Tooltip."
+      ],
+      "usage": {
+        "do": [
+          "Pair with every icon-only button."
+        ],
+        "dont": [
+          "Put the only copy of anything in a tooltip.",
+          "Put a tooltip on a keypad key."
+        ]
+      },
+      "controllers": [
+        "tooltip"
+      ]
+    },
+    {
+      "id": "toast-region",
+      "name": "Toast region",
+      "category": "feedback",
+      "summary": "The one live region for toasts, fixed to the bottom edge, rendered empty at first paint.",
+      "element": "div",
+      "className": "mn-toast-region",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-toast-region",
+          "required": true,
+          "description": "Fixed, centred, pointer-events none except on its toast."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "role",
+          "type": "enum",
+          "values": [
+            "status"
+          ],
+          "default": "status",
+          "required": true,
+          "dom": "role=\"status\" on the root",
+          "description": "Polite live region."
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "dom": "At most one .mn-toast",
+          "description": "The current toast.",
+          "rules": [
+            "A newer toast replaces the older; never a stack."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "z-index",
+          "token": "layer-toast"
+        },
+        {
+          "part": "root",
+          "property": "inset-block-end",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-4"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "First paint",
+          "visual": "Nothing visible; region present.",
+          "aria": "role=\"status\""
+        },
+        {
+          "id": "showing",
+          "trigger": "A toast is injected",
+          "visual": "One toast centred at the bottom."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Never used during a Try."
+      },
+      "a11y": [
+        "One region per app, present and empty at first paint so injected toasts are announced."
+      ],
+      "usage": {
+        "do": [
+          "Render once in the shell."
+        ],
+        "dont": [
+          "Render a region per toast.",
+          "Stack toasts."
+        ]
+      },
+      "controllers": [
+        "toast"
+      ]
+    },
+    {
+      "id": "toast",
+      "name": "Toast",
+      "category": "feedback",
+      "summary": "Confirms what just happened, with Undo when it can be undone: \"Assignment sent to 12 students.\"",
+      "element": "div",
+      "className": "mn-toast",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-toast",
+          "required": true,
+          "description": "Bordered bar; tone on every edge."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-toast > .mn-icon",
+          "required": true,
+          "description": "Tone icon (info, check, warning)."
+        },
+        {
+          "part": "message",
+          "selector": ".mn-toast > span",
+          "required": true,
+          "description": "One sentence."
+        },
+        {
+          "part": "action",
+          "selector": ".mn-toast > .mn-button",
+          "required": false,
+          "description": "Usually Undo."
+        },
+        {
+          "part": "dismiss",
+          "selector": ".mn-toast > .mn-icon-button",
+          "required": true,
+          "description": "Icon-only Dismiss."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "info",
+            "success",
+            "warning"
+          ],
+          "default": "info",
+          "required": false,
+          "dom": "data-tone on the root (omitted for info)",
+          "description": "Tone."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "required": true,
+          "dom": "span text",
+          "description": "What happened.",
+          "rules": [
+            "One sentence; no exclamation marks."
+          ]
+        },
+        {
+          "name": "action",
+          "type": "node",
+          "required": false,
+          "dom": ".mn-button--ghost \"Undo\"",
+          "description": "Reverses the action."
+        },
+        {
+          "name": "dismissLabel",
+          "type": "string",
+          "default": "Dismiss",
+          "required": false,
+          "dom": "aria-label on the dismiss icon button",
+          "description": "Names Dismiss."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "info"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "success",
+          "when": "data-tone=\"success\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "warning",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "box-shadow",
+          "token": "elevation-overlay"
+        },
+        {
+          "part": "root",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline-start",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline-end",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-standard",
+          "when": "entering"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-enter",
+          "when": "entering"
+        },
+        {
+          "part": "icon",
+          "property": "inline-size",
+          "token": "icon-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "Action finished",
+          "visual": "Enters on motion-standard; stays until dismissed or replaced."
+        },
+        {
+          "id": "success",
+          "trigger": "data-tone=\"success\"",
+          "visual": "Success border and check icon."
+        },
+        {
+          "id": "warning",
+          "trigger": "data-tone=\"warning\"",
+          "visual": "Warning border and icon."
+        },
+        {
+          "id": "undone",
+          "trigger": "Undo activated",
+          "visual": "Replaced by a toast saying it was undone."
+        },
+        {
+          "id": "dismissed",
+          "trigger": "Dismiss activated",
+          "visual": "Removed; focus stays where it was."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Never during a Try."
+      },
+      "a11y": [
+        "Announced by the status region; never takes focus.",
+        "Nothing leaves on a timer.",
+        "Tone has an icon and words."
+      ],
+      "usage": {
+        "do": [
+          "Confirm a finished action with Undo when it can be undone."
+        ],
+        "dont": [
+          "Show a toast during a Try.",
+          "Use a toast for an error to fix.",
+          "Auto-dismiss."
+        ]
+      },
+      "controllers": [
+        "toast"
+      ]
+    },
+    {
+      "id": "grown-up-gate",
+      "name": "Grown-up check",
+      "category": "overlay",
+      "summary": "Junior only: a dialog before mic or MIDI set-up, external links and data deletion that asks a grown-up to type a number written in words as digits.",
+      "element": "dialog",
+      "className": "mn-grown-up-gate",
+      "doc": "components/overlays.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-grown-up-gate",
+          "required": true,
+          "description": "<dialog class=\"mn-dialog mn-grown-up-gate\"> opened with showModal()."
+        },
+        {
+          "part": "why",
+          "selector": ".mn-grown-up-gate__why",
+          "required": true,
+          "description": "Why a grown-up decides; in aria-describedby."
+        },
+        {
+          "part": "question",
+          "selector": ".mn-grown-up-gate__question",
+          "required": true,
+          "description": "A four-digit number in words."
+        },
+        {
+          "part": "answer",
+          "selector": ".mn-grown-up-gate__answer",
+          "required": true,
+          "description": ".mn-input with inputmode=\"numeric\" labelled \"Grown-ups: type this number in digits\"."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "purpose",
+          "type": "enum",
+          "values": [
+            "mic",
+            "midi",
+            "link",
+            "delete"
+          ],
+          "required": true,
+          "dom": "Title, why line and trigger icon",
+          "description": "What the check guards."
+        },
+        {
+          "name": "number",
+          "type": "number",
+          "required": true,
+          "dom": "Words in .mn-grown-up-gate__question",
+          "description": "The number to type (1000–9999), new on each try.",
+          "rules": [
+            "Never a sum, a timer, a riddle or personal data."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "question",
+          "property": "background-color",
+          "token": "surface-panel"
+        },
+        {
+          "part": "question",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "question",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "question",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "question",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "question",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "question",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "question",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "question",
+          "property": "padding-inline",
+          "token": "space-4"
+        },
+        {
+          "part": "answer",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "answer",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "answer",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "answer",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "answer",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "why",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "why",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Initial",
+          "visual": "Only the trigger."
+        },
+        {
+          "id": "asking",
+          "trigger": "Trigger activated under Junior",
+          "visual": "Dialog: title, why, number in words, answer field, Cancel and Continue; focus in the answer.",
+          "aria": "aria-modal via showModal"
+        },
+        {
+          "id": "wrong",
+          "trigger": "Continue with a number that does not match",
+          "visual": "Field error \"That number doesn't match. Here is a new one to type.\" and a new number; no lockout.",
+          "aria": "aria-invalid=\"true\""
+        },
+        {
+          "id": "passed",
+          "trigger": "Continue with the matching number",
+          "visual": "Dialog closes; the guarded action opens."
+        }
+      ],
+      "knobs": {
+        "junior": "The only knob that shows it.",
+        "stand": "Not used; never mid-Try."
+      },
+      "a11y": [
+        "APG modal dialog: focus in the answer, Escape and Cancel return focus to the trigger.",
+        "The question is part of the answer field's description.",
+        "No time limit, no lockout (SC 2.2.1)."
+      ],
+      "usage": {
+        "do": [
+          "Guard mic or MIDI set-up, external links and data deletion under Junior.",
+          "Say why in one or two sentences."
+        ],
+        "dont": [
+          "Use a maths puzzle, a game or a timer.",
+          "Put practice, Trainers or Levels behind it."
+        ]
+      },
+      "controllers": [
+        "grown-up-gate",
+        "modal-dialog"
+      ]
+    }
+  ]
+}

@@ -21,6 +21,8 @@ export interface FeedbackProps {
   hinted?: boolean;
   /** Move focus to Next Question when the panel appears (interactive Questions only, never on page load). */
   focusNext?: boolean;
+  /** The Next action's words (default "Next Question"; Review mistakes says "Next mistake"). */
+  nextLabel?: string;
   onNext?: () => void;
   onReplay?: () => void;
 }
@@ -28,7 +30,7 @@ export interface FeedbackProps {
 const MARK_ICON = { correct: 'check', incorrect: 'cross', partial: 'partial' } as const;
 
 /** What happens after every answer: the verdict, the musical fact and the right answer. Never a red or green panel. */
-export function Feedback({ result, verdict, fact, answer, why, hinted, focusNext, onNext, onReplay }: FeedbackProps) {
+export function Feedback({ result, verdict, fact, answer, why, hinted, focusNext, nextLabel = 'Next Question', onNext, onReplay }: FeedbackProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const stand = useKnob() === 'stand';
   const landmarkName = useLandmarkName('Feedback');
@@ -60,7 +62,7 @@ export function Feedback({ result, verdict, fact, answer, why, hinted, focusNext
       ) : null}
       <div className="mn-feedback__actions">
         <button ref={nextRef} type="button" className="mn-button" onClick={onNext}>
-          Next Question
+          {nextLabel}
           <kbd className="mn-kbd" aria-hidden="true">
             ↵
           </kbd>

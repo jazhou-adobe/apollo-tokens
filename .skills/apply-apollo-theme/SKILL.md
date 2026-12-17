@@ -1,7 +1,7 @@
 ---
 name: apply-apollo-theme
-description: Use when applying, switching, or setting the default design-system theme of an Apollo brand (Splitbook or Hermes Hub) in a new or existing sub-application - a core theme such as splitbook-light, splitbook-deck, hermes-dark or hermes-light, or a brand world such as Approach Lights or Flight Director 2169, optionally with a colour option - by copying the brand's design system (tokens, fonts, component CSS, specs, agent contract) from its master repo.
-tags: [apollo, splitbook, hermes, design-system, theme, tokens, nextjs]
+description: Use when applying, switching, or setting the default design-system theme of an Apollo brand (Splitbook, Hermes Hub or Music Notes) in a new or existing sub-application - a core theme such as splitbook-light, splitbook-deck, hermes-dark, hermes-light, music-notes-light or music-notes-dark, or a brand world such as Approach Lights, Flight Director 2169 or Pop-up Score, optionally with a colour option and a size knob - by copying the brand's design system (tokens, fonts, component CSS, motion recipes, specs, controllers, agent contract) from its master repo.
+tags: [apollo, splitbook, hermes, music-notes, design-system, theme, tokens, nextjs]
 ---
 
 # Apply an Apollo brand theme
@@ -14,6 +14,7 @@ Brands are registered in `preview-hub/brands.json` (slug, label, design folder, 
 |---|---|---|---|---|---|---|
 | `splitbook` | `brands/splitbook/design` | `--sb-*` | `splitbook-light`, `splitbook-deck` | `splitbook-approach-lights` (Approach Lights) | default Deck Daylight; `blue-hour`, `fresnel-sand`, `original` (Sodium Night) | `deck` (Capture sizing), `compact` (Admin console) |
 | `hermes` | `brands/hermes/design` | `--hh-*` | `hermes-dark`, `hermes-light` | `hermes-flight-director` (Flight Director 2169) | default Console slate; `night-watch`, `day-shift`, `original` | `compact` (dense triage), `glance` (phone) |
+| `music-notes` | `brands/music-notes/design` | `--mn-*` | `music-notes-light`, `music-notes-dark` | `music-notes-pop-up-score` (Pop-up Score) | default Recital programme; `night`, `conservatoire`, `original` | `compact` (teacher pages); knobs `junior`, `stand` |
 
 The table is a summary; the manifest script reads the brand's files directly and is the source of truth.
 
@@ -27,11 +28,11 @@ node .skills/apply-apollo-theme/scripts/theme-manifest.mjs <brand> [theme] [colo
 - `[theme]` accepts a short core name (`light`, `deck`, `dark`), a world slug (`approach-lights`), a world label (`"Flight Director 2169"`), or the full value (`hermes-light`). Omit it to use the brand's default, the world the owner chose (`defaultTheme` in `brands.json`).
 - An unknown brand, theme or colour option exits 1 and lists the valid values; show them to the user and stop.
 
-The JSON output gives `htmlAttributes`, `colorScheme`, `densities`, `tokenPrefix`, `componentsCss`, `copy` (paths relative to the brand's design folder), and `fonts` (imports, the exact `next/font` calls, their names, and the CSS variables they set). Use it as the single source; don't hand-pick files or fonts.
+The JSON output gives `htmlAttributes`, `colorScheme`, `densities`, `knobs`, `tokenPrefix`, `componentStylesheets` (every shippable component stylesheet in import order; `componentsCss` is the first of them), `copy` (paths relative to the brand's design folder), and `fonts` (imports, the exact `next/font` calls, their names, and the CSS variables they set). Use it as the single source; don't hand-pick files or fonts.
 
 ## 2. Copy the files into the target app
 
-1. Copy every path in `copy` from the brand's design folder into one folder of the target app, keeping the relative layout, for example `<app>/design-system/tokens/themes.css`. Never copy `preview/*-preview.css`, `app/`, `research/`, `archive/` or `validation/`; they belong to the preview and the master repo.
+1. Copy every path in `copy` from the brand's design folder into one folder of the target app, keeping the relative layout, for example `<app>/design-system/tokens/themes.css`. Never copy `preview/*-preview.css`, `preview/*-specs.css`, `preview/*-motion-demo.css`, `app/`, `research/`, `archive/` or `validation/`; they belong to the preview and the master repo. A brand with machine-readable specs (Music Notes) also lists `preview/spec-types.ts` and `preview/controllers/`: the JSON in `components/specs/`, `components/controllers.json`, `components/motion.json` and `patterns/page-structures.json` follows that schema, and the hooks are the reference implementations of the controllers.
 2. Copy React components only as the screens need them, from `preview/components/` (Hermes domain widgets are in `preview/components/hermes/`). Their data types live in `preview/fixtures.ts` next to sample data: copy only the type declarations and helpers the components import (for example Hermes `Round`, `Question`, `STATUS_WORD`, `agentById`) into the app's own module, never the sample arrays, and pass data as props. A brand that ships `preview/<brand>-icons.json` (Hermes) lists it in `copy`: it is the icon set (name → SVG path); draw it with the components stylesheet's `.hh-icon` class.
 3. Write `<app>/design-system/SOURCE.md` with the brand, the master-repo commit (`git -C <brand-master> rev-parse HEAD`), the theme value and colour option. Copied files are read-only in the app; changes go to the master repo first.
 4. Replacing a theme in an app that already has one: remove the old `tokens/worlds/<slug>.css`/`.json` and fonts no longer listed before adding the new ones.
@@ -43,7 +44,8 @@ The JSON output gives `htmlAttributes`, `colorScheme`, `densities`, `tokenPrefix
   @import 'tailwindcss';
   @import '../design-system/tokens/themes.css';
   @import '../design-system/tokens/tailwind-theme.css';
-  @import '../design-system/<componentsCss>' layer(components);
+  @import '../design-system/<componentStylesheets[0]>' layer(components);
+  /* …one line per remaining componentStylesheets entry, in order, each with layer(components) */
   /* world only, unlayered so its skin wins: */ @import '../design-system/tokens/worlds/<slug>.css';
   ```
   Then copy the `@layer base` rules from the brand's `app/globals.css` (background, foreground and body type tokens). Leave out the `*-preview.css` import. Hermes's preview inlines world CSS from `app/layout.tsx` only so `next dev` picks up edits without a restart; an app imports it as above.
@@ -52,15 +54,18 @@ The JSON output gives `htmlAttributes`, `colorScheme`, `densities`, `tokenPrefix
 - **Density** (`data-density` on `<html>` or a section; the default is no attribute):
   - Splitbook: `deck` on Capture screens used poolside (the Deck size knob, any theme); `compact` on the Admin console only. Never `compact` on watcher screens.
   - Hermes: `compact` for dense triage on desktop; `glance` on the phone surface (thumb-sized targets). The phone queue applies glance itself unless the page sets a density.
+  - Music Notes: `compact` on teacher pages only, never on learner or Try screens.
+- **Size knobs** (`data-knob` on `<html>`, one at a time, any theme or world; listed in `knobs`): Music Notes `junior` for learners 7–12 (larger targets, keys, staff and type) and `stand` for a device on a music stand at 60–90 cm (staff at least twice the base size, hands-free input first). Set it from the learner's profile or settings; the knob outranks a world's sizes.
+- **Music Notes notation**: notation is Bravura (self-hosted, `--font-bravura`); keep `fonts/OFL-Bravura.txt` with the copied font file and link the licence from the app's About page. Notation stays on the `score` plate at 7:1 in every theme.
 - **AGENTS.md** in the target app: point agents at the copied `agent-contract/screen-generation-rules.md`, `components/`, `patterns/` and `foundations/`, and name the brand, theme and colour option. `next dev` writes its own `<!-- BEGIN:nextjs-agent-rules -->` block into `AGENTS.md` and re-adds it if removed; keep that block and add the brand section after it.
 - **Next.js version**: use the latest Next 16 patch (the brand repos pin 16.4.6 as of 2026-11-20; 16.4.1 has a published security advisory). If `next dev` or `next build` stops with a security notice, run `npx next upgrade --agent=security` in the app rather than retrying past it.
 
 ## 4. Motion
 
-Motion is system-wide: no theme or world changes it. Durations and curves are tokens in `themes.css` (`--<prefix>-motion-*`, `--<prefix>-easing-*`), and the component recipes and keyframes are already in the components stylesheet. Rules are in the copied `foundations/motion.md`.
+Motion is system-wide: no theme or world changes it. Durations and curves are tokens in `themes.css` (`--<prefix>-motion-*`, `--<prefix>-easing-*`), and the component recipes and keyframes are already in the component stylesheets (Music Notes keeps its recipes in `preview/music-notes-motion.css`, one class per pattern in `components/motion.json`, with `preview/controllers/useMotion.ts` for reduced motion in scripts). Rules are in the copied `foundations/motion.md`.
 
 - Use only the motion tokens; never a hand-written `ms`/`s` value. Reduced motion collapses every `--<prefix>-motion-*` token, so anything that doesn't use them ignores it.
-- Each world has one signature tied to an outcome (Approach Lights: the current Length bulb lights on a Wall tap; Flight Director: GO / NO-GO polling on approve/reject). It runs once, collapses under reduced motion, and never carries meaning alone. Don't add other decorative motion.
+- Each world has one signature tied to an outcome (Approach Lights: the current Length bulb lights on a Wall tap; Flight Director: GO / NO-GO polling on approve/reject; Pop-up Score: the Question's staff plate folds up from the page when a new Question arrives). It runs once, collapses under reduced motion, and never carries meaning alone. Don't add other decorative motion. A Music Notes wrong answer never moves.
 - Put `var(--<prefix>-easing-*)` on the element's `animation` or `transition`, never inside `@keyframes`; Chrome ignores it there.
 
 ## 5. Verify

@@ -1,0 +1,96 @@
+import type { ReactNode } from 'react';
+
+// Shared scaffolding for the three reference routes (/design/specs, /design/pages, /design/behavior). Wide tables
+// scroll inside a named, focusable region (.mn-table__scroll), never the page.
+
+export function SpecTable({ caption, head, rows, wide }: { caption: string; head: string[]; rows: ReactNode[][]; wide?: boolean }) {
+  return (
+    <div className="mn-table__scroll" role="region" aria-label={caption} tabIndex={0}>
+      <table className="mn-table mn-spec-table" data-wide={wide ? 'true' : undefined}>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {head.map((cell) => (
+              <th key={cell} scope="col">
+                {cell}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index}>
+              {row.map((cell, cellIndex) =>
+                cellIndex === 0 ? (
+                  <th key={cellIndex} scope="row">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={cellIndex}>{cell}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** A plain bulleted list; renders "None" when empty. */
+export function SpecList({ items }: { items: readonly ReactNode[] }) {
+  if (!items.length) return <span className="mn-preview-caption">None</span>;
+  return (
+    <ul className="mn-spec-list">
+      {items.map((item, index) => (
+        <li key={index}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** Ids as inline code, optionally linked (href receives the id). */
+export function CodeList({ items, href }: { items: readonly string[]; href?: (item: string) => string }) {
+  if (!items.length) return <span className="mn-preview-caption">None</span>;
+  return (
+    <ul className="mn-spec-inline">
+      {items.map((item) => (
+        <li key={item}>
+          {href ? (
+            <a className="mn-link" href={href(item)}>
+              <code>{item}</code>
+            </a>
+          ) : (
+            <code>{item}</code>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A term/description grid for the facts at the head of a spec, archetype or controller. */
+export function Facts({ items }: { items: { term: string; value: ReactNode }[] }) {
+  return (
+    <dl className="mn-spec-facts">
+      {items.map((item) => (
+        <div key={item.term}>
+          <dt>{item.term}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A route intro: h1 and a lead paragraph. */
+export function RouteHeader({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <header className="mn-preview-stack" aria-labelledby="page-title">
+      <h1 id="page-title" className="mn-preview-display">
+        {title}
+      </h1>
+      <p className="mn-preview-body-lg mn-preview-measure">{children}</p>
+    </header>
+  );
+}

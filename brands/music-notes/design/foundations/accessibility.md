@@ -132,6 +132,10 @@ Mic and MIDI states are explicit, never a silent failure.
 - Nothing important leaves on a timer (SC 2.2.1). Toasts stay until dismissed or replaced.
 - Errors say what happened and what still works: "We couldn't save this Attempt online. It's kept on this device and will sync later."
 
+## Print
+
+Printed reports follow [print.md](print.md): a white page with ink at full contrast in every theme, notation at full contrast, chrome and temporary tools left off, external link addresses written out, and every state still carried by its icon or words, so a greyscale print reads like the screen.
+
 ## Preview requirements
 
 The preview must show: focus on every control; Light and Dark; Junior and Stand beside base for every notation, answer and audio-input component; every right/wrong cue in greyscale; every permission state; target sizes for base, Junior, Stand and compact; and reduced-motion behaviour.

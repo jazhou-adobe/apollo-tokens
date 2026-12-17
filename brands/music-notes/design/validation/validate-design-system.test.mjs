@@ -8,9 +8,11 @@ import {
   CLASS_INDEX_DOC,
   CORE_STYLESHEET,
   DOMAIN_STYLESHEETS,
+  MOTION_STYLESHEET,
   PREVIEW_STYLESHEET,
   REQUIRED_ARTIFACTS,
   REQUIRED_PREVIEW_SECTIONS,
+  SPEC_FAMILIES,
   loadPackage,
   validateDesignSystem,
 } from './validate-design-system.mjs';
@@ -615,4 +617,358 @@ test('live code that wires up an archived world fails; music words, prose, and d
   pkg.sources.set('foundations/prose.md', 'The `music-notes-retired-fixture` world is archived.\n');
   const failures = failuresMatching(pkg, /names archived world "retired-fixture"/);
   assert.deepEqual(failures.map((failure) => failure.split(':')[0]).sort(), ['preview/helper.css', 'preview/legacy.ts', 'tokens/legacy.json'], failures.join('\n'));
+});
+
+// ---------- component specs, controllers, motion, page structures ----------
+
+// A small, self-consistent reference set (two specs, one controller, two motion patterns, one page archetype) over
+// fixture CSS and docs, so these tests never depend on the shipped references other work is still writing. All ten
+// spec families exist (eight empty), so cross-file component references are checked.
+function withReferences(pkg) {
+  pkg.sources.set(CORE_STYLESHEET, `${pkg.sources.get(CORE_STYLESHEET)}.mn-card__body { padding: var(--mn-density-inset); }\n`);
+  pkg.sources.set(MUSIC_STYLESHEET, `${pkg.sources.get(MUSIC_STYLESHEET)}.mn-keypad { gap: var(--mn-density-gap); }\n.mn-question { display: grid; }\n.mn-question__feedback { display: grid; }\n`);
+  pkg.sources.set('components/containers-and-primitives.md', '# Containers\n\n## Card — `.mn-card`\n\nThe body is `.mn-card__body`.\n');
+  pkg.sources.set('components/answer-widgets.md', '# Answer widgets\n\n## Answer keypad — `.mn-keypad`\n\nOne key is `.mn-keypad__key`.\n');
+  pkg.sources.set('patterns/learner-blueprints.md', '# Learner blueprints\n\n## Question layout — `.mn-question`\n\nFeedback sits in `.mn-question__feedback`.\n\n## Try: Question screen\n');
+  pkg.sources.set(MOTION_STYLESHEET, [
+    '.mn-motion-press:active { transform: scale(var(--mn-press-scale)); transition: transform var(--mn-motion-fast) var(--mn-easing-standard); }',
+    '.mn-motion-enter { animation: mn-motion-rise var(--mn-motion-standard) var(--mn-easing-enter) both; }',
+    '@keyframes mn-motion-rise { from { opacity: 0; transform: translateY(var(--mn-enter-offset)); } }',
+    '',
+  ].join('\n'));
+  pkg.sources.set('app/globals.css', `${pkg.sources.get('app/globals.css')}@import '../${MOTION_STYLESHEET}' layer(components);\n`);
+  pkg.artifacts.add('preview/controllers/useAnswer.ts');
+
+  const card = {
+    id: 'card', name: 'Card', category: 'container', summary: 'A surface.', element: 'section', className: 'mn-card', doc: 'components/containers-and-primitives.md',
+    anatomy: [{ part: 'root', selector: '.mn-card', required: true, description: 'The card.' }, { part: 'body', selector: '.mn-card > .mn-card__body', required: false, description: 'Content.' }],
+    attributes: [{ name: 'tone', type: 'enum', values: ['plain', 'raised'], default: 'plain', required: false, dom: 'class', description: 'Depth.' }],
+    design: [{ part: 'root', property: 'background', token: 'surface-card' }, { part: 'body', property: 'padding', token: 'density-inset' }],
+    states: [{ id: 'default', trigger: 'Always.', visual: 'Flat.' }],
+    knobs: { junior: 'No change', stand: 'No change' },
+    a11y: ['Labelled by its heading.'], usage: { do: ['Group one task.'], dont: ['Nest cards.'] }, controllers: [],
+  };
+  const keypad = {
+    id: 'keypad', name: 'Answer keypad', category: 'answer', summary: 'Answer keys.', element: 'div', className: 'mn-keypad', doc: 'components/answer-widgets.md',
+    anatomy: [{ part: 'root', selector: '.mn-keypad', required: true, description: 'The group.' }, { part: 'key', selector: '.mn-keypad__key', required: true, description: 'One key.' }],
+    attributes: [{ name: 'disabled', type: 'boolean', default: false, required: false, dom: 'aria-disabled', description: 'Locked after answering.' }],
+    design: [{ part: 'key', property: 'min-block-size', token: 'keypad-key-size' }],
+    states: [{ id: 'answered', trigger: 'After an answer.', visual: 'Marked.' }],
+    knobs: { junior: 'Larger keys', stand: 'Larger keys' }, inputs: ['buttons', 'keyboard'],
+    a11y: ['role="group"'], usage: { do: ['One per Question.'], dont: ['Reorder keys.'] }, controllers: ['answer'],
+  };
+  const family = (name, components) => ({ $description: `${name} specs.`, family: name, components });
+  pkg.references = {
+    specs: new Map(SPEC_FAMILIES.map((name) => [name, family(name, name === 'containers-and-primitives' ? [card] : name === 'answer-widgets' ? [keypad] : [])])),
+    controllers: {
+      $description: 'Behaviour.', principles: ['One answer per Question.'],
+      controllers: [{
+        id: 'answer', name: 'Answer', appliesTo: ['keypad'], summary: 'Takes an answer.', initial: 'waiting',
+        states: [{ id: 'waiting', description: 'Ready.', ui: 'Keys live.' }, { id: 'answered', description: 'Done.', ui: 'Keys marked.' }],
+        events: [{ id: 'press', trigger: 'Key release.', description: 'An answer.' }, { id: 'next', trigger: 'Next.', description: 'Next Question.' }],
+        transitions: [{ from: 'waiting', event: 'press', to: 'answered', effects: ['Mark the key.'] }, { from: '*', event: 'next', to: 'waiting', effects: ['Clear marks.'] }],
+        inputs: ['buttons'], invariants: ['Keys never move.'], implementation: 'preview/controllers/useAnswer.ts',
+      }],
+    },
+    motion: {
+      $description: 'Motion.', principles: ['Calm.'],
+      budget: ['constant', 'frequent', 'occasional', 'rare'].map((id) => ({ id, label: id, frequency: id, rule: 'Rule.', examples: 'Examples.' })),
+      purposes: ['feedback', 'state', 'delight'].map((id) => ({ id, label: id, description: 'Why.' })),
+      groups: [{ id: 'answer', label: 'Answer', summary: 'Answering.' }],
+      patterns: [
+        { id: 'key-press', group: 'answer', frequency: 'constant', purpose: 'feedback', duration: 'fast', easing: 'standard', properties: ['transform'], appliesTo: ['keypad'], controller: 'answer', className: 'mn-motion-press' },
+        { id: 'feedback-enter', group: 'answer', frequency: 'frequent', purpose: 'state', duration: 'standard', easing: 'enter', properties: ['opacity', 'transform'], appliesTo: ['card'], className: 'mn-motion-enter' },
+      ].map((pattern) => ({ name: pattern.id, summary: 'Moves.', trigger: 'Trigger.', enter: 'In.', exit: 'Out.', interrupt: 'Snaps.', reducedMotion: 'Appears.', accessibility: 'Not the only cue.', ...pattern })),
+      never: [{ what: 'Loops.', why: 'Distracting.' }],
+    },
+    pages: {
+      $description: 'Pages.', commonality: ['One plate.'],
+      anatomy: [
+        { id: 'body', name: 'Body', required: true, className: 'mn-question', purpose: 'The work.', contains: [], rules: [] },
+        { id: 'feedback', name: 'Feedback', required: false, className: 'mn-question__feedback', purpose: 'The result.', contains: [], rules: [] },
+      ],
+      layouts: [{ id: 'single-column', name: 'Single column', description: 'One column.', useWhen: 'Always.' }],
+      archetypes: [{
+        id: 'question', name: 'Question', purpose: 'Answer one Question.', actors: ['learner'], layout: 'single-column', density: 'learner',
+        regions: [{ region: 'body', contents: 'Plate and keys.', components: ['keypad'] }, { region: 'feedback', contents: 'Result.', components: ['card'] }],
+        primaryAction: 'Answer', states: ['ready'], controllers: ['answer'], blueprints: ['Try: Question screen', 'Question layout'],
+        variants: [{ id: 'stand', name: 'Stand', useWhen: 'On a music stand.', changes: ['Bigger.'], knob: 'stand', omitRegions: ['feedback'] }],
+      }],
+      conventions: [{ id: 'one-plate', concern: 'Focus.', rule: 'One plate per page.', source: 'brief' }],
+    },
+  };
+  return pkg;
+}
+
+const specOf = (pkg, id) => [...pkg.references.specs.values()].flatMap((json) => json.components).find((component) => component.id === id);
+const expectFailure = (pkg, pattern) => assert.ok(failuresMatching(pkg, pattern).length > 0, `${pattern}\n${all(pkg)}`);
+
+test('a well-formed reference set passes', () => {
+  assert.deepEqual(validateDesignSystem(withReferences(freshPackage())), []);
+});
+
+test('the ten spec families, controllers, motion, page structures, spec types, and the motion recipes are required artifacts', () => {
+  const pkg = freshPackage();
+  const required = [...SPEC_FAMILIES.map((family) => `components/specs/${family}.json`), 'components/controllers.json', 'components/controller-logic.md', 'components/motion.json', 'patterns/page-structures.json', 'patterns/page-structures.md', 'preview/spec-types.ts', MOTION_STYLESHEET];
+  for (const path of required) pkg.artifacts.delete(path);
+  const failures = failuresMatching(pkg, /^Missing required artifact/);
+  assert.deepEqual(failures.sort(), required.map((path) => `Missing required artifact: ${path}`).sort(), all(pkg));
+});
+
+test('absent or half-written references are reported, never thrown', () => {
+  const partial = withReferences(freshPackage());
+  partial.references.specs.delete('inputs');
+  partial.references.controllers = null;
+  partial.references.motion = null;
+  specOf(partial, 'keypad').controllers = ['not-written-yet'];
+  partial.references.pages.archetypes[0].regions[0].components = ['in-a-missing-family'];
+  // Cross-file references wait for their files, so a sibling mid-write does not cascade into false failures.
+  assert.deepEqual(validateDesignSystem(partial), []);
+  const dir = mkdtempSync(join(tmpdir(), 'music-notes-references-'));
+  try {
+    mkdirSync(join(dir, 'tokens'), { recursive: true });
+    mkdirSync(join(dir, 'components', 'specs'), { recursive: true });
+    writeFileSync(join(dir, 'tokens', 'tokens.json'), readFileSync(join(root, 'tokens', 'tokens.json')));
+    writeFileSync(join(dir, 'tokens', 'themes.css'), readFileSync(join(root, 'tokens', 'themes.css')));
+    writeFileSync(join(dir, 'components', 'specs', 'inputs.json'), '{ "components": [');
+    writeFileSync(join(dir, 'components', 'specs', 'widgets.json'), '{}');
+    writeFileSync(join(dir, 'components', 'controllers.json'), '[]');
+    const pkg = loadPackage(dir);
+    assert.ok(pkg.loadErrors.some((error) => /components\/specs\/inputs\.json is not valid JSON/.test(error)), pkg.loadErrors.join('\n'));
+    assert.ok(pkg.loadErrors.some((error) => /components\/specs\/widgets\.json is not one of the ten component families/.test(error)), pkg.loadErrors.join('\n'));
+    assert.ok(pkg.loadErrors.some((error) => /components\/controllers\.json must be a JSON object/.test(error)), pkg.loadErrors.join('\n'));
+    assert.equal(pkg.references.specs.size, 0);
+    assert.equal(pkg.references.controllers, null);
+    assert.doesNotThrow(() => validateDesignSystem(pkg));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('app/globals.css must import the motion recipes into layer(components)', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.sources.set('app/globals.css', pkg.sources.get('app/globals.css').replace(`@import '../${MOTION_STYLESHEET}' layer(components);`, ''));
+  assert.deepEqual(failuresMatching(pkg, /must import/), [`app/globals.css must import ../${MOTION_STYLESHEET} with layer(components)`], all(pkg));
+});
+
+// ----- component specs -----
+
+test('component spec ids are unique across every family file', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.references.specs.get('inputs').components.push(structuredClone(specOf(pkg, 'card')));
+  expectFailure(pkg, /^components\/specs\/inputs\.json: component "card" is defined twice \(also in components\/specs\/containers-and-primitives\.json\)/);
+});
+
+test('a component id must be its root class without mn-', () => {
+  const pkg = withReferences(freshPackage());
+  specOf(pkg, 'card').id = 'panel';
+  expectFailure(pkg, /component "panel" className "mn-card" must be "mn-panel"/);
+});
+
+test('a component className must be styled in the component stylesheets', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.sources.set(CORE_STYLESHEET, pkg.sources.get(CORE_STYLESHEET).replace('.mn-card {', '.mn-tile {'));
+  pkg.sources.set('components/containers-and-primitives.md', `${pkg.sources.get('components/containers-and-primitives.md')}\nTiles use \`mn-tile\`.\n`);
+  expectFailure(pkg, /component "card" className \.mn-card is not styled in the component stylesheets/);
+});
+
+test('every class in an anatomy selector must be styled', () => {
+  const pkg = withReferences(freshPackage());
+  specOf(pkg, 'card').anatomy[1].selector = '.mn-card > .mn-card__footer';
+  expectFailure(pkg, /component "card" anatomy part "body" selector uses \.mn-card__footer, which no component stylesheet styles/);
+});
+
+test('a design binding must name an anatomy part and a token in tokens.json', () => {
+  const pkg = withReferences(freshPackage());
+  const { design } = specOf(pkg, 'card');
+  design.push({ part: 'footer', property: 'border-color', token: 'border' });
+  design.push({ part: 'root', property: 'color', token: 'card-ink' });
+  design.push({ part: 'root', property: 'border-radius', token: '--mn-radius-md' });
+  expectFailure(pkg, /component "card" binds a token to unknown part "footer"/);
+  expectFailure(pkg, /component "card" binds color to "card-ink", which is not a token in tokens\.json/);
+  expectFailure(pkg, /component "card" binds border-radius to "--mn-radius-md", which is not a token/);
+});
+
+test('an enum default must be one of its values', () => {
+  const pkg = withReferences(freshPackage());
+  specOf(pkg, 'card').attributes[0].default = 'floating';
+  expectFailure(pkg, /component "card" attribute "tone" default "floating" is not one of its values/);
+});
+
+test('a spec doc must exist and name the class', () => {
+  const missing = withReferences(freshPackage());
+  specOf(missing, 'card').doc = 'components/cards.md';
+  expectFailure(missing, /component "card" doc components\/cards\.md does not exist/);
+  const silent = withReferences(freshPackage());
+  specOf(silent, 'card').doc = 'components/answer-widgets.md';
+  expectFailure(silent, /component "card" doc components\/answer-widgets\.md does not name \.mn-card/);
+});
+
+test('every root class a family doc defines needs a spec, once that family has a spec file', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.sources.set('components/answer-widgets.md', `${pkg.sources.get('components/answer-widgets.md')}\n## On-screen piano — \`.mn-piano\`\n`);
+  pkg.sources.set(MUSIC_STYLESHEET, `${pkg.sources.get(MUSIC_STYLESHEET)}.mn-piano { display: flex; }\n`);
+  assert.deepEqual(failuresMatching(pkg, /defines \.mn-/), ['components/specs/answer-widgets.json: components/answer-widgets.md defines .mn-piano but no component spec has className "mn-piano"'], all(pkg));
+  pkg.references.specs.delete('answer-widgets');
+  assert.equal(failuresMatching(pkg, /defines \.mn-piano/).length, 0, all(pkg));
+});
+
+test('an answer component must declare its input routes', () => {
+  const pkg = withReferences(freshPackage());
+  delete specOf(pkg, 'keypad').inputs;
+  specOf(pkg, 'card').inputs = ['telepathy'];
+  expectFailure(pkg, /component "keypad" takes an answer, so it must declare its inputs/);
+  expectFailure(pkg, /component "card" input "telepathy" is not one of buttons, keyboard, piano, midi, mic, tap/);
+});
+
+test('a component spec that names a controller missing from controllers.json fails', () => {
+  const pkg = withReferences(freshPackage());
+  specOf(pkg, 'keypad').controllers = ['answer', 'no-such-controller'];
+  expectFailure(pkg, /component "keypad" names controller "no-such-controller", which controllers\.json does not define/);
+});
+
+// ----- controllers -----
+
+const answerController = (pkg) => pkg.references.controllers.controllers[0];
+
+test('controller ids are unique and appliesTo names real components', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.references.controllers.controllers.push({ ...structuredClone(answerController(pkg)), appliesTo: ['metronome'] });
+  expectFailure(pkg, /^components\/controllers\.json: controller "answer" is defined twice/);
+  expectFailure(pkg, /controller "answer" applies to "metronome", which no components\/specs\/\*\.json defines/);
+});
+
+test('a controller initial state must be declared', () => {
+  const pkg = withReferences(freshPackage());
+  answerController(pkg).initial = 'booting';
+  expectFailure(pkg, /controller "answer" initial state "booting" is not declared/);
+});
+
+test('every transition goes from and to declared states on a declared event', () => {
+  const pkg = withReferences(freshPackage());
+  answerController(pkg).transitions.push({ from: 'paused', event: 'skip', to: 'gone', effects: ['None.'] });
+  expectFailure(pkg, /controller "answer" transition paused --skip--> gone starts from an undeclared state/);
+  expectFailure(pkg, /controller "answer" transition paused --skip--> gone goes to an undeclared state/);
+  expectFailure(pkg, /controller "answer" transition paused --skip--> gone uses an undeclared event/);
+});
+
+test('every controller state must be reachable from the initial state', () => {
+  const pkg = withReferences(freshPackage());
+  answerController(pkg).states.push({ id: 'orphan', description: 'Never entered.', ui: 'Nothing.' });
+  assert.deepEqual(failuresMatching(pkg, /unreachable/), ['components/controllers.json: controller "answer" state "orphan" is unreachable from initial state "waiting"'], all(pkg));
+});
+
+test('a controller implementation file must exist', () => {
+  const pkg = withReferences(freshPackage());
+  answerController(pkg).implementation = 'preview/controllers/useMissing.ts';
+  expectFailure(pkg, /controller "answer" implementation preview\/controllers\/useMissing\.ts does not exist/);
+});
+
+// ----- motion -----
+
+const motionPattern = (pkg, id) => pkg.references.motion.patterns.find((pattern) => pattern.id === id);
+
+test('a motion pattern must name real components and controllers', () => {
+  const pkg = withReferences(freshPackage());
+  Object.assign(motionPattern(pkg, 'feedback-enter'), { appliesTo: ['confetti'], controller: 'party' });
+  expectFailure(pkg, /pattern "feedback-enter" applies to "confetti", which no components\/specs\/\*\.json defines/);
+  expectFailure(pkg, /pattern "feedback-enter" names controller "party", which controllers\.json does not define/);
+});
+
+test('a motion pattern must name primitive.motion and primitive.easing keys or "none"', () => {
+  const pkg = withReferences(freshPackage());
+  Object.assign(motionPattern(pkg, 'feedback-enter'), { duration: 'slow', easing: 'bounce' });
+  expectFailure(pkg, /pattern "feedback-enter" duration "slow" is not a primitive\.motion key/);
+  expectFailure(pkg, /pattern "feedback-enter" easing "bounce" is not a primitive\.easing key/);
+  const none = withReferences(freshPackage());
+  Object.assign(motionPattern(none, 'feedback-enter'), { duration: 'none', easing: 'none' });
+  assert.equal(failuresMatching(none, /feedback-enter/).length, 0, all(none));
+});
+
+test('a motion className must be styled in the motion recipes', () => {
+  const pkg = withReferences(freshPackage());
+  motionPattern(pkg, 'feedback-enter').className = 'mn-motion-slide';
+  expectFailure(pkg, /pattern "feedback-enter" className \.mn-motion-slide is not styled in preview\/music-notes-motion\.css/);
+});
+
+test('delight is kept for the rare tier', () => {
+  const pkg = withReferences(freshPackage());
+  motionPattern(pkg, 'feedback-enter').purpose = 'delight';
+  expectFailure(pkg, /pattern "feedback-enter" is delight, so its frequency must be "rare"/);
+  motionPattern(pkg, 'feedback-enter').frequency = 'rare';
+  assert.equal(failuresMatching(pkg, /is delight/).length, 0, all(pkg));
+});
+
+test('the constant tier is a press response at most: motion-fast or none, and no travel', () => {
+  const pkg = withReferences(freshPackage());
+  Object.assign(motionPattern(pkg, 'key-press'), { duration: 'standard', properties: ['transform', 'clip-path'] });
+  expectFailure(pkg, /pattern "key-press" is constant, so its duration must be "fast" or "none"/);
+  expectFailure(pkg, /pattern "key-press" is constant, so it may animate only transform, opacity, background-color, border-color \(found clip-path\)/);
+});
+
+test('motion recipes never loop forever', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.sources.set(MOTION_STYLESHEET, pkg.sources.get(MOTION_STYLESHEET).replace(' both;', ' infinite;'));
+  expectFailure(pkg, /^preview\/music-notes-motion\.css: uses "infinite"/);
+});
+
+test('motion animates transform, opacity, and listed properties only, never layout', () => {
+  const listed = withReferences(freshPackage());
+  motionPattern(listed, 'feedback-enter').properties = ['opacity', 'height'];
+  expectFailure(listed, /pattern "feedback-enter" animates layout property "height"; layout never moves/);
+  const pkg = withReferences(freshPackage());
+  pkg.sources.set(MOTION_STYLESHEET, [
+    pkg.sources.get(MOTION_STYLESHEET),
+    '.mn-motion-grow { transition: width var(--mn-motion-fast) var(--mn-easing-standard), opacity var(--mn-motion-fast) var(--mn-easing-standard); }',
+    '.mn-motion-tint { transition-property: background-color; }',
+    '@keyframes mn-motion-drop { from { top: 0; } }',
+  ].join('\n'));
+  const failures = failuresMatching(pkg, /^preview\/music-notes-motion\.css: .* animates/);
+  assert.ok(failures.some((failure) => /\.mn-motion-grow transition animates layout property "width"/.test(failure)), failures.join('\n'));
+  assert.ok(failures.some((failure) => /@keyframes mn-motion-drop animates layout property "top"/.test(failure)), failures.join('\n'));
+  assert.ok(failures.some((failure) => /\.mn-motion-tint transition-property animates "background-color", which no components\/motion\.json pattern lists/.test(failure)), failures.join('\n'));
+  assert.equal(failures.length, 3, failures.join('\n'));
+  motionPattern(pkg, 'feedback-enter').properties.push('background-color');
+  assert.equal(failuresMatching(pkg, /background-color/).length, 0, all(pkg));
+});
+
+// ----- page structures -----
+
+const questionArchetype = (pkg) => pkg.references.pages.archetypes[0];
+
+test('every archetype and resolved variant includes every required region', () => {
+  const pkg = withReferences(freshPackage());
+  questionArchetype(pkg).regions = questionArchetype(pkg).regions.filter((region) => region.region !== 'body');
+  expectFailure(pkg, /^patterns\/page-structures\.json: archetype "question" skips the required "body" region/);
+  expectFailure(pkg, /archetype "question" variant "stand" skips the required "body" region/);
+});
+
+test('a region className must be styled', () => {
+  const pkg = withReferences(freshPackage());
+  pkg.references.pages.anatomy[1].className = 'mn-question__aside';
+  expectFailure(pkg, /anatomy region "feedback" className \.mn-question__aside is not styled/);
+});
+
+test('page structures must name real components, controllers, and layouts', () => {
+  const pkg = withReferences(freshPackage());
+  const archetype = questionArchetype(pkg);
+  archetype.regions[0].components.push('metronome');
+  archetype.controllers.push('autoplay');
+  archetype.variants[0].layout = 'two-column';
+  expectFailure(pkg, /archetype "question" region "body" uses component "metronome", which no components\/specs\/\*\.json defines/);
+  expectFailure(pkg, /archetype "question" names controller "autoplay", which controllers\.json does not define/);
+  expectFailure(pkg, /archetype "question" variant "stand" layout "two-column" is not a declared layout/);
+});
+
+test('a variant may omit optional regions only', () => {
+  const pkg = withReferences(freshPackage());
+  questionArchetype(pkg).variants[0].omitRegions = ['body', 'sidebar'];
+  expectFailure(pkg, /variant "stand" omits the required "body" region; only optional regions may be omitted/);
+  expectFailure(pkg, /variant "stand" omits unknown anatomy region "sidebar"/);
+});
+
+test('a blueprint an archetype names must be a heading in patterns/*-blueprints.md', () => {
+  const pkg = withReferences(freshPackage());
+  questionArchetype(pkg).blueprints.push('Try: summary');
+  assert.deepEqual(failuresMatching(pkg, /blueprint/), ['patterns/page-structures.json: archetype "question" names blueprint "Try: summary", which is not a heading in patterns/*-blueprints.md', 'patterns/page-structures.json: archetype "question" variant "stand" names blueprint "Try: summary", which is not a heading in patterns/*-blueprints.md'], all(pkg));
 });

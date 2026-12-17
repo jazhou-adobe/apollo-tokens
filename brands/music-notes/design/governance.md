@@ -49,7 +49,7 @@ Rules that never bend:
 
 ## Adding a world
 
-1. Owner decision in the brief: slug, idea, signature. The one world planned is Pop-up Score (`music-notes-pop-up-score`).
+1. Owner decision in the brief: slug, idea, signature. The one world built is Pop-up Score (`music-notes-pop-up-score`).
 2. `tokens/worlds/<slug>.json` and `tokens/worlds/<slug>.css`, exactly four colour options (the recommended default, two alternatives, `original`), overrides limited to type, shape and depth, never `font-music`.
 3. Load any new face in `app/fonts.ts`, import the stylesheet in `app/globals.css`, register the JSON in `preview/themes.ts`, and run the validator. The steps are in [tokens/token-taxonomy.md](tokens/token-taxonomy.md#how-to-add-a-world).
 
@@ -59,17 +59,25 @@ A product adopts at most one world, in one colour option, after owner sign-off. 
 
 Artifacts are versioned by repository history. Record changes as Added, Changed, Deprecated, Removed and Fixed.
 
-## Adoption
+## Adoption guidance
 
-**Not adopted yet.** Nothing here is consumed by a Music Notes product. When a sub-app (the first will be the `music-notes` app beside this repository) adopts the system, it copies; it never imports across repositories:
+Sub-apps adopt Music Notes by **copying**, never by package or git dependency. Copied files are read-only in the app and record their source commit; changes go to this folder first. The first adopter will be the `music-notes` app beside this repository.
+
+**Default theme for new sub-apps: `music-notes-pop-up-score`** in its recommended colour option (Recital programme), the owner's choice (brief, "Default theme"). `music-notes-light` and `music-notes-dark` stay available; a world colour option is set with `data-palette` (`night`, `conservatoire`, `original`).
+
+**Use the skill.** From the repository root, `node .skills/apply-apollo-theme/scripts/theme-manifest.mjs music-notes [theme] [colour-option]` prints the `<html>` attributes, the knobs and densities, the stylesheets in import order, every file to copy, and the exact `next/font` calls; `.skills/apply-apollo-theme/SKILL.md` wires them and lists the checks. What it resolves today:
 
 | Copy | Why |
 |---|---|
-| `tokens/themes.css` and `tokens/tailwind-theme.css` | Runtime variables and the Tailwind bridge |
-| `preview/music-notes-components.css` | The core components |
-| `preview/domain/music.css` and `preview/domain/progress.css` | Music, progress and teacher widgets |
-| `app/fonts/Bravura.woff2` and `app/fonts/OFL-Bravura.txt` | The notation face and its licence |
-| The `next/font` calls in `app/fonts.ts` | Instrument Sans, IBM Plex Mono and Bravura as `--font-*` variables |
-| `tokens/worlds/<slug>.css` (only if a world is adopted) | The world's theme block, palettes and skin |
+| `tokens/themes.css`, `tokens/tailwind-theme.css`, `tokens/tokens.json` | Runtime variables, the Tailwind bridge, the source values |
+| `preview/music-notes-components.css`, `preview/domain/*.css`, `preview/music-notes-motion.css` | Core components, music/progress/teacher widgets, motion recipes; import in that order with `layer(components)` |
+| `tokens/worlds/pop-up-score.{css,json}` (when the world is adopted) | The world's theme block, colour options and skin; imported unlayered after the components |
+| `app/fonts/Bravura.woff2`, `app/fonts/OFL-Bravura.txt` and the `next/font` calls in `app/fonts.ts` | Instrument Sans, IBM Plex Mono, Bravura (and Alegreya for the world) as `--font-*` variables; keep the Bravura licence and link it from the app's About page |
+| `preview/spec-types.ts`, `preview/controllers/` | The schema of the machine-readable specs and the reference controller hooks |
+| `components/`, `patterns/`, `foundations/`, `agent-contract/screen-generation-rules.md` | Specs (incl. `components/specs/*.json`, `controllers.json`, `motion.json`, `patterns/page-structures.json`), blueprints and the agent contract |
 
-Never copy `preview/music-notes-preview.css`, `app/` pages, `research/`, `archive/` or `validation/`. Set `data-theme`, and where it applies `data-knob` and `data-density`, on `<html>`. Product work that needs a design decision should cite the file and section it follows here, and raise any gap as a change to this folder rather than a one-off in the product.
+Never copy `preview/music-notes-preview.css`, `preview/music-notes-specs.css`, `preview/music-notes-motion-demo.css`, `app/` pages, `research/`, `archive/` or `validation/`.
+
+**Wire it:** `data-theme` (and `data-palette`) on `<html>`; `data-knob="junior"` or `"stand"` on `<html>` from the learner's settings (one at a time, in any theme or world); `data-density="compact"` on teacher regions only. Product work that needs a design decision cites the file and section it follows here and raises any gap as a change to this folder rather than a one-off in the product.
+
+**Check after adopting:** type check and build; at 1440 and 390 px the `<html>` attributes match the manifest, every `--font-*` variable resolves, axe reports no violations, nothing scrolls sideways, Junior and Stand enlarge targets and the staff, and reduced motion collapses every `--mn-motion-*` duration to 1ms.

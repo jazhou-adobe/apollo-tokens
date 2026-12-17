@@ -1,0 +1,2291 @@
+{
+  "$description": "Machine-readable specs for components/data-display.md: tables, rows, badges, progress, numerals, legends, disclosures, avatars, skeletons and empty states. Selectors and bindings follow preview/music-notes-components.css.",
+  "family": "Data display",
+  "components": [
+    {
+      "id": "table",
+      "name": "Table",
+      "category": "data",
+      "summary": "Records by row: results by Interval name, slowest notes, a student's Attempts, the teacher's results. Every chart has one. Teacher tables may add row selection with a bulk tray.",
+      "element": "table",
+      "className": "mn-table",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-table",
+          "required": true,
+          "description": "Native table, full width, collapsed borders."
+        },
+        {
+          "part": "caption",
+          "selector": ".mn-table caption",
+          "required": true,
+          "description": "Visible caption (or visually hidden when the heading above says the same)."
+        },
+        {
+          "part": "header-cell",
+          "selector": ".mn-table thead th",
+          "required": true,
+          "description": "Column header with scope=\"col\" on muted."
+        },
+        {
+          "part": "row-header",
+          "selector": ".mn-table tbody th",
+          "required": false,
+          "description": "Row header with scope=\"row\", bold (\"minor 3rd\")."
+        },
+        {
+          "part": "cell",
+          "selector": ".mn-table td",
+          "required": true,
+          "description": "Data cell at density-row-height."
+        },
+        {
+          "part": "numeric",
+          "selector": ".mn-table [data-numeric=\"true\"]",
+          "required": false,
+          "description": "Right-aligned tabular numerals; td in numeral-md."
+        },
+        {
+          "part": "sort-button",
+          "selector": ".mn-table thead th button",
+          "required": false,
+          "description": "Sortable header button; aria-sort on the th."
+        },
+        {
+          "part": "scroll",
+          "selector": ".mn-table__scroll",
+          "required": false,
+          "description": "Focusable region (role=\"region\", aria-label, tabindex=\"0\") for wide tables."
+        },
+        {
+          "part": "select",
+          "selector": ".mn-table__select",
+          "required": false,
+          "description": "First column: an .mn-checkbox with a visually hidden name (\"Select Maya Chen\"; header: \"Select all 5 students\", mixed when some)."
+        },
+        {
+          "part": "selected-row",
+          "selector": ".mn-table tbody tr[data-state=\"selected\"]",
+          "required": false,
+          "description": "A selected row: tick, muted fill, heavier name."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "caption",
+          "type": "node",
+          "required": true,
+          "dom": "<caption>",
+          "description": "Names the table."
+        },
+        {
+          "name": "columns",
+          "type": "list",
+          "required": true,
+          "dom": "thead th scope=\"col\"",
+          "description": "Column headers with units (\"Time (s)\").",
+          "rules": [
+            "Units go in the header, not every cell."
+          ]
+        },
+        {
+          "name": "rowHeaders",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "tbody th scope=\"row\" as the first cell",
+          "description": "Rows name a thing."
+        },
+        {
+          "name": "numeric",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-numeric=\"true\" on numeric th/td",
+          "description": "Right-aligned tabular numerals."
+        },
+        {
+          "name": "sort",
+          "type": "enum",
+          "values": [
+            "none",
+            "ascending",
+            "descending"
+          ],
+          "default": "none",
+          "required": false,
+          "dom": "aria-sort on the sorted th; header text in a button",
+          "description": "Sort state.",
+          "rules": [
+            "Teacher tables never sort students by grade or accuracy."
+          ]
+        },
+        {
+          "name": "scroll",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "Wrap in div.mn-table__scroll role=\"region\" aria-label tabindex=\"0\"",
+          "description": "Wide table.",
+          "rules": [
+            "The page never scrolls sideways."
+          ]
+        },
+        {
+          "name": "illustrative",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "\"(example data)\" in the caption",
+          "description": "Fixture data label."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "td/th.mn-table__select checkboxes; data-state=\"selected\" on chosen rows; a sticky .mn-tray says \"3 selected\"",
+          "description": "Row selection with bulk actions (teacher tables).",
+          "rules": [
+            "Never on learner pages.",
+            "Selection never ranks students."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "caption",
+          "property": "padding-block-start",
+          "token": "space-3"
+        },
+        {
+          "part": "caption",
+          "property": "padding-inline",
+          "token": "space-3"
+        },
+        {
+          "part": "caption",
+          "property": "padding-block-end",
+          "token": "space-2"
+        },
+        {
+          "part": "caption",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "caption",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "caption",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "header-cell",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "header-cell",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "header-cell",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "header-cell",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "header-cell",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "cell",
+          "property": "block-size",
+          "token": "density-row-height"
+        },
+        {
+          "part": "cell",
+          "property": "padding-block",
+          "token": "space-1"
+        },
+        {
+          "part": "cell",
+          "property": "padding-inline",
+          "token": "space-3"
+        },
+        {
+          "part": "cell",
+          "property": "border-block-end-color",
+          "token": "border"
+        },
+        {
+          "part": "cell",
+          "property": "border-block-end-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "row-header",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "numeric",
+          "property": "font-family",
+          "token": "type-numeral-md-family",
+          "when": "td"
+        },
+        {
+          "part": "numeric",
+          "property": "font-size",
+          "token": "type-numeral-md-size",
+          "when": "td"
+        },
+        {
+          "part": "numeric",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height",
+          "when": "td"
+        },
+        {
+          "part": "numeric",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight",
+          "when": "td"
+        },
+        {
+          "part": "sort-button",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "sort-button",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "sort-button",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "sort-button",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "sort-button",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "scroll",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "scroll",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "scroll",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "scroll",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "scroll",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "scroll",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "scroll",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "select",
+          "property": "inline-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "select",
+          "property": "padding-inline",
+          "token": "space-2"
+        },
+        {
+          "part": "selected-row",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "selected-row",
+          "property": "font-weight",
+          "token": "font-weight-heavy",
+          "when": "th"
+        }
+      ],
+      "states": [
+        {
+          "id": "populated",
+          "trigger": "Rows loaded",
+          "visual": "Rows with rules."
+        },
+        {
+          "id": "sorted",
+          "trigger": "Sort header activated",
+          "visual": "Arrow icon on the sorted column.",
+          "aria": "aria-sort=\"ascending\" | \"descending\""
+        },
+        {
+          "id": "loading",
+          "trigger": "Rows loading",
+          "visual": "Skeleton rows in the table shape.",
+          "aria": "aria-busy=\"true\" on the region"
+        },
+        {
+          "id": "empty",
+          "trigger": "No rows",
+          "visual": "Empty state instead of the table."
+        },
+        {
+          "id": "scrolling",
+          "trigger": "Wider than the column",
+          "visual": "Scroll region with focus ring when focused."
+        },
+        {
+          "id": "selected",
+          "trigger": "One or more row checkboxes ticked",
+          "visual": "Ticked rows with muted fill and heavier name; sticky tray \"3 selected\" with bulk actions.",
+          "aria": "checkbox checked; tray label role=\"status\""
+        },
+        {
+          "id": "partly-selected",
+          "trigger": "Some but not all rows ticked",
+          "visual": "Select-all shows a bar instead of a tick.",
+          "aria": "aria-checked=\"mixed\" (indeterminate)"
+        }
+      ],
+      "knobs": {
+        "junior": "Rarely used; larger row height through density tokens.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Caption, scope=\"col\" and scope=\"row\".",
+        "Sortable headers are buttons with aria-sort (APG Table).",
+        "Wide tables scroll in a focusable, named region.",
+        "Row checkboxes have visually hidden names; the tray count is a status with the names for screen readers."
+      ],
+      "usage": {
+        "do": [
+          "Give every chart a table with the same numbers.",
+          "Put units in headers.",
+          "Offer Clear selection beside bulk actions."
+        ],
+        "dont": [
+          "Rank students by grade or accuracy.",
+          "Let the page scroll sideways."
+        ]
+      },
+      "controllers": [
+        "table-sort",
+        "data-load",
+        "table-selection"
+      ]
+    },
+    {
+      "id": "list-row",
+      "name": "List row",
+      "category": "data",
+      "summary": "A generic row: settings links, MIDI devices, a learner's assignments.",
+      "element": "li",
+      "className": "mn-list-row",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-list-row",
+          "required": true,
+          "description": "Grid row of lead, text and trail with a bottom rule."
+        },
+        {
+          "part": "lead",
+          "selector": ".mn-list-row__lead",
+          "required": false,
+          "description": "Icon, emblem or avatar."
+        },
+        {
+          "part": "text",
+          "selector": ".mn-list-row__text",
+          "required": true,
+          "description": "Primary text and meta."
+        },
+        {
+          "part": "meta",
+          "selector": ".mn-list-row__meta",
+          "required": false,
+          "description": "Secondary text in body-sm muted-foreground."
+        },
+        {
+          "part": "link",
+          "selector": ".mn-list-row > a",
+          "required": false,
+          "description": "One link stretched over the row when the row opens something."
+        },
+        {
+          "part": "trail",
+          "selector": ".mn-list-row__trail",
+          "required": false,
+          "description": "Value or separate actions, above the stretched link."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "title",
+          "type": "node",
+          "required": true,
+          "dom": "First child of .mn-list-row__text",
+          "description": "Primary text."
+        },
+        {
+          "name": "meta",
+          "type": "node",
+          "required": false,
+          "dom": "span.mn-list-row__meta",
+          "description": "Secondary text."
+        },
+        {
+          "name": "lead",
+          "type": "node",
+          "required": false,
+          "dom": "span.mn-list-row__lead",
+          "description": "Leading visual."
+        },
+        {
+          "name": "trail",
+          "type": "node",
+          "required": false,
+          "dom": "span.mn-list-row__trail",
+          "description": "Value or actions.",
+          "rules": [
+            "Trailing actions are separate buttons with their own names."
+          ]
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "dom": "a wrapping .mn-list-row__text",
+          "description": "Opens the item."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "lead",
+          "property": "min-inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "text",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "meta",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "meta",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "meta",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "trail",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "trail",
+          "property": "z-index",
+          "token": "layer-raised"
+        },
+        {
+          "part": "link",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "link",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "link",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "text",
+          "property": "text-underline-offset",
+          "token": "space-1",
+          "when": "hover on a linked row"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Row with rule."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over a linked row",
+          "visual": "Primary text underlines."
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Link focused",
+          "visual": "Focus ring."
+        }
+      ],
+      "knobs": {
+        "junior": "Grows with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "A linked row is one tab stop; trailing actions are separate named buttons.",
+        "Rows sit in a real list."
+      ],
+      "usage": {
+        "do": [
+          "Use for settings links and device lists."
+        ],
+        "dont": [
+          "Nest interactive controls inside the stretched link."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "badge",
+      "name": "Badge",
+      "category": "data",
+      "summary": "A short status word with an icon: \"AMEB Grade 3\", \"Abandoned\", \"Assigned\", \"Due Friday\", \"Illustrative\".",
+      "element": "span",
+      "className": "mn-badge",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-badge",
+          "required": true,
+          "description": "Pill with icon and word."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-badge .mn-icon",
+          "required": true,
+          "description": "Icon at 0.85 × icon-size."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-badge",
+          "required": true,
+          "description": "The word (text content)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "tone",
+          "type": "enum",
+          "values": [
+            "neutral",
+            "outline",
+            "info",
+            "success",
+            "warning",
+            "listening",
+            "milestone"
+          ],
+          "default": "neutral",
+          "required": false,
+          "dom": "data-tone on the root (omitted for neutral)",
+          "description": "Role.",
+          "rules": [
+            "outline: unsettled (\"Draft\", \"Not started\"); success: \"Done\", \"Sent\"; warning: \"Past due date\", teacher pages only; listening: input status only; milestone: on a milestone only."
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": true,
+          "dom": "Leading svg.mn-icon",
+          "description": "Pictogram.",
+          "rules": [
+            "An IconName from preview/components/Icon.tsx."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "Text content",
+          "description": "The word.",
+          "rules": [
+            "Never a reward (\"Streak\", \"XP\", \"Champion\")."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border",
+          "when": "data-tone=\"outline\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "info",
+          "when": "data-tone=\"info\""
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "info-foreground",
+          "when": "data-tone=\"info\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "success",
+          "when": "data-tone=\"success\""
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "success-foreground",
+          "when": "data-tone=\"success\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "warning",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "warning-foreground",
+          "when": "data-tone=\"warning\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "listening",
+          "when": "data-tone=\"listening\""
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "listening-foreground",
+          "when": "data-tone=\"listening\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "milestone",
+          "when": "data-tone=\"milestone\""
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "milestone-foreground",
+          "when": "data-tone=\"milestone\""
+        },
+        {
+          "part": "icon",
+          "property": "inline-size (× 0.85)",
+          "token": "icon-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "neutral",
+          "trigger": "No data-tone",
+          "visual": "Icon and word on the tone fill."
+        },
+        {
+          "id": "outline",
+          "trigger": "data-tone=\"outline\"",
+          "visual": "Icon and word on the tone fill."
+        },
+        {
+          "id": "info",
+          "trigger": "data-tone=\"info\"",
+          "visual": "Icon and word on the tone fill."
+        },
+        {
+          "id": "success",
+          "trigger": "data-tone=\"success\"",
+          "visual": "Icon and word on the tone fill."
+        },
+        {
+          "id": "warning",
+          "trigger": "data-tone=\"warning\"",
+          "visual": "Icon and word on the tone fill."
+        },
+        {
+          "id": "listening",
+          "trigger": "data-tone=\"listening\"",
+          "visual": "Icon and word on the tone fill."
+        },
+        {
+          "id": "milestone",
+          "trigger": "data-tone=\"milestone\"",
+          "visual": "Icon and word on the tone fill."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "No change."
+      },
+      "a11y": [
+        "Always a word plus an icon; never colour alone.",
+        "Not interactive."
+      ],
+      "usage": {
+        "do": [
+          "Use one badge per object status."
+        ],
+        "dont": [
+          "Make reward badges.",
+          "Use correct/incorrect badges for whole Attempts."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "progress",
+      "name": "Progress",
+      "category": "data",
+      "summary": "Progress through a known task outside a Try: loading sounds, onboarding steps, an assignment's completion.",
+      "element": "div",
+      "className": "mn-progress",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-progress",
+          "required": true,
+          "description": "role=\"progressbar\" track."
+        },
+        {
+          "part": "fill",
+          "selector": ".mn-progress::before",
+          "required": true,
+          "description": "Fill to --mn-progress-value."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "aria-label or aria-labelledby",
+          "description": "Names the task."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuenow; --mn-progress-value as a percentage",
+          "description": "Done."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuemax (aria-valuemin 0)",
+          "description": "Total."
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "required": true,
+          "dom": "aria-valuetext, repeated visibly beside the bar",
+          "description": "\"2 of 3 Tries done\"."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "progress-track-height"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "fill",
+          "property": "background-color",
+          "token": "foreground"
+        }
+      ],
+      "states": [
+        {
+          "id": "in-progress",
+          "trigger": "0 < value < max",
+          "visual": "Partial fill; words beside.",
+          "aria": "aria-valuenow"
+        },
+        {
+          "id": "complete",
+          "trigger": "value = max",
+          "visual": "Full fill; words say done."
+        },
+        {
+          "id": "indeterminate",
+          "trigger": "Unknown total",
+          "visual": "Use a spinner with words instead."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not used mid-Try (use mn-try-progress)."
+      },
+      "a11y": [
+        "role=\"progressbar\" with aria-valuenow, aria-valuemax and aria-valuetext in words.",
+        "Numerals beside the bar carry the value."
+      ],
+      "usage": {
+        "do": [
+          "Show the value in words beside it."
+        ],
+        "dont": [
+          "Use for progress through a Try.",
+          "Use for progress over time (use a chart)."
+        ]
+      },
+      "controllers": [
+        "data-load",
+        "onboarding-steps"
+      ]
+    },
+    {
+      "id": "numeral",
+      "name": "Numeral",
+      "category": "data",
+      "summary": "A standalone number with its label: practice minutes, Tries this week, accuracy.",
+      "element": "span",
+      "className": "mn-numeral",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-numeral",
+          "required": true,
+          "description": "Tabular lining figures in foreground."
+        },
+        {
+          "part": "unit",
+          "selector": ".mn-numeral > span",
+          "required": false,
+          "description": "Unit in words after the number."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "md",
+            "lg",
+            "xl"
+          ],
+          "default": "md",
+          "required": false,
+          "dom": "data-size on the root",
+          "description": "Scale."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "dom": "Text content",
+          "description": "The number."
+        },
+        {
+          "name": "unit",
+          "type": "node",
+          "required": false,
+          "dom": "Child span",
+          "description": "Unit in words.",
+          "rules": [
+            "Always beside its label in words."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-numeral-lg-family",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-numeral-lg-size",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-numeral-lg-line-height",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-numeral-lg-weight",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-numeral-xl-family",
+          "when": "data-size=\"xl\""
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-numeral-xl-size",
+          "when": "data-size=\"xl\""
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-numeral-xl-line-height",
+          "when": "data-size=\"xl\""
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-numeral-xl-weight",
+          "when": "data-size=\"xl\""
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Tabular figures."
+        }
+      ],
+      "knobs": {
+        "junior": "Grows through the numeral type tokens.",
+        "stand": "Grows through the numeral type tokens."
+      },
+      "a11y": [
+        "Read with its label; units in words (visually hidden full words where abbreviated)."
+      ],
+      "usage": {
+        "do": [
+          "Pair every numeral with a label."
+        ],
+        "dont": [
+          "Colour a numeral to show good or bad."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "stat",
+      "name": "Stat",
+      "category": "data",
+      "summary": "A labelled numeral in a summary row: \"Practice this week 42 minutes\".",
+      "element": "div",
+      "className": "mn-stat",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-stat",
+          "required": true,
+          "description": "Label over value."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-stat__label",
+          "required": true,
+          "description": "Label type in muted-foreground."
+        },
+        {
+          "part": "value",
+          "selector": ".mn-stat__value",
+          "required": true,
+          "description": "An .mn-numeral with its unit."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "span.mn-stat__label",
+          "description": "What is counted."
+        },
+        {
+          "name": "value",
+          "type": "node",
+          "required": true,
+          "dom": ".mn-numeral inside .mn-stat__value",
+          "description": "The number."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "dom": "Unit span after the numeral",
+          "description": "Unit in words."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "label",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "label",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "value",
+          "property": "gap",
+          "token": "space-1"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Label and value."
+        },
+        {
+          "id": "loading",
+          "trigger": "Data loading",
+          "visual": "Skeleton in place of the value."
+        }
+      ],
+      "knobs": {
+        "junior": "Larger numerals.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Label is read before value; at most four per row, wrapping below md."
+      ],
+      "usage": {
+        "do": [
+          "Group up to four in a row with density-gap."
+        ],
+        "dont": [
+          "Use invented stats or unlabelled sample data."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "legend",
+      "name": "Legend",
+      "category": "data",
+      "summary": "Names a chart's series: marker shape and dash next to the series name in words.",
+      "element": "ul",
+      "className": "mn-legend",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-legend",
+          "required": true,
+          "description": "Wrapping list of keys."
+        },
+        {
+          "part": "key",
+          "selector": ".mn-legend__key",
+          "required": true,
+          "description": "One series: marker svg and name."
+        },
+        {
+          "part": "marker",
+          "selector": ".mn-legend__key svg",
+          "required": true,
+          "description": "Marker shape and optional dash in the series colour."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "dom": "li.mn-legend__key with data-series 1–5",
+          "description": "Series."
+        },
+        {
+          "name": "series",
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "default": "1",
+          "required": false,
+          "dom": "data-series on each key",
+          "description": "Chart colour slot."
+        },
+        {
+          "name": "marker",
+          "type": "enum",
+          "values": [
+            "circle",
+            "square",
+            "triangle",
+            "diamond",
+            "cross"
+          ],
+          "default": "circle",
+          "required": true,
+          "dom": "Marker svg shape",
+          "description": "Shape so series differ without colour."
+        },
+        {
+          "name": "dash",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "Dashed path in the marker svg",
+          "description": "Dashed series line."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "row-gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "column-gap",
+          "token": "space-5"
+        },
+        {
+          "part": "key",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "key",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "marker",
+          "property": "inline-size",
+          "token": "space-8"
+        },
+        {
+          "part": "marker",
+          "property": "block-size",
+          "token": "space-3"
+        },
+        {
+          "part": "marker",
+          "property": "color",
+          "token": "chart-1",
+          "when": "data-series=\"1\""
+        },
+        {
+          "part": "marker",
+          "property": "color",
+          "token": "chart-2",
+          "when": "data-series=\"2\""
+        },
+        {
+          "part": "marker",
+          "property": "color",
+          "token": "chart-3",
+          "when": "data-series=\"3\""
+        },
+        {
+          "part": "marker",
+          "property": "color",
+          "token": "chart-4",
+          "when": "data-series=\"4\""
+        },
+        {
+          "part": "marker",
+          "property": "color",
+          "token": "chart-5",
+          "when": "data-series=\"5\""
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Shape, dash and name per series."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Series differ by shape and dash as well as colour; names are words."
+      ],
+      "usage": {
+        "do": [
+          "Match marker shapes to the chart."
+        ],
+        "dont": [
+          "Use colour swatches alone."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "disclosure",
+      "name": "Disclosure",
+      "category": "content",
+      "summary": "\"Show data table\", \"How is the grade worked out?\", \"Show all Questions\".",
+      "element": "details",
+      "className": "mn-disclosure",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-disclosure",
+          "required": true,
+          "description": "<details> with rules above and below."
+        },
+        {
+          "part": "summary",
+          "selector": ".mn-disclosure > summary",
+          "required": true,
+          "description": "Chevron and words saying what opens."
+        },
+        {
+          "part": "chevron",
+          "selector": ".mn-disclosure > summary .mn-icon",
+          "required": true,
+          "description": "Chevron that rotates when open."
+        },
+        {
+          "part": "content",
+          "selector": ".mn-disclosure > :not(summary)",
+          "required": true,
+          "description": "The revealed content."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "summary",
+          "type": "node",
+          "required": true,
+          "dom": "<summary> text",
+          "description": "What opens.",
+          "rules": [
+            "Say what opens: \"Show data table\"."
+          ]
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "open attribute on details (or aria-expanded on a button with aria-controls)",
+          "description": "Expanded."
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": true,
+          "dom": "Content after summary",
+          "description": "Revealed content."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "border-block-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-block-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "summary",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "summary",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "summary",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "summary",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "summary",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "summary",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "summary",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "summary",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "summary",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "chevron",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "chevron",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "content",
+          "property": "padding-block-end",
+          "token": "space-3"
+        }
+      ],
+      "states": [
+        {
+          "id": "collapsed",
+          "trigger": "Default",
+          "visual": "Chevron points right.",
+          "aria": "aria-expanded=\"false\" (native)"
+        },
+        {
+          "id": "expanded",
+          "trigger": "Summary activated",
+          "visual": "Chevron rotates; content shows.",
+          "aria": "open / aria-expanded=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Grows with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Native details/summary or a button with aria-expanded and aria-controls; Enter and Space toggle."
+      ],
+      "usage": {
+        "do": [
+          "Hide secondary detail such as the data table behind a chart."
+        ],
+        "dont": [
+          "Hide required information."
+        ]
+      },
+      "controllers": [
+        "disclosure"
+      ]
+    },
+    {
+      "id": "avatar",
+      "name": "Avatar",
+      "category": "data",
+      "summary": "Initials on surface-panel with a ring from chart-1 … chart-5 by a stable hash. No photos.",
+      "element": "span",
+      "className": "mn-avatar",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-avatar",
+          "required": true,
+          "description": "Round initials with a coloured ring."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "initials",
+          "type": "string",
+          "required": true,
+          "dom": "Text content",
+          "description": "One or two letters."
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "default": "md",
+          "required": false,
+          "dom": "data-size",
+          "description": "Size."
+        },
+        {
+          "name": "hue",
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "default": "1",
+          "required": false,
+          "dom": "data-hue (stable hash of the person id)",
+          "description": "Ring colour slot."
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "aria-hidden=\"true\"",
+          "description": "Hidden beside the name.",
+          "rules": [
+            "Always next to the name in words."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "avatar-size-md"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "avatar-size-md"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "chart-1"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-panel"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-panel-foreground"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "avatar-size-sm",
+          "when": "data-size=\"sm\""
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "avatar-size-sm",
+          "when": "data-size=\"sm\""
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-sm-size",
+          "when": "data-size=\"sm\""
+        },
+        {
+          "part": "root",
+          "property": "inline-size",
+          "token": "avatar-size-lg",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "avatar-size-lg",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-heading-md-size",
+          "when": "data-size=\"lg\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "chart-2",
+          "when": "data-hue=\"2\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "chart-3",
+          "when": "data-hue=\"3\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "chart-4",
+          "when": "data-hue=\"4\""
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "chart-5",
+          "when": "data-hue=\"5\""
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Initials in a ring."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "No change."
+      },
+      "a11y": [
+        "Decorative beside the name."
+      ],
+      "usage": {
+        "do": [
+          "Hash the hue from a stable id."
+        ],
+        "dont": [
+          "Use photos.",
+          "Use the ring colour to mean anything."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "category": "feedback",
+      "summary": "Loading placeholder in the final layout's shape: rows, a chart box, a staff box four staff-spaces tall.",
+      "element": "span",
+      "className": "mn-skeleton",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-skeleton",
+          "required": true,
+          "description": "Muted block that pulses three times then stays still."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "shape",
+          "type": "enum",
+          "values": [
+            "row",
+            "chart",
+            "staff"
+          ],
+          "default": "row",
+          "required": false,
+          "dom": "data-shape",
+          "description": "Placeholder shape."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "dom": "Visible role=\"status\" text in the busy region (\"Loading your History…\")",
+          "description": "What is loading."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "default": 3,
+          "required": false,
+          "dom": "Number of row skeletons",
+          "description": "Rows."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "animation-duration",
+          "token": "motion-pulse"
+        },
+        {
+          "part": "root",
+          "property": "animation-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "root",
+          "property": "opacity (pulse low)",
+          "token": "opacity-ghost"
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "chart-height",
+          "when": "data-shape=\"chart\""
+        },
+        {
+          "part": "root",
+          "property": "block-size (× 4)",
+          "token": "staff-space",
+          "when": "data-shape=\"staff\""
+        },
+        {
+          "part": "root",
+          "property": "block-size",
+          "token": "type-body-size",
+          "when": "data-shape=\"row\" (× type-body-line-height)"
+        }
+      ],
+      "states": [
+        {
+          "id": "pulsing",
+          "trigger": "Region loading",
+          "visual": "Pulses three times on motion-pulse.",
+          "aria": "aria-busy=\"true\" on the region"
+        },
+        {
+          "id": "still",
+          "trigger": "After three pulses or reduced motion",
+          "visual": "Static muted shape."
+        }
+      ],
+      "knobs": {
+        "junior": "No change.",
+        "stand": "Staff skeletons follow the larger staff-space."
+      },
+      "a11y": [
+        "The region has aria-busy=\"true\" and visible loading words; skeletons are aria-hidden.",
+        "Pulse stops under reduced motion."
+      ],
+      "usage": {
+        "do": [
+          "Match the final layout shape."
+        ],
+        "dont": [
+          "Pulse indefinitely.",
+          "Show skeletons without words."
+        ]
+      },
+      "controllers": [
+        "data-load"
+      ]
+    },
+    {
+      "id": "empty-state",
+      "name": "Empty state",
+      "category": "feedback",
+      "summary": "What is missing, why it matters, one action: \"No Tries yet. Your History fills in as you practise.\"",
+      "element": "div",
+      "className": "mn-empty-state",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-empty-state",
+          "required": true,
+          "description": "Dashed bordered card."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-empty-state__mark",
+          "required": false,
+          "description": "One engraved emblem in a ring; aria-hidden."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-empty-state__title",
+          "required": true,
+          "description": "What is missing."
+        },
+        {
+          "part": "body",
+          "selector": ".mn-empty-state__body",
+          "required": true,
+          "description": "One sentence on why it matters."
+        },
+        {
+          "part": "action",
+          "selector": ".mn-empty-state__action",
+          "required": false,
+          "description": "One button."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "dom": "h2/h3.mn-empty-state__title",
+          "description": "What is missing."
+        },
+        {
+          "name": "body",
+          "type": "node",
+          "required": true,
+          "dom": "p.mn-empty-state__body",
+          "description": "Why it matters."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "dom": "svg inside .mn-empty-state__mark",
+          "description": "Emblem.",
+          "rules": [
+            "An IconName from preview/components/Icon.tsx."
+          ]
+        },
+        {
+          "name": "action",
+          "type": "node",
+          "required": false,
+          "dom": ".mn-button in .mn-empty-state__action",
+          "description": "What to do next (\"Choose a Trainer\")."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-6"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "mark",
+          "property": "inline-size",
+          "token": "avatar-size-md"
+        },
+        {
+          "part": "mark",
+          "property": "block-size",
+          "token": "avatar-size-md"
+        },
+        {
+          "part": "mark",
+          "property": "border-color",
+          "token": "foreground"
+        },
+        {
+          "part": "mark",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "mark",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "body",
+          "property": "max-inline-size",
+          "token": "layout-measure"
+        },
+        {
+          "part": "action",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "action",
+          "property": "padding-block-start",
+          "token": "space-1"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "No data",
+          "visual": "Dashed card with title, sentence and action."
+        }
+      ],
+      "knobs": {
+        "junior": "One short sentence.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Heading in the page outline; the emblem is aria-hidden."
+      ],
+      "usage": {
+        "do": [
+          "Say what is missing and offer one action."
+        ],
+        "dont": [
+          "Blame the person or use guilt copy.",
+          "Show more than one action."
+        ]
+      },
+      "controllers": [
+        "data-load"
+      ]
+    },
+    {
+      "id": "print-header",
+      "name": "Print header",
+      "category": "content",
+      "summary": "What is printed, whose it is and when: hidden on screen, printed first above a report.",
+      "element": "div",
+      "className": "mn-print-header",
+      "doc": "components/data-display.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-print-header",
+          "required": true,
+          "description": "display:none on screen; grid in @media print over an ink rule."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-print-header__title",
+          "required": true,
+          "description": "What is printed."
+        },
+        {
+          "part": "meta",
+          "selector": ".mn-print-header__meta",
+          "required": true,
+          "description": "Learner, Trainer and Level, printed date."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "dom": ".mn-print-header__title",
+          "description": "Report name."
+        },
+        {
+          "name": "meta",
+          "type": "node",
+          "required": true,
+          "dom": ".mn-print-header__meta",
+          "description": "Whose and when.",
+          "rules": [
+            "First name only under Junior.",
+            "Fixture data says \"(example data)\"."
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-1",
+          "when": "print"
+        },
+        {
+          "part": "root",
+          "property": "padding-block-end",
+          "token": "space-3",
+          "when": "print"
+        },
+        {
+          "part": "root",
+          "property": "margin-block-end",
+          "token": "space-4",
+          "when": "print"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-width",
+          "token": "border-width-thick",
+          "when": "print"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-lg-family",
+          "when": "print"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-lg-size",
+          "when": "print"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-lg-weight",
+          "when": "print"
+        },
+        {
+          "part": "meta",
+          "property": "font-size",
+          "token": "type-body-sm-size",
+          "when": "print"
+        },
+        {
+          "part": "meta",
+          "property": "line-height",
+          "token": "type-body-sm-line-height",
+          "when": "print"
+        }
+      ],
+      "states": [
+        {
+          "id": "screen",
+          "trigger": "On screen",
+          "visual": "Not shown."
+        },
+        {
+          "id": "print",
+          "trigger": "@media print",
+          "visual": "Title and meta over an ink rule at the top of the printed report."
+        }
+      ],
+      "knobs": {
+        "junior": "First name only.",
+        "stand": "No change; printing is never mid-Try."
+      },
+      "a11y": [
+        "Hidden on screen with display:none, so it is never read twice.",
+        "The printed page keeps every state in words or icons."
+      ],
+      "usage": {
+        "do": [
+          "Put one first in every printable report."
+        ],
+        "dont": [
+          "Name another learner on a learner's report."
+        ]
+      },
+      "controllers": []
+    }
+  ]
+}

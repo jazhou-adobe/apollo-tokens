@@ -1,0 +1,3972 @@
+{
+  "$description": "Machine-readable specs for components/inputs.md: fields, choices and pickers for Trainer start, settings, onboarding, sign-in and the assignment builder. None of these take an answer to a Question. Selectors and bindings follow preview/music-notes-components.css; the focus ring is the global :focus-visible rule in app/globals.css.",
+  "family": "Inputs",
+  "components": [
+    {
+      "id": "field",
+      "name": "Field",
+      "category": "input",
+      "summary": "Wraps one control with its label, optional hint and error so they are wired the same way everywhere.",
+      "element": "div",
+      "className": "mn-field",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-field",
+          "required": true,
+          "description": "Vertical stack of label, hint, control and error."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-field__label",
+          "required": true,
+          "description": "Visible <label for> naming the value; nouns (\"Clef\", \"Tempo\")."
+        },
+        {
+          "part": "optional",
+          "selector": ".mn-field__label > span",
+          "required": false,
+          "description": "\"(optional)\" after the label on optional fields."
+        },
+        {
+          "part": "hint",
+          "selector": ".mn-field__hint",
+          "required": false,
+          "description": "Units and terms (\"Tempo in crotchet beats a minute.\")."
+        },
+        {
+          "part": "control",
+          "selector": ".mn-field > :is(.mn-input, .mn-textarea, .mn-select, .mn-chip-group, .mn-slider, .mn-number-stepper)",
+          "required": true,
+          "description": "The one control."
+        },
+        {
+          "part": "error",
+          "selector": ".mn-field__error",
+          "required": false,
+          "description": "Cross icon plus a sentence naming the fix."
+        },
+        {
+          "part": "error-icon",
+          "selector": ".mn-field__error .mn-icon",
+          "required": false,
+          "description": "The cross icon in destructive."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Text of label.mn-field__label for=<control id>",
+          "description": "Names the value.",
+          "rules": [
+            "A noun; never a placeholder instead of a label."
+          ]
+        },
+        {
+          "name": "hint",
+          "type": "node",
+          "required": false,
+          "dom": "p.mn-field__hint id=\"<id>-hint\", listed in the control aria-describedby",
+          "description": "Explains units and terms."
+        },
+        {
+          "name": "error",
+          "type": "node",
+          "required": false,
+          "dom": "p.mn-field__error id=\"<id>-error\" with a cross .mn-icon, listed in aria-describedby; aria-invalid=\"true\" on the control",
+          "description": "The fix.",
+          "rules": [
+            "Names how to fix it: \"Enter a class code of 6 letters, for example KXPRMV.\"",
+            "Never \"Invalid\"."
+          ]
+        },
+        {
+          "name": "optional",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "\"(optional)\" span inside the label",
+          "description": "Marks an optional field.",
+          "rules": [
+            "Required is the default and is never starred."
+          ]
+        },
+        {
+          "name": "controlId",
+          "type": "string",
+          "required": true,
+          "dom": "for on the label, id on the control",
+          "description": "Links label to control."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "margin-block-start (between fields)",
+          "token": "density-gap"
+        },
+        {
+          "part": "label",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "label",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "label",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "hint",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "hint",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "hint",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "error",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "error",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "error",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "error",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "error",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "error-icon",
+          "property": "color",
+          "token": "destructive"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Label, hint and control."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Blur or submit with a bad value",
+          "visual": "Error line appears with a cross icon; control gets a thick destructive border.",
+          "aria": "aria-invalid=\"true\" on the control; aria-describedby lists hint then error"
+        },
+        {
+          "id": "disabled",
+          "trigger": "Control disabled",
+          "visual": "Control muted; hint says why."
+        }
+      ],
+      "knobs": {
+        "junior": "density-gap rises between fields; labels stay one line.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Every control has a visible <label>.",
+        "aria-describedby lists the hint and, when present, the error (SC 3.3.1, 3.3.3).",
+        "Errors appear on blur or submit, never on every keystroke.",
+        "Error is marked by icon, bold words and border, never colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Wrap every control in a field.",
+          "Explain units in the hint.",
+          "Name the fix in the error."
+        ],
+        "dont": [
+          "Star required fields.",
+          "Use a placeholder as the only label.",
+          "Use a field to answer a Question."
+        ]
+      },
+      "controllers": [
+        "field-validation",
+        "form-submit",
+        "autosave",
+        "onboarding-steps"
+      ]
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "category": "input",
+      "summary": "A single-line text field: a name, a class code, a search.",
+      "element": "input",
+      "className": "mn-input",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-input",
+          "required": true,
+          "description": "Native input, full width of its field."
+        },
+        {
+          "part": "placeholder",
+          "selector": ".mn-input::placeholder",
+          "required": false,
+          "description": "Example text in muted-foreground; never the only label."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "dom": "id on the control, matching the field label for=",
+          "description": "Wires label, hint and error."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "name attribute",
+          "description": "Form key."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-invalid=\"true\"; .mn-field__error id appended to aria-describedby",
+          "description": "Shows the error state.",
+          "rules": [
+            "Set on blur or submit, never on every keystroke."
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "disabled attribute",
+          "description": "Unavailable.",
+          "rules": [
+            "Say why in the hint."
+          ]
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "values": [
+            "text",
+            "search",
+            "email",
+            "password"
+          ],
+          "default": "text",
+          "required": false,
+          "dom": "type attribute",
+          "description": "Kind of text.",
+          "rules": [
+            "Never type=\"number\": numeric fields use inputmode=\"numeric\"."
+          ]
+        },
+        {
+          "name": "inputmode",
+          "type": "enum",
+          "values": [
+            "text",
+            "numeric",
+            "email",
+            "search"
+          ],
+          "default": "text",
+          "required": false,
+          "dom": "inputmode attribute",
+          "description": "On-screen keyboard hint."
+        },
+        {
+          "name": "code",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "data-type=\"code\" on the root",
+          "description": "Class codes and share codes in the mono code face."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "readonly attribute",
+          "description": "Shown but not editable."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "dom": "placeholder attribute",
+          "description": "Example value.",
+          "rules": [
+            "Never the only label; never instructions."
+          ]
+        },
+        {
+          "name": "autocomplete",
+          "type": "string",
+          "required": false,
+          "dom": "autocomplete attribute",
+          "description": "Autofill purpose (SC 1.3.5)."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "input"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "density-control-padding-block"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-control-padding-inline"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted",
+          "when": ":disabled"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": ":disabled"
+        },
+        {
+          "part": "placeholder",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-style (dashed)",
+          "token": "border",
+          "when": "read-only"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-tray",
+          "when": "read-only"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-code-family",
+          "when": "data-type=\"code\""
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-code-size",
+          "when": "data-type=\"code\""
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "No value",
+          "visual": "Input fill, thin border; placeholder (if any) in muted-foreground."
+        },
+        {
+          "id": "focus",
+          "trigger": "Focused",
+          "visual": "Border turns ring and the focus ring draws."
+        },
+        {
+          "id": "filled",
+          "trigger": "Has a value",
+          "visual": "Value in foreground."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Error shown on blur or submit",
+          "visual": "Thick destructive border; the field error with a cross icon names the fix.",
+          "aria": "aria-invalid=\"true\" aria-describedby=\"<hint id> <error id>\""
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "Muted fill and text; reason in the hint.",
+          "aria": "disabled"
+        },
+        {
+          "id": "read-only",
+          "trigger": "readonly",
+          "visual": "Dashed border on surface-tray.",
+          "aria": "aria-readonly via native readonly"
+        }
+      ],
+      "knobs": {
+        "junior": "Grows with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Labelled by its field label; described by hint and error.",
+        "inputmode=\"numeric\" for numbers, never spin boxes.",
+        "Autocomplete set for personal data."
+      ],
+      "usage": {
+        "do": [
+          "Set class codes in the code face.",
+          "Use inputmode=\"numeric\" for numbers."
+        ],
+        "dont": [
+          "Use type=\"number\".",
+          "Use an input to answer a Question."
+        ]
+      },
+      "controllers": [
+        "field-validation"
+      ]
+    },
+    {
+      "id": "textarea",
+      "name": "Textarea",
+      "category": "input",
+      "summary": "Multi-line text: a note to a student.",
+      "element": "textarea",
+      "className": "mn-textarea",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-textarea",
+          "required": true,
+          "description": "Native textarea; resizes vertically only."
+        },
+        {
+          "part": "placeholder",
+          "selector": ".mn-textarea::placeholder",
+          "required": false,
+          "description": "Example text."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "dom": "id on the control, matching the field label for=",
+          "description": "Wires label, hint and error."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "name attribute",
+          "description": "Form key."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-invalid=\"true\"; .mn-field__error id appended to aria-describedby",
+          "description": "Shows the error state.",
+          "rules": [
+            "Set on blur or submit, never on every keystroke."
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "disabled attribute",
+          "description": "Unavailable.",
+          "rules": [
+            "Say why in the hint."
+          ]
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "default": 3,
+          "required": false,
+          "dom": "rows attribute",
+          "description": "Visible lines."
+        },
+        {
+          "name": "maxLength",
+          "type": "number",
+          "required": false,
+          "dom": "maxlength attribute, with a count in the hint",
+          "description": "Character limit."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "readonly attribute",
+          "description": "Shown but not editable."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "input"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "density-control-padding-block"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-control-padding-inline"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted",
+          "when": ":disabled"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": ":disabled"
+        },
+        {
+          "part": "placeholder",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-tray",
+          "when": "read-only"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "No value",
+          "visual": "Input fill, thin border; placeholder (if any) in muted-foreground."
+        },
+        {
+          "id": "focus",
+          "trigger": "Focused",
+          "visual": "Border turns ring and the focus ring draws."
+        },
+        {
+          "id": "filled",
+          "trigger": "Has a value",
+          "visual": "Value in foreground."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Error shown on blur or submit",
+          "visual": "Thick destructive border; the field error with a cross icon names the fix.",
+          "aria": "aria-invalid=\"true\" aria-describedby=\"<hint id> <error id>\""
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "Muted fill and text; reason in the hint.",
+          "aria": "disabled"
+        },
+        {
+          "id": "read-only",
+          "trigger": "readonly",
+          "visual": "Dashed border on surface-tray."
+        }
+      ],
+      "knobs": {
+        "junior": "Not used under Junior learner flows.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Labelled by its field; a limit is stated in the hint and the remaining count is polite, not on every keystroke."
+      ],
+      "usage": {
+        "do": [
+          "Use for notes to students."
+        ],
+        "dont": [
+          "Use for short values."
+        ]
+      },
+      "controllers": [
+        "field-validation"
+      ]
+    },
+    {
+      "id": "select",
+      "name": "Select",
+      "category": "input",
+      "summary": "Native select for a long list: exam board and grade, instrument, MIDI input device.",
+      "element": "select",
+      "className": "mn-select",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-select",
+          "required": true,
+          "description": "Native select styled with tokens."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true,
+          "dom": "id on the control, matching the field label for=",
+          "description": "Wires label, hint and error."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "name attribute",
+          "description": "Form key."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-invalid=\"true\"; .mn-field__error id appended to aria-describedby",
+          "description": "Shows the error state.",
+          "rules": [
+            "Set on blur or submit, never on every keystroke."
+          ]
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "disabled attribute",
+          "description": "Unavailable.",
+          "rules": [
+            "Say why in the hint."
+          ]
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "required": true,
+          "dom": "option children (optgroup for groups)",
+          "description": "The choices.",
+          "rules": [
+            "Use when there are more than about six options; fewer → chips or a radio group."
+          ]
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "dom": "selected option",
+          "description": "Current choice."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "input"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "density-control-padding-block"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-control-padding-inline"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-body-size"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted",
+          "when": ":disabled"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "muted-foreground",
+          "when": ":disabled"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Input fill with a thin border."
+        },
+        {
+          "id": "focus",
+          "trigger": "Focused",
+          "visual": "Ring border and focus ring."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Error on blur or submit",
+          "visual": "Thick destructive border plus field error.",
+          "aria": "aria-invalid=\"true\""
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "Muted fill.",
+          "aria": "disabled"
+        }
+      ],
+      "knobs": {
+        "junior": "Prefer chips for the few choices a Level offers.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Native select keeps platform keyboard and screen-reader behaviour."
+      ],
+      "usage": {
+        "do": [
+          "Use for long lists such as MIDI devices."
+        ],
+        "dont": [
+          "Use for fewer than about six visible choices.",
+          "Build a custom listbox when native works."
+        ]
+      },
+      "controllers": [
+        "field-validation",
+        "autosave"
+      ]
+    },
+    {
+      "id": "checkbox",
+      "name": "Checkbox",
+      "category": "input",
+      "summary": "Agree to or tick one item.",
+      "element": "label",
+      "className": "mn-checkbox",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-checkbox",
+          "required": true,
+          "description": "The whole row (label wrapping input and words) is the target."
+        },
+        {
+          "part": "box",
+          "selector": ".mn-checkbox > input",
+          "required": true,
+          "description": "Native checkbox redrawn as a 24 CSS px box."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-checkbox > input::before",
+          "required": true,
+          "description": "Check-shaped mark that scales in when checked."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-checkbox > span",
+          "required": true,
+          "description": "Words; bold when checked."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "span text inside label.mn-checkbox",
+          "description": "What is ticked."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "checked on the input",
+          "description": "State."
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "input.indeterminate (script) → aria-checked=\"mixed\"",
+          "description": "Some children checked."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": false,
+          "dom": "name on the input",
+          "description": "Form key."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "disabled on the input",
+          "description": "Unavailable."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-invalid=\"true\" on the input in a field",
+          "description": "Required tick missing."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "box",
+          "property": "inline-size",
+          "token": "space-6"
+        },
+        {
+          "part": "box",
+          "property": "block-size",
+          "token": "space-6"
+        },
+        {
+          "part": "box",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "box",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "box",
+          "property": "background-color",
+          "token": "input"
+        },
+        {
+          "part": "box",
+          "property": "background-color",
+          "token": "primary",
+          "when": ":checked"
+        },
+        {
+          "part": "box",
+          "property": "border-color",
+          "token": "primary",
+          "when": ":checked"
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "primary-foreground"
+        },
+        {
+          "part": "mark",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "mark",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "box",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "box",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "box",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": ":checked"
+        },
+        {
+          "part": "root",
+          "property": "opacity",
+          "token": "opacity-disabled",
+          "when": ":disabled"
+        }
+      ],
+      "states": [
+        {
+          "id": "unchecked",
+          "trigger": "Default",
+          "visual": "Empty bordered box.",
+          "aria": "aria-checked via native checked=false"
+        },
+        {
+          "id": "checked",
+          "trigger": "Space or click",
+          "visual": "Primary-filled box with a check mark; label bold.",
+          "aria": "checked"
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Ring around the box."
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "opacity-disabled on the row.",
+          "aria": "disabled"
+        }
+      ],
+      "knobs": {
+        "junior": "Rows grow with button-min-target; labels stay one line.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Native checkbox; Space toggles (APG Checkbox).",
+        "Checked shows a check mark and bold label, never colour alone.",
+        "The whole row is the target at button-min-target."
+      ],
+      "usage": {
+        "do": [
+          "Use for one independent yes/no item."
+        ],
+        "dont": [
+          "Use for a setting that applies at once (use a switch)."
+        ]
+      },
+      "controllers": [
+        "field-validation"
+      ]
+    },
+    {
+      "id": "radio",
+      "name": "Radio",
+      "category": "input",
+      "summary": "One of a few options that must all be visible: theme (Light / Dark), knob (none / Junior / Stand).",
+      "element": "label",
+      "className": "mn-radio",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-radio",
+          "required": true,
+          "description": "Row label wrapping the input and words."
+        },
+        {
+          "part": "box",
+          "selector": ".mn-radio > input",
+          "required": true,
+          "description": "Native radio redrawn as a 24 CSS px circle."
+        },
+        {
+          "part": "mark",
+          "selector": ".mn-radio > input::before",
+          "required": true,
+          "description": "Centre dot that scales in when checked."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-radio > span",
+          "required": true,
+          "description": "Option words; bold when checked."
+        },
+        {
+          "part": "group",
+          "selector": "fieldset:has(> .mn-radio)",
+          "required": true,
+          "description": "fieldset with a legend naming the choice."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "span text",
+          "description": "Option name."
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "dom": "name shared by the group",
+          "description": "Groups the radios."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "dom": "value attribute",
+          "description": "Option value."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "checked",
+          "description": "Chosen option."
+        },
+        {
+          "name": "legend",
+          "type": "node",
+          "required": true,
+          "dom": "legend of the wrapping fieldset",
+          "description": "Names the choice."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "disabled",
+          "description": "Unavailable."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "box",
+          "property": "inline-size",
+          "token": "space-6"
+        },
+        {
+          "part": "box",
+          "property": "block-size",
+          "token": "space-6"
+        },
+        {
+          "part": "box",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "box",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "box",
+          "property": "background-color",
+          "token": "input"
+        },
+        {
+          "part": "box",
+          "property": "background-color",
+          "token": "primary",
+          "when": ":checked"
+        },
+        {
+          "part": "box",
+          "property": "border-color",
+          "token": "primary",
+          "when": ":checked"
+        },
+        {
+          "part": "mark",
+          "property": "background-color",
+          "token": "primary-foreground"
+        },
+        {
+          "part": "mark",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "mark",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "box",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "box",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "box",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "label",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": ":checked"
+        },
+        {
+          "part": "root",
+          "property": "opacity",
+          "token": "opacity-disabled",
+          "when": ":disabled"
+        },
+        {
+          "part": "box",
+          "property": "border-radius",
+          "token": "radius-pill"
+        }
+      ],
+      "states": [
+        {
+          "id": "unchecked",
+          "trigger": "Default",
+          "visual": "Empty circle."
+        },
+        {
+          "id": "checked",
+          "trigger": "Arrow keys or click",
+          "visual": "Primary-filled circle with a dot; label bold.",
+          "aria": "checked"
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Ring around the circle."
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "opacity-disabled.",
+          "aria": "disabled"
+        }
+      ],
+      "knobs": {
+        "junior": "Rows grow with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Native radios in a fieldset with a legend; arrows move and select within the group (APG Radio Group).",
+        "Checked is a dot and bold label."
+      ],
+      "usage": {
+        "do": [
+          "Use when every option must be visible."
+        ],
+        "dont": [
+          "Use for more than about six options (use a select)."
+        ]
+      },
+      "controllers": [
+        "radio-group",
+        "field-validation",
+        "autosave",
+        "theme-switch"
+      ]
+    },
+    {
+      "id": "switch",
+      "name": "Switch",
+      "category": "input",
+      "summary": "Turns a setting on or off at once: \"Show note names\", \"Count-in\", \"Show timer\".",
+      "element": "button",
+      "className": "mn-switch",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-switch",
+          "required": true,
+          "description": "A button role=\"switch\" spanning the row: track, label, state word."
+        },
+        {
+          "part": "track",
+          "selector": ".mn-switch::before",
+          "required": true,
+          "description": "Pill track drawn on the button."
+        },
+        {
+          "part": "thumb",
+          "selector": ".mn-switch::after",
+          "required": true,
+          "description": "Thumb that slides to the end when on."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-switch > :first-child",
+          "required": true,
+          "description": "Fixed words naming the setting."
+        },
+        {
+          "part": "state",
+          "selector": ".mn-switch > :last-child",
+          "required": true,
+          "description": "\"On\" or \"Off\" in words."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "First child span; the accessible name",
+          "description": "Names the setting.",
+          "rules": [
+            "Fixed; never changes with the state."
+          ]
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "default": false,
+          "required": true,
+          "dom": "aria-checked on role=\"switch\"; last child text \"On\"/\"Off\"",
+          "description": "Setting value."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-disabled=\"true\" with a reason in aria-describedby",
+          "description": "Unavailable."
+        },
+        {
+          "name": "describedBy",
+          "type": "idref",
+          "required": false,
+          "dom": "aria-describedby",
+          "description": "Hint explaining the setting."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-3"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "track",
+          "property": "inline-size",
+          "token": "space-12"
+        },
+        {
+          "part": "track",
+          "property": "block-size (space-6 + space-1)",
+          "token": "space-6"
+        },
+        {
+          "part": "track",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "track",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "track",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "track",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "track",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "track",
+          "property": "background-color",
+          "token": "primary",
+          "when": "aria-checked=\"true\""
+        },
+        {
+          "part": "track",
+          "property": "border-color",
+          "token": "primary",
+          "when": "aria-checked=\"true\""
+        },
+        {
+          "part": "thumb",
+          "property": "inline-size",
+          "token": "space-5"
+        },
+        {
+          "part": "thumb",
+          "property": "block-size",
+          "token": "space-5"
+        },
+        {
+          "part": "thumb",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "thumb",
+          "property": "background-color",
+          "token": "foreground"
+        },
+        {
+          "part": "thumb",
+          "property": "inset-inline-start",
+          "token": "space-1"
+        },
+        {
+          "part": "thumb",
+          "property": "background-color",
+          "token": "primary-foreground",
+          "when": "aria-checked=\"true\""
+        },
+        {
+          "part": "thumb",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "thumb",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "state",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "state",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "state",
+          "property": "font-weight",
+          "token": "type-label-weight"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "off",
+          "trigger": "aria-checked=\"false\"",
+          "visual": "Muted track, thumb at the start, \"Off\".",
+          "aria": "aria-checked=\"false\""
+        },
+        {
+          "id": "on",
+          "trigger": "Click or Space",
+          "visual": "Primary track, thumb at the end, \"On\".",
+          "aria": "aria-checked=\"true\""
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Ring around the row."
+        },
+        {
+          "id": "saving",
+          "trigger": "Change persisting",
+          "visual": "Stays in the new position; a failure reverts and shows an inline alert.",
+          "aria": "aria-busy=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Row grows with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "role=\"switch\" with aria-checked; Space toggles (APG Switch).",
+        "\"On\"/\"Off\" words and the thumb position, never colour alone.",
+        "Label is fixed."
+      ],
+      "usage": {
+        "do": [
+          "Use for settings that apply at once."
+        ],
+        "dont": [
+          "Use in a form that needs Save (use a checkbox).",
+          "Change the label with the state."
+        ]
+      },
+      "controllers": [
+        "switch",
+        "autosave"
+      ]
+    },
+    {
+      "id": "chip-group",
+      "name": "Chip group",
+      "category": "input",
+      "summary": "A labelled set of chips: clef choice, Trainer filters in History, days in an assignment.",
+      "element": "div",
+      "className": "mn-chip-group",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-chip-group",
+          "required": true,
+          "description": "Wrapping row of chips; role radiogroup (single) or group (multi)."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-field__label",
+          "required": true,
+          "description": "Visible group label referenced by aria-labelledby."
+        },
+        {
+          "part": "chip",
+          "selector": ".mn-chip-group > .mn-chip",
+          "required": true,
+          "description": "Each option."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "selection",
+          "type": "enum",
+          "values": [
+            "single",
+            "multi"
+          ],
+          "default": "single",
+          "required": true,
+          "dom": "role=\"radiogroup\" with chips role=\"radio\" aria-checked (single), or role=\"group\" with aria-pressed buttons (multi)",
+          "description": "Single or multi select."
+        },
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Visible label; aria-labelledby on the root",
+          "description": "Names the choice."
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "required": true,
+          "dom": ".mn-chip children",
+          "description": "The choices.",
+          "rules": [
+            "Under Junior, only the choices the Level offers.",
+            "Chips wrap; never scroll sideways."
+          ]
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "dom": "aria-checked=\"true\" / aria-pressed=\"true\" on the chosen chips",
+          "description": "Current selection."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-invalid=\"true\" on the root plus the field error",
+          "description": "Nothing chosen where required."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "none",
+          "trigger": "Nothing chosen",
+          "visual": "All chips unselected."
+        },
+        {
+          "id": "some",
+          "trigger": "Selection made",
+          "visual": "Chosen chips have heavy ink borders, checks and bold labels."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Required and empty on submit",
+          "visual": "Field error below the group.",
+          "aria": "aria-invalid=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Only the Level choices show.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Single-select is a radiogroup with roving tabindex and arrow keys; multi-select chips are toggle buttons with aria-pressed.",
+        "Group label is visible."
+      ],
+      "usage": {
+        "do": [
+          "Use for a few visible choices."
+        ],
+        "dont": [
+          "Use for long lists.",
+          "Scroll chips sideways."
+        ]
+      },
+      "controllers": [
+        "radio-group",
+        "field-validation",
+        "theme-switch"
+      ]
+    },
+    {
+      "id": "chip",
+      "name": "Chip",
+      "category": "input",
+      "summary": "One option in a chip group: a word, an optional clef glyph, and a check when selected.",
+      "element": "button",
+      "className": "mn-chip",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-chip",
+          "required": true,
+          "description": "Bordered option at button-min-target."
+        },
+        {
+          "part": "check",
+          "selector": ".mn-chip > .mn-icon",
+          "required": false,
+          "description": "Check icon shown only when selected."
+        },
+        {
+          "part": "glyph",
+          "selector": ".mn-chip > span[aria-hidden=\"true\"]",
+          "required": false,
+          "description": "A clef or symbol glyph in font-music; aria-hidden."
+        },
+        {
+          "part": "label",
+          "selector": ".mn-chip > span:last-child",
+          "required": true,
+          "description": "The option word."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Last span text",
+          "description": "Option name."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-checked (in a radiogroup, role=\"radio\") or aria-pressed (in a group)",
+          "description": "Chosen."
+        },
+        {
+          "name": "glyph",
+          "type": "string",
+          "required": false,
+          "dom": "span.font-music aria-hidden",
+          "description": "Music symbol before the word."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "aria-disabled=\"true\"",
+          "description": "Not available at this Level."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-label-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-label-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-label-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "font-weight-regular"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "hover (fine pointer)"
+        },
+        {
+          "part": "root",
+          "property": "transform (scale)",
+          "token": "press-scale",
+          "when": ":active"
+        },
+        {
+          "part": "root",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "root",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "foreground",
+          "when": "aria-checked=\"true\" | aria-pressed=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-heavy",
+          "when": "aria-checked=\"true\" | aria-pressed=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-checked=\"true\" | aria-pressed=\"true\""
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "check",
+          "property": "inline-size",
+          "token": "icon-size"
+        },
+        {
+          "part": "glyph",
+          "property": "font-family",
+          "token": "font-music"
+        }
+      ],
+      "states": [
+        {
+          "id": "unselected",
+          "trigger": "Default",
+          "visual": "Card fill, thin border."
+        },
+        {
+          "id": "hover",
+          "trigger": "Pointer over",
+          "visual": "Foreground border."
+        },
+        {
+          "id": "selected",
+          "trigger": "Click, Space, or arrows in a radiogroup",
+          "visual": "Heavy foreground border, check icon, bold label.",
+          "aria": "aria-checked=\"true\" or aria-pressed=\"true\""
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Focus ring."
+        },
+        {
+          "id": "pressed-active",
+          "trigger": "Pointer down",
+          "visual": "press-scale."
+        }
+      ],
+      "knobs": {
+        "junior": "Grows with button-min-target.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "Selected shows a check and bold word, never colour; never cyan."
+      ],
+      "usage": {
+        "do": [
+          "Pair a clef glyph with its word (\"Treble\")."
+        ],
+        "dont": [
+          "Mark selection with cursor cyan.",
+          "Show a glyph without its word."
+        ]
+      },
+      "controllers": [
+        "radio-group",
+        "toggle-button"
+      ]
+    },
+    {
+      "id": "slider",
+      "name": "Slider",
+      "category": "input",
+      "summary": "Choose a value on a range: staff size, metronome and piano volume.",
+      "element": "div",
+      "className": "mn-slider",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-slider",
+          "required": true,
+          "description": "Stack of label, range and value text."
+        },
+        {
+          "part": "range",
+          "selector": ".mn-slider input[type=\"range\"]",
+          "required": true,
+          "description": "Native range at button-min-target hit height."
+        },
+        {
+          "part": "track",
+          "selector": ".mn-slider input[type=\"range\"]::-webkit-slider-runnable-track",
+          "required": true,
+          "description": "Muted track with the filled part in foreground up to --mn-slider-fill."
+        },
+        {
+          "part": "thumb",
+          "selector": ".mn-slider input[type=\"range\"]::-webkit-slider-thumb",
+          "required": true,
+          "description": "Background thumb with a thick foreground boundary."
+        },
+        {
+          "part": "value",
+          "selector": ".mn-slider__value",
+          "required": true,
+          "description": "The value in words (\"Staff size: large\", \"Volume 70%\")."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "label for the range",
+          "description": "Names the value."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "dom": "min attribute",
+          "description": "Lower bound."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "dom": "max attribute",
+          "description": "Upper bound."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": 1,
+          "required": false,
+          "dom": "step attribute",
+          "description": "Step."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "dom": "value attribute; --mn-slider-fill set to the percentage by script",
+          "description": "Current value."
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "required": true,
+          "dom": "aria-valuetext, repeated in .mn-slider__value",
+          "description": "Value in words.",
+          "rules": [
+            "Words with units: \"Volume 70%\"."
+          ]
+        },
+        {
+          "name": "preview",
+          "type": "node",
+          "required": false,
+          "dom": "A one-bar staff beside the staff-size slider",
+          "description": "Live preview."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "range",
+          "property": "block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "track",
+          "property": "block-size",
+          "token": "progress-track-height"
+        },
+        {
+          "part": "track",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "track",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "track",
+          "property": "background-color (filled part)",
+          "token": "foreground"
+        },
+        {
+          "part": "thumb",
+          "property": "inline-size",
+          "token": "space-6"
+        },
+        {
+          "part": "thumb",
+          "property": "block-size",
+          "token": "space-6"
+        },
+        {
+          "part": "thumb",
+          "property": "border-color",
+          "token": "foreground"
+        },
+        {
+          "part": "thumb",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "thumb",
+          "property": "border-radius",
+          "token": "radius-pill"
+        },
+        {
+          "part": "thumb",
+          "property": "background-color",
+          "token": "background"
+        },
+        {
+          "part": "range",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "range",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "range",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "value",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "value",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Rendered",
+          "visual": "Track filled to the value; value in words."
+        },
+        {
+          "id": "focus-visible",
+          "trigger": "Keyboard focus",
+          "visual": "Focus ring."
+        },
+        {
+          "id": "changing",
+          "trigger": "Arrow keys or drag",
+          "visual": "Fill and value words update.",
+          "aria": "aria-valuenow and aria-valuetext update"
+        },
+        {
+          "id": "disabled",
+          "trigger": "Unavailable",
+          "visual": "Dimmed.",
+          "aria": "disabled"
+        }
+      ],
+      "knobs": {
+        "junior": "Never the only way to set something mid-Try; lives on settings and Trainer start only.",
+        "stand": "Same as Junior."
+      },
+      "a11y": [
+        "Native range: arrows step, Page Up/Down step by ten, Home/End jump.",
+        "aria-valuetext gives the value in words."
+      ],
+      "usage": {
+        "do": [
+          "Show the value in words beside it."
+        ],
+        "dont": [
+          "Put a slider on the Question screen.",
+          "Make drag the only way to set a value."
+        ]
+      },
+      "controllers": [
+        "slider",
+        "autosave"
+      ]
+    },
+    {
+      "id": "number-stepper",
+      "name": "Number stepper",
+      "category": "input",
+      "summary": "Choose a number in steps: tempo (♩ = 40–100), the number of attempts in an assignment.",
+      "element": "div",
+      "className": "mn-number-stepper",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-number-stepper",
+          "required": true,
+          "description": "Row of decrement, value, increment."
+        },
+        {
+          "part": "decrement",
+          "selector": ".mn-number-stepper__decrement",
+          "required": true,
+          "description": "Icon button named with the result (\"Slower, ♩ = 70\")."
+        },
+        {
+          "part": "value",
+          "selector": ".mn-number-stepper__value",
+          "required": true,
+          "description": "An .mn-input role=\"spinbutton\" inputmode=\"numeric\" in numeral-md."
+        },
+        {
+          "part": "increment",
+          "selector": ".mn-number-stepper__increment",
+          "required": true,
+          "description": "Icon button (\"Faster, ♩ = 74\")."
+        },
+        {
+          "part": "unit",
+          "selector": ".mn-number-stepper + .mn-field__hint",
+          "required": false,
+          "description": "Unit in words (crotchet beats a minute)."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "Field label labelling the spinbutton",
+          "description": "Names the value."
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuenow and the input value",
+          "description": "Current value."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuemin",
+          "description": "Lower limit."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuemax",
+          "description": "Upper limit."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "default": 1,
+          "required": false,
+          "dom": "Applied by the buttons and arrow keys",
+          "description": "Step."
+        },
+        {
+          "name": "valueText",
+          "type": "string",
+          "required": false,
+          "dom": "aria-valuetext (\"♩ = 72, crotchet beats a minute\")",
+          "description": "Value in words."
+        },
+        {
+          "name": "limitReason",
+          "type": "string",
+          "required": false,
+          "dom": "aria-disabled=\"true\" on the step button with aria-describedby pointing at the reason",
+          "description": "Why a step is unavailable (\"Slowest tempo for this Level\")."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "decrement",
+          "property": "inline-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "decrement",
+          "property": "block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "decrement",
+          "property": "background-color",
+          "token": "secondary"
+        },
+        {
+          "part": "decrement",
+          "property": "color",
+          "token": "secondary-foreground"
+        },
+        {
+          "part": "decrement",
+          "property": "border-color",
+          "token": "secondary-foreground"
+        },
+        {
+          "part": "decrement",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "decrement",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "decrement",
+          "property": "transform (scale)",
+          "token": "press-scale",
+          "when": ":active"
+        },
+        {
+          "part": "decrement",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "decrement",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "decrement",
+          "property": "opacity",
+          "token": "opacity-disabled",
+          "when": "aria-disabled=\"true\""
+        },
+        {
+          "part": "decrement",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "decrement",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "decrement",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "increment",
+          "property": "inline-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "increment",
+          "property": "block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "increment",
+          "property": "background-color",
+          "token": "secondary"
+        },
+        {
+          "part": "increment",
+          "property": "color",
+          "token": "secondary-foreground"
+        },
+        {
+          "part": "increment",
+          "property": "border-color",
+          "token": "secondary-foreground"
+        },
+        {
+          "part": "increment",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "increment",
+          "property": "transform (scale)",
+          "token": "press-scale",
+          "when": ":active"
+        },
+        {
+          "part": "increment",
+          "property": "transition-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "increment",
+          "property": "transition-timing-function",
+          "token": "easing-standard"
+        },
+        {
+          "part": "increment",
+          "property": "opacity",
+          "token": "opacity-disabled",
+          "when": "aria-disabled=\"true\""
+        },
+        {
+          "part": "increment",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "increment",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "increment",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "value",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "value",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "value",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "value",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "value",
+          "property": "inline-size (space-16 + space-4)",
+          "token": "space-16"
+        },
+        {
+          "part": "value",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "value",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "value",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "default",
+          "trigger": "Within limits",
+          "visual": "Both buttons enabled."
+        },
+        {
+          "id": "at-min",
+          "trigger": "value = min",
+          "visual": "Decrement disabled with its reason.",
+          "aria": "aria-disabled=\"true\" on decrement"
+        },
+        {
+          "id": "at-max",
+          "trigger": "value = max",
+          "visual": "Increment disabled with its reason.",
+          "aria": "aria-disabled=\"true\" on increment"
+        },
+        {
+          "id": "invalid",
+          "trigger": "Typed value out of range, on blur",
+          "visual": "Field error naming the range.",
+          "aria": "aria-invalid=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Buttons at button-min-target; no typing required.",
+        "stand": "Not used mid-Try."
+      },
+      "a11y": [
+        "APG Spinbutton on the value: Up/Down step, Page Up/Down by ten, Home/End to limits.",
+        "Buttons name direction and resulting value.",
+        "A disabled step says why."
+      ],
+      "usage": {
+        "do": [
+          "Use for tempo.",
+          "Name the unit in words."
+        ],
+        "dont": [
+          "Use type=\"number\" spin boxes.",
+          "Disable a step without a reason."
+        ]
+      },
+      "controllers": [
+        "number-stepper"
+      ]
+    },
+    {
+      "id": "kbd",
+      "name": "Keyboard shortcut cap",
+      "category": "content",
+      "summary": "One key in a shortcut hint: on keypad keys, in shortcut hints and in buttons (\"Next ↵\").",
+      "element": "kbd",
+      "className": "mn-kbd",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-kbd",
+          "required": true,
+          "description": "A keycap with a thicker bottom edge."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "key",
+          "type": "string",
+          "required": true,
+          "dom": "Text content of <kbd>",
+          "description": "The key.",
+          "rules": [
+            "Use the printed key (\"A\", \"1\", \"↵\", \"Space\")."
+          ]
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "dom": "aria-label when the glyph is a symbol (\"Return\")",
+          "description": "Spoken key name."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "muted"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "root",
+          "property": "border-block-end-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "root",
+          "property": "min-inline-size",
+          "token": "space-6"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "space-1"
+        },
+        {
+          "part": "root",
+          "property": "font-family",
+          "token": "type-code-family"
+        },
+        {
+          "part": "root",
+          "property": "font-size",
+          "token": "type-code-size"
+        },
+        {
+          "part": "root",
+          "property": "line-height",
+          "token": "type-code-line-height"
+        },
+        {
+          "part": "root",
+          "property": "font-weight",
+          "token": "type-code-weight"
+        }
+      ],
+      "states": [
+        {
+          "id": "shown",
+          "trigger": "Fine pointer, not Junior",
+          "visual": "Visible keycap."
+        },
+        {
+          "id": "hidden-touch",
+          "trigger": "@media (hover: none)",
+          "visual": "display none."
+        },
+        {
+          "id": "hidden-junior",
+          "trigger": "data-knob=\"junior\"",
+          "visual": "display none."
+        }
+      ],
+      "knobs": {
+        "junior": "Hidden by default.",
+        "stand": "Shows only pedal-relevant caps (Space, ↵, arrows)."
+      },
+      "a11y": [
+        "Never the only way to learn an action; the action has visible words.",
+        "Symbol keys carry a spoken name."
+      ],
+      "usage": {
+        "do": [
+          "Show caps on keypad keys and in shortcut hints."
+        ],
+        "dont": [
+          "Rely on caps on touch devices."
+        ]
+      },
+      "controllers": []
+    },
+    {
+      "id": "error-summary",
+      "name": "Error summary",
+      "category": "feedback",
+      "summary": "GOV.UK error summary at the top of a multi-field form on submit: one link per field error, focused when it appears.",
+      "element": "div",
+      "className": "mn-error-summary",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-error-summary",
+          "required": true,
+          "description": "role=\"alert\", tabindex=\"-1\", labelled by its title; above the form."
+        },
+        {
+          "part": "title",
+          "selector": ".mn-error-summary__title",
+          "required": true,
+          "description": "h2 \"There is a problem\" with the warning icon."
+        },
+        {
+          "part": "list",
+          "selector": ".mn-error-summary__list",
+          "required": true,
+          "description": "One list item per field error, in field order."
+        },
+        {
+          "part": "link",
+          "selector": ".mn-error-summary__list a",
+          "required": true,
+          "description": "Links to #field-id with the same words as the inline error; moves focus to the field."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "errors",
+          "type": "list",
+          "required": true,
+          "dom": "li > a[href=\"#fieldId\"] in .mn-error-summary__list",
+          "description": "Field id and message per error.",
+          "rules": [
+            "Same words as the field's .mn-field__error.",
+            "Order matches the fields on the page."
+          ]
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "There is a problem",
+          "required": false,
+          "dom": "Text of .mn-error-summary__title",
+          "description": "Heading."
+        },
+        {
+          "name": "focusOnMount",
+          "type": "boolean",
+          "default": true,
+          "required": false,
+          "dom": "focus() on the root after a submit renders it",
+          "description": "Moves focus to the summary."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "border-color",
+          "token": "destructive"
+        },
+        {
+          "part": "root",
+          "property": "border-width",
+          "token": "border-width-thick"
+        },
+        {
+          "part": "root",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "root",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "root",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "root",
+          "property": "padding-block",
+          "token": "space-4"
+        },
+        {
+          "part": "root",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "root",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "root",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "title",
+          "property": "font-family",
+          "token": "type-heading-md-family"
+        },
+        {
+          "part": "title",
+          "property": "font-size",
+          "token": "type-heading-md-size"
+        },
+        {
+          "part": "title",
+          "property": "line-height",
+          "token": "type-heading-md-line-height"
+        },
+        {
+          "part": "title",
+          "property": "font-weight",
+          "token": "type-heading-md-weight"
+        },
+        {
+          "part": "title",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "list",
+          "property": "gap",
+          "token": "space-1"
+        },
+        {
+          "part": "list",
+          "property": "padding-inline-start",
+          "token": "space-5"
+        },
+        {
+          "part": "link",
+          "property": "color",
+          "token": "foreground"
+        },
+        {
+          "part": "link",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "link",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "link",
+          "property": "text-decoration-thickness",
+          "token": "border-width-thick",
+          "when": ":hover"
+        },
+        {
+          "part": "link",
+          "property": "text-underline-offset",
+          "token": "space-1"
+        },
+        {
+          "part": "link",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "link",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "link",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        }
+      ],
+      "states": [
+        {
+          "id": "hidden",
+          "trigger": "Form not yet submitted, or the last submit passed",
+          "visual": "Not rendered."
+        },
+        {
+          "id": "shown",
+          "trigger": "Submit with one or more invalid fields",
+          "visual": "Thick destructive boundary, title with warning icon, linked list; focus on the summary.",
+          "aria": "role=\"alert\"; focused (tabindex=\"-1\")"
+        },
+        {
+          "id": "link-followed",
+          "trigger": "A summary link activated",
+          "visual": "Focus on the field; its label scrolled into view."
+        }
+      ],
+      "knobs": {
+        "junior": "Same words, one short sentence per line; sizes through tokens.",
+        "stand": "Not used: no forms on Try screens."
+      },
+      "a11y": [
+        "Focus moves to the summary on submit; role=\"alert\" announces it.",
+        "Each link moves focus to its field and scrolls the label into view.",
+        "The page title gains \"Error: \" while it shows.",
+        "Never colour alone: title words and icon."
+      ],
+      "usage": {
+        "do": [
+          "Use on every form with more than one field.",
+          "Repeat each inline error word for word."
+        ],
+        "dont": [
+          "Show it while typing or on blur.",
+          "Use it on a single-field form; focus the field instead."
+        ]
+      },
+      "controllers": [
+        "form-submit",
+        "field-validation"
+      ]
+    },
+    {
+      "id": "date-field",
+      "name": "Date field and range",
+      "category": "input",
+      "summary": "A native date input with the date in words (\"Due Fri 12 Mar\"); a range variant for History and results filters.",
+      "element": "div | fieldset",
+      "className": "mn-date-field",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-date-field",
+          "required": true,
+          "description": "An .mn-field (single) or a fieldset with data-range=\"true\" and a legend (range)."
+        },
+        {
+          "part": "input",
+          "selector": ".mn-date-field__input",
+          "required": true,
+          "description": "Native <input type=\"date\" class=\"mn-input\">."
+        },
+        {
+          "part": "words",
+          "selector": ".mn-date-field__words",
+          "required": true,
+          "description": "The date or span in words with the calendar icon; in aria-describedby."
+        },
+        {
+          "part": "range",
+          "selector": ".mn-date-field__range",
+          "required": false,
+          "description": "Range: From and To fields side by side, wrapping."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "label (single) or legend (range)",
+          "description": "Names the date."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": true,
+          "dom": "input value, YYYY-MM-DD",
+          "description": "Chosen date; From and To in a range."
+        },
+        {
+          "name": "range",
+          "type": "boolean",
+          "default": false,
+          "required": false,
+          "dom": "fieldset data-range=\"true\" with two inputs",
+          "description": "A start and end date."
+        },
+        {
+          "name": "prefix",
+          "type": "string",
+          "required": false,
+          "dom": "Text before the words (\"Due\")",
+          "description": "Words prefix."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "dom": "min on the input; To's min is From",
+          "description": "Earliest date."
+        },
+        {
+          "name": "error",
+          "type": "string",
+          "required": false,
+          "dom": "aria-invalid=\"true\" and .mn-field__error",
+          "description": "Names the fix.",
+          "rules": [
+            "\"Choose an end date on or after 14 Mar.\""
+          ]
+        }
+      ],
+      "design": [
+        {
+          "part": "input",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "input",
+          "property": "background-color",
+          "token": "input"
+        },
+        {
+          "part": "input",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "input",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "input",
+          "property": "border-color",
+          "token": "destructive",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "input",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "aria-invalid=\"true\""
+        },
+        {
+          "part": "input",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "words",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "words",
+          "property": "line-height",
+          "token": "type-body-sm-line-height"
+        },
+        {
+          "part": "words",
+          "property": "font-weight",
+          "token": "font-weight-bold"
+        },
+        {
+          "part": "words",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "range",
+          "property": "gap",
+          "token": "space-4"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty",
+          "trigger": "No date",
+          "visual": "Words say \"No date chosen yet\"."
+        },
+        {
+          "id": "chosen",
+          "trigger": "A date set",
+          "visual": "Words say \"Due Fri 12 Mar\" or \"1 Mar to 14 Mar, 14 days\"."
+        },
+        {
+          "id": "invalid",
+          "trigger": "Range end before start, or a date outside min/max, on change or submit",
+          "visual": "Thick destructive border and a field error naming the fix.",
+          "aria": "aria-invalid=\"true\""
+        },
+        {
+          "id": "disabled",
+          "trigger": "Set elsewhere",
+          "visual": "Muted with the reason as a hint.",
+          "aria": "disabled"
+        }
+      ],
+      "knobs": {
+        "junior": "Not used: learners never set dates.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "Native date input: the platform picker, typing and screen-reader support.",
+        "The words are in the input's aria-describedby.",
+        "A range is a fieldset with a legend; each input has its own label."
+      ],
+      "usage": {
+        "do": [
+          "Say the date in words with the weekday.",
+          "Use the range on History and results filters."
+        ],
+        "dont": [
+          "Build a custom calendar grid.",
+          "Show a numeric date alone (\"3/12\")."
+        ]
+      },
+      "controllers": [
+        "date-field",
+        "field-validation"
+      ]
+    },
+    {
+      "id": "range-picker",
+      "name": "Note range picker",
+      "category": "input",
+      "summary": "The lowest and highest note a learner plays: two semitone steppers under a small staff, or \"Play your lowest and highest key\" with MIDI.",
+      "element": "fieldset",
+      "className": "mn-range-picker",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-range-picker",
+          "required": true,
+          "description": "fieldset with a legend; data-state choosing | listening-low | listening-high | heard."
+        },
+        {
+          "part": "staff",
+          "selector": ".mn-range-picker__staff",
+          "required": true,
+          "description": "A small .mn-staff with two named whole notes: lowest, highest."
+        },
+        {
+          "part": "ends",
+          "selector": ".mn-range-picker__ends",
+          "required": true,
+          "description": "The two steppers, wrapping."
+        },
+        {
+          "part": "end",
+          "selector": ".mn-range-picker__end",
+          "required": true,
+          "description": "Label and an .mn-number-stepper for one end."
+        },
+        {
+          "part": "value",
+          "selector": ".mn-range-picker__value",
+          "required": true,
+          "description": "The spinbutton showing the note (\"G3\"), aria-valuetext in words."
+        },
+        {
+          "part": "listen",
+          "selector": ".mn-range-picker__listen",
+          "required": false,
+          "description": "MIDI status and \"Play your lowest and highest key\"; shown when a MIDI route exists."
+        },
+        {
+          "part": "status",
+          "selector": ".mn-range-picker__status",
+          "required": false,
+          "description": "role=\"status\" line saying what to play or what was heard."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "legend",
+          "type": "node",
+          "required": true,
+          "dom": "legend",
+          "description": "Names the range (\"Your note range\")."
+        },
+        {
+          "name": "clef",
+          "type": "enum",
+          "values": [
+            "treble",
+            "bass",
+            "alto",
+            "tenor"
+          ],
+          "default": "treble",
+          "required": false,
+          "dom": "The staff clef",
+          "description": "Clef of the instrument."
+        },
+        {
+          "name": "low",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuenow of the low spinbutton (MIDI number)",
+          "description": "Lowest note."
+        },
+        {
+          "name": "high",
+          "type": "number",
+          "required": true,
+          "dom": "aria-valuenow of the high spinbutton (MIDI number)",
+          "description": "Highest note."
+        },
+        {
+          "name": "limits",
+          "type": "list",
+          "required": true,
+          "dom": "aria-valuemin / aria-valuemax",
+          "description": "The instrument's reach, from its profile.",
+          "rules": [
+            "Low stays at least a semitone below high."
+          ]
+        },
+        {
+          "name": "midi",
+          "type": "enum",
+          "values": [
+            "connected",
+            "unsupported",
+            "none"
+          ],
+          "default": "none",
+          "required": false,
+          "dom": "Content of .mn-range-picker__listen",
+          "description": "MIDI route."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "density-gap"
+        },
+        {
+          "part": "ends",
+          "property": "gap",
+          "token": "space-6"
+        },
+        {
+          "part": "end",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "value",
+          "property": "font-family",
+          "token": "type-numeral-md-family"
+        },
+        {
+          "part": "value",
+          "property": "font-size",
+          "token": "type-numeral-md-size"
+        },
+        {
+          "part": "value",
+          "property": "line-height",
+          "token": "type-numeral-md-line-height"
+        },
+        {
+          "part": "value",
+          "property": "font-weight",
+          "token": "type-numeral-md-weight"
+        },
+        {
+          "part": "listen",
+          "property": "background-color",
+          "token": "surface-tray"
+        },
+        {
+          "part": "listen",
+          "property": "color",
+          "token": "surface-tray-foreground"
+        },
+        {
+          "part": "listen",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "listen",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "listen",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "listen",
+          "property": "padding-inline",
+          "token": "density-inset"
+        },
+        {
+          "part": "listen",
+          "property": "border-color",
+          "token": "listening",
+          "when": "data-state=\"listening-low\" | \"listening-high\""
+        },
+        {
+          "part": "listen",
+          "property": "border-width",
+          "token": "border-width-thick",
+          "when": "data-state=\"listening-low\" | \"listening-high\""
+        },
+        {
+          "part": "status",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "status",
+          "property": "gap",
+          "token": "space-2"
+        }
+      ],
+      "states": [
+        {
+          "id": "choosing",
+          "trigger": "Initial; or Stop listening",
+          "visual": "Steppers live; listen button \"Play your lowest and highest key\"."
+        },
+        {
+          "id": "listening-low",
+          "trigger": "Listen button pressed",
+          "visual": "Listen box in listening ink at border-width-thick; \"Play your lowest key.\" with the MIDI icon.",
+          "aria": "role=\"status\" text changes"
+        },
+        {
+          "id": "listening-high",
+          "trigger": "First key heard",
+          "visual": "\"Heard G2. Now play your highest key.\"",
+          "aria": "role=\"status\""
+        },
+        {
+          "id": "heard",
+          "trigger": "Second key heard",
+          "visual": "Staff and steppers show the range; \"Your range is G2 to C7.\" with a check icon; \"Play them again\".",
+          "aria": "role=\"status\""
+        },
+        {
+          "id": "at-limit",
+          "trigger": "An end at the instrument limit or a semitone from the other end",
+          "visual": "That step button aria-disabled with the reason linked.",
+          "aria": "aria-disabled=\"true\" + aria-describedby"
+        },
+        {
+          "id": "unsupported",
+          "trigger": "No Web MIDI",
+          "visual": "Listen box says \"Choose your notes with the buttons above instead.\""
+        }
+      ],
+      "knobs": {
+        "junior": "MIDI set-up passes the grown-up check first; note names on.",
+        "stand": "Not shown mid-Try; set on Trainer start."
+      },
+      "inputs": [
+        "buttons",
+        "keyboard",
+        "midi"
+      ],
+      "a11y": [
+        "A fieldset with a legend; each end is an APG spinbutton (Up/Down a semitone, Page Up/Down an octave, Home/End to limits).",
+        "The value reads in words (\"G 3\").",
+        "Listening status is announced once per step, never continuously.",
+        "The staff has a text alternative naming both notes.",
+        "Listening is shown by the border, the icon and words, never colour alone."
+      ],
+      "usage": {
+        "do": [
+          "Default the range from the instrument profile.",
+          "Offer the steppers even when MIDI works."
+        ],
+        "dont": [
+          "Use it to answer a Question.",
+          "Require MIDI to set a range."
+        ]
+      },
+      "controllers": [
+        "range-picker",
+        "number-stepper",
+        "midi-connection"
+      ]
+    },
+    {
+      "id": "search",
+      "name": "Search field",
+      "category": "input",
+      "summary": "An input variant for narrowing a list on the page: clear button, a live count in words (\"4 students\"), and a no-match line.",
+      "element": "div",
+      "className": "mn-search",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-search",
+          "required": true,
+          "description": "Label, box, count, and the empty line when nothing matches."
+        },
+        {
+          "part": "box",
+          "selector": ".mn-search__box",
+          "required": true,
+          "description": "Positions the icon, input and clear button."
+        },
+        {
+          "part": "icon",
+          "selector": ".mn-search__icon",
+          "required": true,
+          "description": "Decorative search icon."
+        },
+        {
+          "part": "input",
+          "selector": ".mn-search__input",
+          "required": true,
+          "description": "<input type=\"search\" class=\"mn-input\">; aria-describedby the count."
+        },
+        {
+          "part": "clear",
+          "selector": ".mn-search__clear",
+          "required": false,
+          "description": "Icon button \"Clear search\"; only when there is text."
+        },
+        {
+          "part": "count",
+          "selector": ".mn-search__count",
+          "required": true,
+          "description": "role=\"status\": \"8 students\", \"4 students match “ma”\"."
+        },
+        {
+          "part": "empty",
+          "selector": ".mn-search__empty",
+          "required": false,
+          "description": "\"No students called “zz”. Check the spelling…\" with Clear search."
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "label for the input",
+          "description": "Names what is searched."
+        },
+        {
+          "name": "query",
+          "type": "string",
+          "default": "",
+          "required": false,
+          "dom": "input value",
+          "description": "Filter text."
+        },
+        {
+          "name": "noun",
+          "type": "list",
+          "required": true,
+          "dom": "Count text",
+          "description": "Singular and plural (\"student\", \"students\")."
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "required": true,
+          "dom": "Count text",
+          "description": "How many there are before filtering."
+        }
+      ],
+      "design": [
+        {
+          "part": "root",
+          "property": "gap",
+          "token": "space-2"
+        },
+        {
+          "part": "input",
+          "property": "padding-inline-start",
+          "token": "icon-size"
+        },
+        {
+          "part": "input",
+          "property": "padding-inline-end",
+          "token": "button-min-target"
+        },
+        {
+          "part": "icon",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "clear",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "clear",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "clear",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "clear",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "count",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "count",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        },
+        {
+          "part": "empty",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "empty",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "empty",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "empty",
+          "property": "padding-inline",
+          "token": "density-inset"
+        }
+      ],
+      "states": [
+        {
+          "id": "empty-query",
+          "trigger": "No text",
+          "visual": "Count of all; no clear button."
+        },
+        {
+          "id": "filtering",
+          "trigger": "Text typed",
+          "visual": "Matching rows; count \"4 students match “ma”\"; clear button shown.",
+          "aria": "role=\"status\" count"
+        },
+        {
+          "id": "no-match",
+          "trigger": "Nothing matches",
+          "visual": "Empty line with Clear search; count \"No students match “zz” (8 in total)\".",
+          "aria": "role=\"status\" count"
+        }
+      ],
+      "knobs": {
+        "junior": "Not used on short learner lists.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "Visible label; the count is a status in the input's aria-describedby.",
+        "Escape clears; Clear returns focus to the input.",
+        "The clear button is named \"Clear search\"."
+      ],
+      "usage": {
+        "do": [
+          "Filter as the person types.",
+          "Say the count in words with the noun."
+        ],
+        "dont": [
+          "Hide the total when nothing matches.",
+          "Use the browser's own clear control (it has no name)."
+        ]
+      },
+      "controllers": [
+        "search-field",
+        "list-query"
+      ]
+    },
+    {
+      "id": "combobox",
+      "name": "Combobox",
+      "category": "input",
+      "summary": "APG editable combobox with list autocomplete: pick from a long list by typing (students, classes, instrument with \"Other\").",
+      "element": "div",
+      "className": "mn-combobox",
+      "doc": "components/inputs.md",
+      "anatomy": [
+        {
+          "part": "root",
+          "selector": ".mn-combobox",
+          "required": true,
+          "description": "Positions the input, toggle and listbox."
+        },
+        {
+          "part": "input",
+          "selector": ".mn-combobox__input",
+          "required": true,
+          "description": ".mn-input with role=\"combobox\", aria-autocomplete=\"list\", aria-expanded, aria-controls, aria-activedescendant."
+        },
+        {
+          "part": "toggle",
+          "selector": ".mn-combobox__toggle",
+          "required": false,
+          "description": "Icon button (tabindex=\"-1\") that opens the full list."
+        },
+        {
+          "part": "listbox",
+          "selector": ".mn-combobox__listbox",
+          "required": true,
+          "description": "role=\"listbox\", at most six options tall."
+        },
+        {
+          "part": "option",
+          "selector": ".mn-combobox__option",
+          "required": true,
+          "description": "role=\"option\", aria-selected; check icon when chosen; data-active for the virtual focus."
+        },
+        {
+          "part": "empty",
+          "selector": ".mn-combobox__empty",
+          "required": false,
+          "description": "\"Nothing called “oboe”. Choose Other to type your own.\""
+        }
+      ],
+      "attributes": [
+        {
+          "name": "label",
+          "type": "node",
+          "required": true,
+          "dom": "label for the input; listbox aria-label",
+          "description": "Names the choice."
+        },
+        {
+          "name": "options",
+          "type": "list",
+          "required": true,
+          "dom": "li role=\"option\"",
+          "description": "Choices."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "dom": "input value; aria-selected on the chosen option",
+          "description": "Chosen option."
+        },
+        {
+          "name": "otherLabel",
+          "type": "string",
+          "required": false,
+          "dom": "An option that reveals a text field",
+          "description": "\"Other\" with a free-text field."
+        }
+      ],
+      "design": [
+        {
+          "part": "input",
+          "property": "padding-inline-end",
+          "token": "button-min-target"
+        },
+        {
+          "part": "input",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "focus-visible"
+        },
+        {
+          "part": "input",
+          "property": "outline-offset",
+          "token": "focus-ring-offset",
+          "when": "focus-visible"
+        },
+        {
+          "part": "listbox",
+          "property": "background-color",
+          "token": "surface-card"
+        },
+        {
+          "part": "listbox",
+          "property": "color",
+          "token": "surface-card-foreground"
+        },
+        {
+          "part": "listbox",
+          "property": "border-color",
+          "token": "border"
+        },
+        {
+          "part": "listbox",
+          "property": "border-width",
+          "token": "border-width-thin"
+        },
+        {
+          "part": "listbox",
+          "property": "border-radius",
+          "token": "radius-md"
+        },
+        {
+          "part": "listbox",
+          "property": "box-shadow",
+          "token": "elevation-overlay"
+        },
+        {
+          "part": "listbox",
+          "property": "z-index",
+          "token": "layer-dropdown"
+        },
+        {
+          "part": "listbox",
+          "property": "padding",
+          "token": "space-1"
+        },
+        {
+          "part": "listbox",
+          "property": "animation-duration",
+          "token": "motion-fast"
+        },
+        {
+          "part": "listbox",
+          "property": "animation-timing-function",
+          "token": "easing-enter"
+        },
+        {
+          "part": "option",
+          "property": "min-block-size",
+          "token": "button-min-target"
+        },
+        {
+          "part": "option",
+          "property": "min-block-size",
+          "token": "control-size-sm",
+          "when": "data-density=\"compact\""
+        },
+        {
+          "part": "option",
+          "property": "border-radius",
+          "token": "radius-sm"
+        },
+        {
+          "part": "option",
+          "property": "font-weight",
+          "token": "font-weight-bold",
+          "when": "aria-selected=\"true\""
+        },
+        {
+          "part": "option",
+          "property": "background-color",
+          "token": "muted",
+          "when": "data-active=\"true\""
+        },
+        {
+          "part": "option",
+          "property": "outline-color",
+          "token": "ring",
+          "when": "data-active=\"true\""
+        },
+        {
+          "part": "option",
+          "property": "outline-width",
+          "token": "focus-ring-width",
+          "when": "data-active=\"true\""
+        },
+        {
+          "part": "empty",
+          "property": "color",
+          "token": "muted-foreground"
+        },
+        {
+          "part": "empty",
+          "property": "font-size",
+          "token": "type-body-sm-size"
+        }
+      ],
+      "states": [
+        {
+          "id": "closed",
+          "trigger": "Initial, Escape, Tab, or a choice",
+          "visual": "Input only.",
+          "aria": "aria-expanded=\"false\""
+        },
+        {
+          "id": "open",
+          "trigger": "Down, Alt+Down, typing, click or the toggle",
+          "visual": "Listbox under the input.",
+          "aria": "aria-expanded=\"true\""
+        },
+        {
+          "id": "active",
+          "trigger": "Up/Down while open",
+          "visual": "The active option has a muted fill and a ring outline.",
+          "aria": "aria-activedescendant"
+        },
+        {
+          "id": "filtering",
+          "trigger": "Typing",
+          "visual": "Options that contain the text; a hidden status says how many."
+        },
+        {
+          "id": "no-match",
+          "trigger": "Nothing contains the text",
+          "visual": "The empty line."
+        },
+        {
+          "id": "chosen",
+          "trigger": "Enter or click on an option",
+          "visual": "Check icon and bold label on the chosen option; input shows it.",
+          "aria": "aria-selected=\"true\""
+        },
+        {
+          "id": "invalid",
+          "trigger": "Submit with no valid choice",
+          "visual": "Field error naming the fix.",
+          "aria": "aria-invalid=\"true\""
+        }
+      ],
+      "knobs": {
+        "junior": "Not used: learners pick from chips or a select.",
+        "stand": "Not used."
+      },
+      "a11y": [
+        "APG Combobox: Down/Up move, Enter chooses, Escape closes then clears, Alt+Down opens, Tab leaves.",
+        "Focus stays in the input; aria-activedescendant names the active option.",
+        "The chosen option has a check icon and bold label, not colour alone.",
+        "A status says how many options remain while filtering."
+      ],
+      "usage": {
+        "do": [
+          "Use for lists too long to scroll.",
+          "Offer \"Other\" with a text field when the list cannot be complete."
+        ],
+        "dont": [
+          "Use for six options or fewer (chips or radios).",
+          "Choose on arrow keys alone."
+        ]
+      },
+      "controllers": [
+        "combobox"
+      ]
+    }
+  ]
+}

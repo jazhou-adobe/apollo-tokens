@@ -24,6 +24,6 @@
     "dir": "brands/music-notes/design",
     "port": 3400,
     "tokenPrefix": "mn",
-    "defaultTheme": "music-notes-light"
+    "defaultTheme": "music-notes-pop-up-score"
   }
 ]

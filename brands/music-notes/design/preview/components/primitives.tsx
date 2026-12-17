@@ -306,6 +306,53 @@ export function Spinner({ children }: { children: ReactNode }) {
   );
 }
 
+// ---------- chrome ----------
+
+export type FooterLink = { label: string; href: string; external?: boolean };
+
+const FOOTER_LINKS: FooterLink[] = [
+  { label: 'Help', href: '#help' },
+  { label: 'Privacy', href: '#privacy' },
+  { label: 'Accessibility statement', href: '#accessibility' },
+  { label: 'Licences', href: '#licences' },
+];
+
+/** The page footer on learner, teacher and system pages; never on Try screens. */
+export function Footer({ links = FOOTER_LINKS }: { links?: FooterLink[] }) {
+  return (
+    <footer className="mn-footer">
+      <ul className="mn-footer__links">
+        {links.map((link) => (
+          <li key={link.label}>
+            <a className="mn-link" href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}>
+              {link.label}
+              {link.external ? (
+                <>
+                  <Icon name="external" />
+                  <span className="mn-visually-hidden"> (opens in a new tab)</span>
+                </>
+              ) : null}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mn-footer__note">
+        Music is engraved in Bravura by Steinberg, used under the SIL Open Font License 1.1. What the microphone hears stays on this device: nothing is recorded or uploaded.
+      </p>
+    </footer>
+  );
+}
+
+/** What is printed, whose it is and when: hidden on screen, printed above a report (foundations/print.md). */
+export function PrintHeader({ title, meta }: { title: string; meta: ReactNode }) {
+  return (
+    <div className="mn-print-header">
+      <p className="mn-print-header__title">{title}</p>
+      <p className="mn-print-header__meta">{meta}</p>
+    </div>
+  );
+}
+
 export function Divider() {
   return <hr className="mn-divider" />;
 }

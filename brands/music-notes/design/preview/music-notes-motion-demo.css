@@ -1,0 +1,161 @@
+/*
+ * /design/motion only: layout for the live demos and the slow-motion inspector. Not shippable; product screens use
+ * preview/music-notes-motion.css. Tokens only.
+ *
+ * Slow motion: .mn-mdemo-scope captures every resolved --mn-motion-* duration into --mdemo-base-*; with data-slow set,
+ * .mn-mdemo-body (a child, so there is no cycle) redefines each duration as base × --mdemo-factor. CSS recipes and
+ * script motion that reads tokens through motionMs() both slow down. Under reduced motion the base is 1ms, so slowed
+ * motion stays instant.
+ */
+
+.mn-mdemo-scope {
+  --mdemo-factor: 4;
+  --mdemo-base-fast: var(--mn-motion-fast);
+  --mdemo-base-standard: var(--mn-motion-standard);
+  --mdemo-base-panel: var(--mn-motion-panel);
+  --mdemo-base-flash: var(--mn-motion-flash);
+  --mdemo-base-pulse: var(--mn-motion-pulse);
+  --mdemo-base-stagger: var(--mn-motion-stagger);
+  display: grid;
+  gap: var(--mn-space-12);
+}
+.mn-mdemo-scope[data-slow='true'] > .mn-mdemo-body {
+  --mn-motion-fast: calc(var(--mdemo-base-fast) * var(--mdemo-factor));
+  --mn-motion-standard: calc(var(--mdemo-base-standard) * var(--mdemo-factor));
+  --mn-motion-panel: calc(var(--mdemo-base-panel) * var(--mdemo-factor));
+  --mn-motion-flash: calc(var(--mdemo-base-flash) * var(--mdemo-factor));
+  --mn-motion-pulse: calc(var(--mdemo-base-pulse) * var(--mdemo-factor));
+  --mn-motion-stagger: calc(var(--mdemo-base-stagger) * var(--mdemo-factor));
+}
+.mn-mdemo-body {
+  display: grid;
+  gap: var(--mn-space-12);
+  min-inline-size: 0;
+}
+
+/* ---------- inspector bar: sticks to the top of the main column while reading demos ---------- */
+.mn-mdemo-inspector {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--mn-layer-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-2) var(--mn-space-4);
+  padding: var(--mn-space-3) var(--mn-space-4);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-panel);
+  color: var(--mn-surface-panel-foreground);
+}
+.mn-mdemo-inspector p {
+  margin: 0;
+}
+
+/* ---------- one pattern: header, then the live stage beside its spec ---------- */
+.mn-mdemo-group {
+  display: grid;
+  gap: var(--mn-space-8);
+}
+.mn-mdemo-pattern {
+  display: grid;
+  gap: var(--mn-space-4);
+  padding-block-start: var(--mn-space-6);
+  border-block-start: var(--mn-border-width-thin) solid var(--mn-border);
+  scroll-margin-block-start: var(--mn-space-16);
+}
+.mn-mdemo-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mn-mdemo-layout {
+  display: grid;
+  gap: var(--mn-space-6);
+  min-inline-size: 0;
+}
+@media (min-width: 64rem) {
+  .mn-mdemo-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+.mn-mdemo-stage {
+  position: relative;
+  display: grid;
+  gap: var(--mn-space-4);
+  min-inline-size: 0;
+  padding: var(--mn-space-4);
+  border: var(--mn-border-width-thin) solid var(--mn-border);
+  border-radius: var(--mn-radius-md);
+  background: var(--mn-surface-card);
+  color: var(--mn-surface-card-foreground);
+}
+.mn-mdemo-stage__intro {
+  margin: 0;
+  color: var(--mn-muted-foreground);
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-mdemo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mn-space-2);
+}
+.mn-mdemo-readout {
+  margin: 0;
+  min-block-size: calc(var(--mn-type-body-size) * var(--mn-type-body-line-height));
+  font-size: var(--mn-type-body-sm-size);
+  line-height: var(--mn-type-body-sm-line-height);
+}
+.mn-mdemo-replay {
+  display: grid;
+  gap: var(--mn-space-3);
+  justify-items: start;
+  min-inline-size: 0;
+}
+.mn-mdemo-replay > div {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* Overlays live inside the stage so each demo is self-contained: the anchor holds menus and toggletips, the toast
+   region sits in the stage instead of the viewport. */
+.mn-mdemo-anchor {
+  position: relative;
+  display: inline-block;
+}
+.mn-mdemo-toast-stage {
+  display: grid;
+  gap: var(--mn-space-4);
+  min-block-size: calc(var(--mn-button-min-target) * 3);
+}
+.mn-mdemo-stage .mn-toast-region {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+}
+
+/* Skeleton demo: rows hold their size so loaded content replaces the shapes without layout shift. */
+.mn-mdemo-loading {
+  display: grid;
+  gap: var(--mn-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mn-mdemo-loading > li {
+  min-block-size: var(--mn-density-row-height);
+  display: flex;
+  align-items: center;
+  border-block-end: var(--mn-border-width-thin) solid var(--mn-border);
+}
+
+/* Milestone demo: the card sits in the stage, not over the page. */
+.mn-mdemo-stage .mn-milestone {
+  margin: 0;
+}
