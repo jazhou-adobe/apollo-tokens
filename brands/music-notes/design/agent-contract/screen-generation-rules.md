@@ -1,0 +1,420 @@
+# Agent screen-generation contract
+
+Mandatory for any agent building a Music Notes screen. Read [`brief.md`](../brief.md) and [design-language.md](../foundations/design-language.md) first. The preview (port 3400, basePath `/music-notes`) shows every component and blueprint live in Light, Dark, Junior, Stand and the world.
+
+## Required flow
+
+1. **Name the actor, the goal and the setting.** Learner (child, teen exam student, adult) or teacher; at a desk, holding the device, or with the device on a music stand. One sentence: "An adult cellist on a music stand answers Interval size Questions at Level 2 with a MIDI keyboard."
+2. **Pick one blueprint** from [learner-blueprints.md](../patterns/learner-blueprints.md), [teacher-blueprints.md](../patterns/teacher-blueprints.md) or [system-blueprints.md](../patterns/system-blueprints.md). Its regions, components and states are the skeleton; do not invent a page type.
+3. **Pick the theme and knob** on `<html>`.
+   - Theme: `data-theme="music-notes-light"` (default) or `music-notes-dark`, by the learner's preference.
+   - Knob: none; `data-knob="junior"` for children 7–12; `data-knob="stand"` when the device is on a music stand (Trainer start, Question, feedback, Try result). Never both.
+   - Teacher pages: `data-density="compact"`; never Junior or Stand.
+   - World only if the product has adopted it: `data-theme="music-notes-pop-up-score"` plus `data-palette="<id>"`. Never invent a world in a screen.
+4. **Lay out the regions** with `mn-page` (or `mn-try-bar` + `mn-question` on Try screens) and containers: panel for the workspace, cards for objects, shelves for collections, trays for temporary tools. One plate per Question screen.
+5. **Compose `mn-*` components** from `components/*.md`. Use only classes in the [Class index](#class-index); set only the `data-*` and ARIA attributes their doc defines. Never hand-roll a staff, keypad, piano, meter, tap pad, dialog, menu or chart.
+6. **Declare the input routes** the screen accepts (buttons, keyboard, piano, MIDI, mic, tap) and make sure a non-audio route is on screen whenever an audio route is.
+7. **Bind tokens by role** (below). Every visual value comes from an `--mn-*` variable or a semantic Tailwind utility.
+8. **Wire behaviour**: the APG pattern named in each component doc; shortcuts only while the answer area is active, remappable; pedal keys (Space, Return, arrows, Page Up/Down) on Try screens; one `role="status"` announcement per Question.
+9. **Write teacher's-voice copy**: warm, exact, brief; names the musical fact; no exclamation marks; glossary terms only; a wrong answer always shows the right one.
+10. **Add every non-happy state** the blueprint lists: empty, loading, error, offline; on Try screens also input paused, permission states and sounds loading.
+11. **Check accessibility**: contrast (validator), notation 7:1, focus, targets (44 CSS px base, 56 Junior and Stand, 24 compact floor), right/wrong without colour, Stand readable at 60–90 cm with no touch needed, Junior without drag, reduced motion.
+12. **Hand off** with the checklist at the end of this page.
+
+## Allowed tokens
+
+- Surfaces: `background`, `surface-card`, `surface-panel`, `surface-shelf`, `surface-tray`, each with its `-foreground`.
+- Text: `foreground`, `muted-foreground`, and the foreground of the surface or role underneath.
+- Actions: `primary`, `secondary`, `accent`, `destructive` and their foregrounds.
+- Status: `success`, `warning`, `info` and their foregrounds.
+- Notation: `score` / `score-foreground` (the plate and its ink), `staff-line`.
+- The two working inks, one job each: `cursor` / `cursor-foreground` (where the learner is now), `highlight` / `highlight-foreground` (the teacher's highlighter, always with an ink mark).
+- Results: `correct` / `correct-foreground`, `incorrect` / `incorrect-foreground`, always with a ✓/✗ mark and words.
+- Input: `listening` / `listening-foreground` (mic or MIDI live and hearing).
+- Celebration: `milestone` / `milestone-foreground` (rare events only).
+- Piano: `key-white`, `key-white-foreground`, `key-black`, `key-black-foreground`.
+- System: `border`, `input`, `ring`, `muted`, `scrim` (modal backdrop only), `shadow` (elevation only).
+- Data: `chart-1` … `chart-5`, always with markers, dashes or direct labels.
+- Component tokens: `button-min-target`, `control-size-sm`, `control-size-lg`, `focus-ring-width`, `focus-ring-offset`, `staff-space`, `keypad-key-size`, `piano-key-width`, `tap-pad-size`, `meter-height`, `progress-track-height`, `chart-height`, `icon-size`, `avatar-size-sm|md|lg`, `overlay-dialog-width`, `overlay-sheet-width`, `overlay-popover-width`, `overlay-tooltip-width`, `overlay-menu-width`, `press-scale`, `enter-scale`, `enter-offset`.
+- Type: `type-<name>-size|line-height|weight|family` for `display`, `heading-lg`, `heading-md`, `body-lg`, `body`, `body-sm`, `label`, `code`, `numeral-xl`, `numeral-lg`, `numeral-md`; faces `font-sans`, `font-display`, `font-mono`, `font-music`; weights `font-weight-regular|bold|heavy`.
+- Layout: `try-max` (the Try column), `content-max`, `measure`, `sidebar-width`; breakpoints `md` and `lg`.
+- Rails: `space-*`, `radius-*`, `border-width-*`, `density-*`, `elevation-*`, `layer-*`, `motion-*`, `easing-*`.
+
+## Forbidden patterns
+
+- Raw hex, colour functions, px/rem/ms literals, Tailwind arbitrary values or palette utilities outside `tokens/`.
+- Using an ink outside its job: `cursor` as a link, selection or "correct"; `highlight` as a line, underline, warning or the only signal; `listening` for anything but live input; `milestone` on routine results; `incorrect` as a page, panel or screen fill; `destructive` for a wrong answer.
+- Recolouring notation or staff lines for any state, hint, theme or world; coloured staff lines as a dyslexia aid; texture or images behind the plate; swapping `font-music`.
+- Right or wrong by colour alone: green/red notes, keys without ✓/✗ and words, a wrong answer without the right one.
+- Shaking, buzzing, flashing or a failure sound on a wrong answer; anything that flashes more than three times a second, including the metronome.
+- Gamification: XP, points, leagues, lives, hearts, coins, streak freezes, "streak lost", guilt notifications, leaderboards, ranking or sorting students by grade.
+- Hard locks on Levels or skills; credits that ration practice.
+- Mascots, characters, cartoon themes as default, glossy skeuomorphic pianos, neon game UI, photos of people, exam-board logos.
+- Exclamation marks outside a rare milestone title; hype ("Amazing", "Perfect"); scolding ("Wrong", "Try harder"); "quiz", "game", "round", "score" for an Attempt.
+- Any dialog, sheet, toast or popover that opens on its own during a Try; any overlay at all mid-Try under Stand; a confirm on "Stop for now".
+- Asking for mic or MIDI permission on page load or without an explanation and a buttons alternative; an audio route with no non-audio fallback on the same screen; silent failure when MIDI is unsupported or disconnected.
+- Drag, swipe-only, long-press or double-tap answers; keys that move, shuffle or reflow after a Question appears; pinch-zoom on the plate mid-Try.
+- Under Stand: anything that needs a precise touch to continue a Try; notation below 2 × base `staff-space`.
+- Under Junior: targets below 56 CSS px; more choices than the Level needs; a visible timer by default.
+- Side-stripe accents; gradient text; `backdrop-filter`; glow; grain.
+- Toasts or messages that leave on a timer.
+- Fabricated testimonials, learner counts, endorsements or accuracy claims; unlabelled sample data.
+- Any other product name in the UI.
+
+## Worked example: Intervals Question screen
+
+**Goal**: an exam student answers an Interval size Question, Level 2 of the Intervals Trainer, with on-screen buttons on a laptop; then the same screen in Stand with a MIDI keyboard.
+
+- Actor: teen learner at a desk (then: adult on a music stand).
+- Blueprint: Try: Question screen and Try: feedback ([learner-blueprints.md](../patterns/learner-blueprints.md#try-question-screen)).
+- Knobs: `<html data-theme="music-notes-light">`; for the Stand variant add `data-knob="stand"`.
+- Chrome: `mn-skip-link` ("Skip to the Question"); `mn-try-bar` with `mn-try-bar__trainer` "Intervals · Level 2", `mn-try-bar__count` "Question 3 of 10" wrapping `mn-try-progress` (steps 1–2 `done`, 3 `current` with `aria-current="step"`), `mn-try-bar__status` empty (buttons route), `mn-try-bar__end` "Stop for now" (`mn-button--ghost`). Visually hidden `h1` "Intervals, Question 3".
+- Body: `mn-question` in the `try-max` column:
+  - `mn-question__prompt`: "Name the size of each Interval, left to right."
+  - `mn-question__plate`: `mn-staff` with `mn-staff__clef` (tenor), `mn-staff__key-signature` (none), three `mn-staff__note`s (D4, E♭4 with its `mn-staff__accidental`, F♯4) on `mn-staff__lines`; one `mn-cursor` with `data-scope="interval"` bracketing the first Interval (D–E♭), `aria-current="true"` on its first note; `mn-staff__description` "Tenor clef. Three notes: D in the top space, E flat on the top line, F sharp in the space above the staff."
+  - `mn-question__answer`: `mn-keypad mn-keypad--interval-size` labelled "Interval size", one `mn-keypad__row` of three `mn-keypad__key`s: "Semitone" (`mn-keypad__caption` "minor 2nd · augmented unison", `mn-kbd` "1"), "Tone" ("major 2nd · diminished 3rd", "2"), "1.5 tones" ("minor 3rd · augmented 2nd", "3").
+  - `mn-question__status`: `role="status"`, empty until something happens.
+  - Collapsed `mn-shortcut-hints`: "`1` `2` `3` Interval size", "`↵` Next", "Change or turn off shortcuts".
+- Answering: pressing "Semitone" (or key 1) answers the first Interval; that key takes `data-result="correct"` only after the whole Question is answered; meanwhile the cursor moves to the second Interval (E♭–F♯) and the key shows `aria-pressed` for the recorded part. Pressing "Tone" for the second Interval submits the Question.
+- Feedback (the second answer was wrong):
+  - Plate: first Interval gets `mn-note-mark` `data-result="correct"` (solid ring, ✓, "Right"); second gets `data-result="incorrect"` (dashed ring, ✗, "1.5 tones").
+  - Keypad: for the last part, "Tone" `data-result="incorrect"` (✗, "Your answer"); "1.5 tones" `data-result="revealed"` (heavy `correct` outline, outlined ✓, "Answer"); other keys `aria-disabled`.
+  - `mn-feedback` `data-result="partial"`: `mn-feedback__mark` ◐; `mn-feedback__verdict` "1 of 2 right"; `mn-feedback__fact` "D–E♭: minor 2nd, a semitone. E♭–F♯: augmented 2nd, 1.5 tones."; `mn-feedback__answer` "You chose Tone for E♭–F♯. It's 1.5 tones: E♭ to F♯ spans three semitones."; `mn-feedback__why` disclosure; `mn-feedback__actions` with "Next Question" (focused) and "Replay".
+- Tokens: `score`, `score-foreground`, `staff-line`, `staff-space`, `cursor`, `correct`, `correct-foreground`, `incorrect`, `incorrect-foreground`, `surface-card`, `surface-card-foreground`, `border`, `ring`, `keypad-key-size`, `density-gap`, `button-min-target`, `type-body-lg-size`, `type-label-size`, `type-numeral-lg-size`, `press-scale`, `motion-fast`, `motion-standard`, `easing-enter`.
+- Accepted inputs: buttons, keyboard (1–3, Enter); piano and MIDI would also map (a played pitch gives the next note, and the Interval size is computed).
+- Stand variant: `data-knob="stand"`; Trainer start chose "MIDI keyboard" so `mn-try-bar__status` holds the compact `mn-midi-status` ("MIDI · P-45 (example device)", `data-state="connected"`); the plate renders at ≥ 2 × `staff-space` with the three notes on one system; the learner plays D, E♭, F♯ on the keyboard (each echoed with `mn-piano__key` `data-state="heard"` on a small echo `mn-piano`); the keypad sits under "Or answer with buttons" in an `mn-disclosure`; feedback shows the large ✓/✗ mark, "1 of 2 right" and the fact on one line, with the ghost of the right answer on the plate; Space, Return or a pedal moves to Question 4. If the MIDI keyboard disconnects, `mn-midi-status` turns `disconnected` inline ("Disconnected. The Question is paused.") with "Reconnect" and "Answer with buttons", never a dialog.
+- States shown: ready, part-answered, feedback (right, wrong, partial), input paused (Stand/MIDI), sounds loading (not needed for this silent Trainer).
+- Accessibility: plate description without the answer; one status announcement per Question ("1 of 2 right. E flat to F sharp is an augmented 2nd, 1.5 tones."); no colour-only cues; no shake; focus on Next; reduced motion makes marks and panel appear in place.
+- Copy: the prompt, the fact, the right answer. Nothing else on screen.
+
+## Handoff checklist
+
+- Which actor, setting, blueprint, theme, knob and density?
+- Which `mn-*` classes, all from the Class index, with which attributes?
+- Which input routes are accepted, and where is the non-audio fallback?
+- Which tokens; is any ink used outside its one job; is notation untouched?
+- Which non-happy and permission states are included?
+- How does each result read without colour (marks, rings, words, the right answer)?
+- Keyboard and pedal path; focus return; shortcuts remappable?
+- Junior: targets, no drag, choices limited, timer hidden? Stand: readable at distance, no touch needed, no overlays?
+- Reduced motion; no shaking or flashing?
+- Copy in the teacher's voice, glossary terms, no exclamation marks, illustrative data labelled?
+
+## Class index
+
+Every `mn-*` class in the system, one per line, with the doc that defines it. The preview builder implements exactly this list. Blocks are `mn-<component>`, parts `__<part>`, variants `--<variant>`; state is never a class.
+
+- `mn-account-menu` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-alert` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-alert__body` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-alert__mark` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-app-bar` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-app-bar__actions` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-app-bar__wordmark` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-assignment-builder` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__actions` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__due` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__level` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__recipients` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__settings` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__summary` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-builder__trainer` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-row` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-row__due` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-row__progress` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-row__status` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-assignment-row__title` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-attempt-row` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-attempt-row__date` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-attempt-row__level` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-attempt-row__result` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-attempt-row__status` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-attempt-row__trainer` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-avatar` — [components/data-display.md](../components/data-display.md)
+- `mn-badge` — [components/data-display.md](../components/data-display.md)
+- `mn-bottom-nav` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-bottom-nav__item` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-breadcrumbs` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-button` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-button--destructive` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-button--ghost` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-button--secondary` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-button__icon` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-calibration` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-calibration__actions` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-calibration__result` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-calibration__steps` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-card` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-card__actions` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-card__body` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-card__head` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-chart` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart--bar` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart--line` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__axis` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__finding` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__label` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__plot` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__point` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__series` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-chart__table` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-checkbox` — [components/inputs.md](../components/inputs.md)
+- `mn-chip` — [components/inputs.md](../components/inputs.md)
+- `mn-chip-group` — [components/inputs.md](../components/inputs.md)
+- `mn-class-switcher` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-count-in` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-count-in__beat` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-count-in__label` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-crop-marks` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-cursor` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-dialog` — [components/overlays.md](../components/overlays.md)
+- `mn-dialog__actions` — [components/overlays.md](../components/overlays.md)
+- `mn-dialog__body` — [components/overlays.md](../components/overlays.md)
+- `mn-dialog__head` — [components/overlays.md](../components/overlays.md)
+- `mn-disclosure` — [components/data-display.md](../components/data-display.md)
+- `mn-divider` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-empty-state` — [components/data-display.md](../components/data-display.md)
+- `mn-empty-state__action` — [components/data-display.md](../components/data-display.md)
+- `mn-empty-state__body` — [components/data-display.md](../components/data-display.md)
+- `mn-empty-state__mark` — [components/data-display.md](../components/data-display.md)
+- `mn-empty-state__title` — [components/data-display.md](../components/data-display.md)
+- `mn-feedback` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-feedback__actions` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-feedback__answer` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-feedback__fact` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-feedback__mark` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-feedback__verdict` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-feedback__why` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-field` — [components/inputs.md](../components/inputs.md)
+- `mn-field__error` — [components/inputs.md](../components/inputs.md)
+- `mn-field__hint` — [components/inputs.md](../components/inputs.md)
+- `mn-field__label` — [components/inputs.md](../components/inputs.md)
+- `mn-grade` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-highlight` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-highlight__label` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-highlight__mark` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-icon` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-icon-button` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-input` — [components/inputs.md](../components/inputs.md)
+- `mn-input-source` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-input-source__option` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-input-source__status` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-kbd` — [components/inputs.md](../components/inputs.md)
+- `mn-keypad` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--accidentals` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--choices` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--interval-number` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--interval-size` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--keys` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--letters` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--time-class` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad--verdict` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad__caption` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad__column` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad__key` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad__label` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad__mark` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-keypad__row` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-legend` — [components/data-display.md](../components/data-display.md)
+- `mn-legend__key` — [components/data-display.md](../components/data-display.md)
+- `mn-level-meter` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-level-meter__fill` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-level-meter__label` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-level-meter__track` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-level-picker` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-level-picker__grade` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-level-picker__name` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-level-picker__option` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-level-picker__status` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-link` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-list-row` — [components/data-display.md](../components/data-display.md)
+- `mn-list-row__lead` — [components/data-display.md](../components/data-display.md)
+- `mn-list-row__meta` — [components/data-display.md](../components/data-display.md)
+- `mn-list-row__text` — [components/data-display.md](../components/data-display.md)
+- `mn-list-row__trail` — [components/data-display.md](../components/data-display.md)
+- `mn-menu` — [components/overlays.md](../components/overlays.md)
+- `mn-menu__item` — [components/overlays.md](../components/overlays.md)
+- `mn-metronome` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-metronome__beat` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-metronome__beats` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-metronome__tempo` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-metronome__toggle` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-mic-chip` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-mic-chip__icon` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-mic-chip__label` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-midi-status` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-midi-status__actions` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-midi-status__device` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-midi-status__message` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-milestone` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-milestone__dismiss` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-milestone__emblem` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-milestone__fact` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-milestone__title` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-note-mark` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-note-mark__glyph` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-note-mark__label` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-number-stepper` — [components/inputs.md](../components/inputs.md)
+- `mn-number-stepper__decrement` — [components/inputs.md](../components/inputs.md)
+- `mn-number-stepper__increment` — [components/inputs.md](../components/inputs.md)
+- `mn-number-stepper__value` — [components/inputs.md](../components/inputs.md)
+- `mn-numeral` — [components/data-display.md](../components/data-display.md)
+- `mn-onboarding-steps` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-onboarding-steps__item` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-page` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-page__feedback` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-page__head` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-page__main` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-page__title` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-panel` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-panel__body` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-panel__foot` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-panel__head` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-permission-card` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-permission-card__actions` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-permission-card__reason` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-permission-card__steps` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-permission-card__title` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-piano` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-piano__key` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-piano__key--black` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-piano__keys` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-piano__label` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-piano__mark` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-piano__range` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-pitch-meter` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-pitch-meter__cents` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-pitch-meter__needle` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-pitch-meter__note` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-pitch-meter__scale` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-popover` — [components/overlays.md](../components/overlays.md)
+- `mn-practice-week` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-practice-week__day` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-practice-week__goal` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-practice-week__summary` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-progress` — [components/data-display.md](../components/data-display.md)
+- `mn-question` — [patterns/learner-blueprints.md](../patterns/learner-blueprints.md)
+- `mn-question__answer` — [patterns/learner-blueprints.md](../patterns/learner-blueprints.md)
+- `mn-question__plate` — [patterns/learner-blueprints.md](../patterns/learner-blueprints.md)
+- `mn-question__prompt` — [patterns/learner-blueprints.md](../patterns/learner-blueprints.md)
+- `mn-question__status` — [patterns/learner-blueprints.md](../patterns/learner-blueprints.md)
+- `mn-radio` — [components/inputs.md](../components/inputs.md)
+- `mn-register-mark` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-results-table` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-results-table__cell` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-results-table__drill` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-results-table__export` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-results-table__filter` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-roster` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-roster__activity` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-roster__assignment` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-roster__student` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-roster__toolbar` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-score-scroll` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-score-scroll__controls` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-score-scroll__mask` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-score-scroll__play-cursor` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-score-scroll__viewport` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-select` — [components/inputs.md](../components/inputs.md)
+- `mn-share-code` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-share-code__code` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-share-code__copy` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-sheet` — [components/overlays.md](../components/overlays.md)
+- `mn-shelf` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-shelf__head` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-shelf__items` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-shortcut-hints` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-shortcut-hints__item` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-shortcut-hints__list` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-shortcut-hints__remap` — [components/answer-widgets.md](../components/answer-widgets.md)
+- `mn-side-nav` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-side-nav__item` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-skeleton` — [components/data-display.md](../components/data-display.md)
+- `mn-skill-map` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-skill-map__group` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-skill-map__node` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-skill-map__status` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-skip-link` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-slider` — [components/inputs.md](../components/inputs.md)
+- `mn-slider__value` — [components/inputs.md](../components/inputs.md)
+- `mn-spinner` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-staff` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff--grand` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff--rhythm` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff--selectable` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__accidental` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__bar` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__barline` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__clef` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__description` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__ghost` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__key-signature` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__ledger` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__lines` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__note` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__note-name` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__system` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__term` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-staff__time-signature` — [components/notation-widgets.md](../components/notation-widgets.md)
+- `mn-stat` — [components/data-display.md](../components/data-display.md)
+- `mn-stat__label` — [components/data-display.md](../components/data-display.md)
+- `mn-stat__value` — [components/data-display.md](../components/data-display.md)
+- `mn-student-summary` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-student-summary__activity` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-student-summary__focus` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-student-summary__name` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-student-summary__note` — [components/teacher-widgets.md](../components/teacher-widgets.md)
+- `mn-switch` — [components/inputs.md](../components/inputs.md)
+- `mn-system-state` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-system-state__actions` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-system-state__body` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-system-state__mark` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-system-state__title` — [patterns/system-blueprints.md](../patterns/system-blueprints.md)
+- `mn-table` — [components/data-display.md](../components/data-display.md)
+- `mn-table__scroll` — [components/data-display.md](../components/data-display.md)
+- `mn-tabs` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-tabs__list` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-tabs__panel` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-tabs__tab` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-tap-pad` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-tap-pad__label` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-tap-pad__summary` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-tap-pad__target` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-tap-pad__tick` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-tap-pad__timeline` — [components/audio-input-widgets.md](../components/audio-input-widgets.md)
+- `mn-textarea` — [components/inputs.md](../components/inputs.md)
+- `mn-tile-grid` — [patterns/learner-blueprints.md](../patterns/learner-blueprints.md)
+- `mn-toast` — [components/overlays.md](../components/overlays.md)
+- `mn-toast-region` — [components/overlays.md](../components/overlays.md)
+- `mn-tooltip` — [components/overlays.md](../components/overlays.md)
+- `mn-trainer-tile` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-trainer-tile__action` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-trainer-tile__emblem` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-trainer-tile__name` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-trainer-tile__summary` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-tray` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-tray__actions` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-tray__label` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-try-bar` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-try-bar__count` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-try-bar__end` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-try-bar__status` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-try-bar__trainer` — [components/navigation-and-chrome.md](../components/navigation-and-chrome.md)
+- `mn-try-progress` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-progress__count` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-progress__step` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-progress__timer` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-progress__track` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__actions` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__best` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__breakdown` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__explain` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__grade` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__score` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__step-up` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-try-result__time` — [components/progress-widgets.md](../components/progress-widgets.md)
+- `mn-visually-hidden` — [components/containers-and-primitives.md](../components/containers-and-primitives.md)
+- `mn-workspace` — [patterns/teacher-blueprints.md](../patterns/teacher-blueprints.md)
+- `mn-workspace__aside` — [patterns/teacher-blueprints.md](../patterns/teacher-blueprints.md)
+- `mn-workspace__main` — [patterns/teacher-blueprints.md](../patterns/teacher-blueprints.md)

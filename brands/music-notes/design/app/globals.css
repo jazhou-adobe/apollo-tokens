@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+@import '../tokens/themes.css';
+@import '../tokens/tailwind-theme.css';
+@import '../preview/music-notes-components.css' layer(components);
+@import '../preview/domain/music.css' layer(components);
+@import '../preview/domain/progress.css' layer(components);
+@import '../preview/music-notes-preview.css' layer(components);
+/* Seeded worlds (tokens/worlds/*): unlayered like themes.css, every rule scoped to html[data-theme="music-notes-<slug>"].
+   Register a world by importing its stylesheet here, one line per world, e.g.
+   @import '../tokens/worlds/pop-up-score.css';
+   No world is registered yet. */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: var(--mn-background);
+    color: var(--mn-foreground);
+    font-family: var(--mn-type-body-family);
+    font-size: var(--mn-type-body-size);
+    line-height: var(--mn-type-body-line-height);
+    font-weight: var(--mn-type-body-weight);
+    font-variant-numeric: tabular-nums lining-nums;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color var(--mn-motion-standard) var(--mn-easing-standard),
+      color var(--mn-motion-standard) var(--mn-easing-standard);
+  }
+
+  :focus-visible {
+    outline: var(--mn-focus-ring-width) solid var(--mn-ring);
+    outline-offset: var(--mn-focus-ring-offset);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  figure {
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--mn-type-code-family);
+    font-size: var(--mn-type-code-size);
+    overflow-wrap: anywhere;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

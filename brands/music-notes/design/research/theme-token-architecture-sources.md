@@ -1,0 +1,46 @@
+# Theme and token architecture sources
+
+## Scope
+
+Standards and implementation sources behind Music Notes' tokens: DTCG JSON → `--mn-*` CSS variables → a Tailwind 4 `@theme` bridge, themed by `html[data-theme]`, sized by `:root[data-knob]`, with WCAG 2.2 gates (including a 7:1 notation gate) enforced by the validator. Adapted from Splitbook's note; every URL below was re-checked for this brand.
+
+## Sources
+
+| Source | Key facts | Implication for Music Notes |
+|---|---|---|
+| Design Tokens Community Group, **Format Module 2025.10**: https://www.designtokens.org/TR/2025.10/format/ | A token is a named record with a required `$value`; `$type` and `$description` are defined properties; aliases are first-class; tools must not infer type from group names or values. | Every token in `tokens.json` is typed and described. Role descriptions state the role's one job and its contrast gate, so agents never guess purpose from a name. |
+| W3C **CSS Custom Properties Level 1**: https://www.w3.org/TR/css-variables-1/ | Custom properties cascade, inherit, can be scoped to elements and media rules, and resolve at computed-value time. | Themes override the same `--mn-*` names under one selector; the Junior and Stand knobs and compact density are more overrides. A `calc()` resolves where it is declared, so each knob redeclares `control-size-*`. |
+| W3C **Selectors Level 4**, specificity: https://www.w3.org/TR/selectors-4/#specificity-rules | `:root[data-knob]` (two attribute/pseudo-class parts) outranks `html[data-theme]` (one attribute plus one type selector). | Knob blocks win over a world's theme block without `!important`, so a world cannot undo Junior or Stand sizing. |
+| W3C **Media Queries Level 5**: https://www.w3.org/TR/mediaqueries-5/ | Defines `prefers-reduced-motion`, `prefers-contrast`, `forced-colors`, `prefers-color-scheme`. | All `--mn-motion-*` durations collapse under `prefers-reduced-motion: reduce` (validated); a world's fold-up signature becomes instant. |
+| W3C **CSS Color Adjustment Level 1**: https://www.w3.org/TR/css-color-adjust-1/ | `color-scheme` and forced colours mode. | Each theme and world sets `color-scheme`; components do not fight forced colours. |
+| WCAG 2.2 **SC 1.4.3 Contrast (Minimum)**: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html | Text 4.5:1; large text 3:1; thresholds are not rounded. | Every `<role>` / `<role>-foreground` pair ≥ 4.5; ratios truncated. |
+| WCAG 2.2 **SC 1.4.6 Contrast (Enhanced)**: https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html | 7:1 for text (AAA). | Notation is read at a glance, often by children or at stand distance, so `score-foreground` holds 7:1 on `score`, `surface-card`, `background` and `highlight` (`contrast.notation`). |
+| WCAG 2.2 **SC 1.4.11 Non-text Contrast**: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html | UI component boundaries, states and meaningful graphics 3:1 against adjacent colours. | `border`, `ring`, `staff-line`, `cursor`, `correct`, `incorrect`, `listening`, piano keys and `chart-*` are gated at 3:1. |
+| WCAG 2.2 **SC 1.4.1 Use of Color**: https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html | Colour is never the only means of conveying information. | Right and wrong carry ✓ / ✗ marks and text; the highlighter always sits under an ink mark; listening carries an icon and a word. |
+| WCAG 2.2 **SC 2.5.8 Target Size (Minimum)**: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html | 24 × 24 CSS px floor. | No `button-min-target` (base, knobs, compact) below 24 px; compact's `control-size-sm` lands exactly on it. |
+| WCAG 2.2 **SC 2.5.5 Target Size (Enhanced)**: https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html | 44 × 44 CSS px (AAA). | The base `button-min-target` is 2.75rem (44 px); Junior and Stand go to 56 and 64 px. |
+| WCAG 2.2 **SC 2.4.13 Focus Appearance** (AAA): https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html | Indicator at least a 2 CSS px perimeter with 3:1 change of contrast. | `focus-ring-width` and `focus-ring-offset` tokens; `ring` gated at 3:1 on every surface and the reading plate. |
+| WCAG 2.2 **SC 2.4.11 Focus Not Obscured (Minimum)**: https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html | A focused component is not entirely hidden by author content. | The sticky answer tray and Try header must not cover focus; layer tokens order them. |
+| Machado, Oliveira & Fernandes (2009), **A Physiologically-based Model for Simulation of Color Vision Deficiency**: https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html | Published matrices simulate protan, deutan and tritan vision at chosen severities. | `correct` and `incorrect` were checked at full severity for all three; the CIELAB distance stays large in each (see `tokens/token-taxonomy.md`). |
+| Okabe & Ito, **Color Universal Design**: https://jfly.uni-koeln.de/color/ | A colour set distinguishable by common colour-vision types: blue, bluish green, vermilion, sky blue, reddish purple, orange, yellow. Avoid red/green pairs. | The state inks come from these families: blue-teal `correct`, vermilion `incorrect`, cyan `cursor`, reddish-purple (magenta) `listening`. |
+| **SMuFL** (Standard Music Font Layout): https://www.smufl.org/ | A standard glyph layout for music fonts; glyphs are designed on a staff-space grid (a staff is 4 staff spaces, the font's em). | `staff-space` is the notation scale; Bravura is set at 4 × `staff-space`, so the knobs resize the staff and its glyphs together. |
+| **Bravura** (Steinberg, SIL OFL 1.1): https://github.com/steinbergmedia/bravura | The SMuFL reference font, open licensed. | `font-music` is Bravura, self-hosted with `next/font/local`; worlds never override it. |
+| **Instrument Sans**, Google Fonts: https://fonts.google.com/specimen/Instrument+Sans | Variable grotesk (weight 400–700, width axis); the served font includes the `tnum` feature (checked from the Google Fonts CSS API on 2026-12-17). | `font-sans` and `font-display`; numerals use `font-variant-numeric: tabular-nums`. |
+| **IBM Plex Mono**, Google Fonts: https://fonts.google.com/specimen/IBM+Plex+Mono | Monospaced, so figures are tabular by construction. | `font-mono` for timings and device IDs. |
+| MDN **font-variant-numeric**: https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric | `tabular-nums` selects fixed-width figures when the font has them. | The numeral scale (`numeral-xl|lg|md`) is always set with `tabular-nums` so counts and grades do not jitter. |
+| Next.js **Font optimization** (`next/font`): https://nextjs.org/docs/app/api-reference/components/font | `next/font/google` and `next/font/local` self-host fonts and expose them as a CSS variable via `variable`. | `app/fonts.ts` provides `--font-instrument-sans`, `--font-ibm-plex-mono` and `--font-bravura`; tokens reference only those variables. |
+| Tailwind CSS **Theme variables**: https://tailwindcss.com/docs/theme | v4 theme variables in namespaces (`--color-*`, `--font-*`, `--text-*`, `--radius-*`, `--shadow-*`, `--spacing-*`, `--breakpoint-*`) generate utilities; `@theme inline` for variables that reference other variables. | `tailwind-theme.css` resets defaults and maps only semantic `--mn-*` roles, so only semantic utilities exist. |
+| Tailwind CSS **Dark mode**: https://tailwindcss.com/docs/dark-mode | Variants can key off a class or data attribute. | One selector contract: `html[data-theme="<theme>"]`, plus `[data-palette]` for world colour options and `[data-knob]` for size. |
+| Next.js **CSS**: https://nextjs.org/docs/app/getting-started/css | Global CSS imported at the root; ordering follows import order. | Token CSS, the bridge and component CSS import once in the root layout, in a fixed order. |
+| shadcn/ui **Theming**: https://ui.shadcn.com/docs/theming | Semantic pairs (`background`/`foreground`, `card`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`). | The base roles stay shadcn-compatible; Music Notes roles (`score`, `staff-line`, `cursor`, `highlight`, `correct`, `incorrect`, `listening`, `milestone`, piano keys) are added beside them. |
+| Style Dictionary: https://styledictionary.com/getting-started/installation/ | Transforms DTCG-shaped tokens into platform artifacts. | A later native export can read the same `tokens.json` without renaming. |
+
+## Decisions locked
+
+1. Three tiers: primitives (authoring only) → semantic roles (55, per the brief) → component tokens.
+2. Runtime theming by CSS custom properties under `html[data-theme]`; world options under `[data-palette]`; size under `[data-knob]`; teacher density under `[data-density="compact"]`; all on `<html>`.
+3. Themes are palettes only (Light, Dark). Junior and Stand are palette-independent size knobs; the validator requires their listed overrides to be larger than the base.
+4. Worlds override only type, shape and depth tokens, never `font-music`.
+5. Contrast is approved by pairs and boundaries, not single colours; ratios are truncated; notation holds 7:1.
+6. Raw values live only in `tokens/`; everything else uses `--mn-*` or semantic utilities.
+7. Reduced motion collapses every duration.

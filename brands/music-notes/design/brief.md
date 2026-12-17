@@ -61,23 +61,61 @@ Worlds keep the core's spacing, density, target sizes and motion. They change pa
 | `piano-roll` | Perforated player-piano paper: punched-hole note heads, roll-cut edges, the tracker bar as a rule. | Tapped rhythms punch holes into a scrolling roll, so timing is visible beside the written rhythm. |
 | `pop-up-score` (chosen) | A handmade pop-up music book, built with the `papercraft` skill: printed cardstock, thin cut edges, soft coloured shadows. Notation stays clean engraved Bravura; hand-inked jitter is for ornament only. | Each new Question's bar folds up from the page on a hinge (paper spring, ~10% overshoot, still by ~1 s; instant under reduced motion). |
 
-## Token contract (draft for Phase 3)
+## Token contract (Phase 3)
 
-Prefix `--mn-`. Theme selector `html[data-theme="<theme>"]`; knob `[data-knob="junior|stand"]`; world colour option `[data-palette="<id>"]` on the same element. Tiers and naming follow Splitbook's `tokens/token-taxonomy.md`, with `sb` replaced by `mn`.
+The prefix is `--mn-`. Theme selector `html[data-theme="<theme>"]` (the light block also matches `:root`); knob `[data-knob="junior|stand"]`; density `[data-density="compact"]`; world colour option `[data-palette="<id>"]`, all on `<html>`. Tiers, file layout and naming follow `brands/splitbook/design/tokens/token-taxonomy.md` with `sb` replaced by `mn`: DTCG `tokens/tokens.json` (primitive → semantic → component, every token with `$value`, `$type`, `$description`), generated `tokens/themes.css`, the `tokens/tailwind-theme.css` bridge, `tokens/token-taxonomy.md`.
 
-Colour roles: the Apollo base, status and utility roles, plus Music Notes roles:
+Themes: `music-notes-light` (default) and `music-notes-dark`. World: `music-notes-pop-up-score`.
+
+### Colour roles (55; every theme and world colour option defines all of them)
+
+- **Base (23):** `background`, `foreground`, `surface-card`, `surface-card-foreground`, `surface-panel`, `surface-panel-foreground`, `surface-shelf`, `surface-shelf-foreground`, `surface-tray`, `surface-tray-foreground`, `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `muted`, `muted-foreground`, `accent`, `accent-foreground`, `destructive`, `destructive-foreground`, `border`, `input`, `ring`.
+- **Status (6):** `success`, `success-foreground`, `warning`, `warning-foreground`, `info`, `info-foreground`.
+- **Music Notes (19):**
 
 | Role | Meaning |
 |---|---|
-| `notation`, `staff-line` | Engraved notes, clefs and signs; staff lines. Full contrast on every reading surface. |
-| `cursor` | The current note, bar or beat: where the learner is now. |
-| `highlight` | The teacher's marking: what to look at or fix. |
-| `correct`, `incorrect` | Per-note and per-Question results, always paired with a mark or text. `incorrect` is distinct from `destructive`. |
-| `listening` | Mic or MIDI is live and hearing input. |
-| `milestone` | Rare celebrations: grade up, level unlocked. |
-| `key-white`, `key-black` | On-screen piano keys, each with a `-foreground`. |
+| `score`, `score-foreground` | The reading plate notation sits on, and the notation ink (notes, clefs, signs, stems). |
+| `staff-line` | Staff and ledger lines. |
+| `cursor`, `cursor-foreground` | Cyan ink: where the learner is now (current note, bar, beat, Question). |
+| `highlight`, `highlight-foreground` | Yellow ink: the teacher's highlighter, a fill behind what to look at or fix. Never a line or the only signal; always paired with an ink mark. |
+| `correct`, `correct-foreground` | A right note or answer; always with a mark (✓ shape) or text. |
+| `incorrect`, `incorrect-foreground` | A wrong note or answer, distinct from `destructive`; always with a mark and the right answer. Never red-on-green pairing with `correct`. |
+| `listening`, `listening-foreground` | Mic or MIDI is live and hearing input. |
+| `milestone`, `milestone-foreground` | Rare celebrations only: grade up, level unlocked. |
+| `key-white`, `key-white-foreground`, `key-black`, `key-black-foreground` | On-screen piano keys and their labels. |
 
-Contrast gates follow Splitbook's: every `<role>`/`<role>-foreground` pair ≥ 4.5; `notation` on every reading surface ≥ 7; `staff-line`, `cursor`, `highlight`, `correct`, `incorrect` and `listening` as boundaries ≥ 3.
+- **Utility (7):** `shadow`, `scrim`, `chart-1` … `chart-5`.
+
+### Contrast gates (WCAG ratios, truncated, never rounded up)
+
+- **Text 4.5:1:** every `<role>`/`<role>-foreground` pair, `foreground` on `background` and `input`, `muted-foreground` on `background`, every surface and `muted`.
+- **Notation 7:1:** `score-foreground` on `score`, `surface-card`, `background` and `highlight`.
+- **Non-text 3:1:** `border` and `ring` against `background`, every surface, `score` and `input`; `staff-line` against `score` and `surface-card`; `cursor`, `correct`, `incorrect`, `listening` as boundaries against `surface-card` and `score`; `key-black` against `key-white`; `chart-1` … `chart-5` against `surface-card` and `surface-panel`.
+
+### Typography
+
+`display`, `heading-lg`, `heading-md`, `body-lg`, `body`, `body-sm`, `label`, `code`, and the tabular numeral scale `numeral-xl` (Try grade, big counts), `numeral-lg`, `numeral-md`. Faces: one crisp grotesk for UI (`font-sans`, `font-display` may share it), a mono for timings (`font-mono`), and Bravura for notation (`font-music`, self-hosted; worlds never override it).
+
+### Component tokens
+
+`button-min-target` (2.75rem, 44 CSS px), `control-size-sm`, `control-size-lg`, `focus-ring-width`, `focus-ring-offset`, `staff-space` (the gap between two staff lines: the staff size scale; a staff is 4 × `staff-space` tall), `keypad-key-size` (one answer key), `piano-key-width` (one white key; black keys derive from it), `tap-pad-size` (tap-the-rhythm target), `meter-height` (mic level / pitch meter), `progress-track-height`, `chart-height`, `icon-size`, `avatar-size-sm|md|lg`, `overlay-dialog-width`, `overlay-sheet-width`, `overlay-popover-width`, `overlay-tooltip-width`, `overlay-menu-width`, and motion contracts `press-scale`, `enter-scale`, `enter-offset`. Core motion is calm: no overshoot curve in the core.
+
+### Knobs (size only, palette-independent, work in every theme and world)
+
+- **Junior** (`[data-knob="junior"]`) must override, larger than the base: `button-min-target` (≥ 3.5rem, 56 CSS px), `keypad-key-size`, `piano-key-width`, `tap-pad-size`, `staff-space`, `density-inset`, `density-gap`, `type-body-size`, `type-heading-lg-size`.
+- **Stand** (`[data-knob="stand"]`, read at 60–90 cm) must override, larger than the base: `button-min-target` (≥ 3.5rem), `keypad-key-size`, `tap-pad-size`, `staff-space` (≥ 2 × base), `type-body-size`, `type-numeral-xl-size`, `type-numeral-lg-size`, `type-label-size`.
+- The validator enforces both lists. Each knob's `:root[data-knob]` selector outranks a world's theme block, so a world can't undo it.
+- **Compact** (`[data-density="compact"]`) belongs to teacher pages only and keeps `control-size-sm` ≥ 24 CSS px.
+- **Reduced motion:** `prefers-reduced-motion: reduce` collapses every motion duration to 1ms.
+
+### Worlds
+
+Same file contract and world-only rules as Splitbook's taxonomy ("Seeded worlds"): `tokens/worlds/<slug>.{json,css}`, exactly 4 colour options (theme block default + two alternatives + `original`), overrides limited to type, shape and depth (never `font-music`), every selector scoped to `html[data-theme="music-notes-<slug>"]`, keyframes prefixed `<slug>-`, no `infinite`, no `background-clip: text`, no `backdrop-filter`, and the intensity budget (identity / function / reading-and-writing). Notation and the reading plate stay a quiet, opaque, high-contrast plane in every world.
+
+### Component classes
+
+Every component class is `mn-<component>` with BEM-ish parts (`mn-keypad__key`, `mn-keypad--interval`), state on ARIA or `data-state` attributes, never colour alone.
 
 ## Domain widgets
 

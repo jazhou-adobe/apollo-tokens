@@ -1,0 +1,325 @@
+/*
+ * Music Notes runtime tokens (Engraver's Proof). Source of truth: tokens.json; validation/validate-design-system.mjs fails on drift.
+ * Theme contract: html[data-theme="<theme>"]; the light block also matches :root.
+ * Knob contract: :root[data-knob="junior|stand"], one at a time, in any theme or world.
+ * Density contract: [data-density="compact"] on teacher pages only.
+ * Raw visual values are allowed only in this token layer.
+ */
+
+/* Theme-independent tokens: primitives, type scale, density, elevation, layout, layers, component contracts. */
+:root {
+  --mn-space-1: 0.25rem;
+  --mn-space-2: 0.5rem;
+  --mn-space-3: 0.75rem;
+  --mn-space-4: 1rem;
+  --mn-space-5: 1.25rem;
+  --mn-space-6: 1.5rem;
+  --mn-space-8: 2rem;
+  --mn-space-10: 2.5rem;
+  --mn-space-12: 3rem;
+  --mn-space-16: 4rem;
+  --mn-radius-sm: 0.125rem;
+  --mn-radius-md: 0.25rem;
+  --mn-radius-lg: 0.5rem;
+  --mn-radius-pill: 999px;
+  --mn-border-width-thin: 1px;
+  --mn-border-width-thick: 2px;
+  --mn-border-width-heavy: 4px;
+  --mn-font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --mn-font-display: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
+  --mn-font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+  --mn-font-music: var(--font-bravura), 'Bravura', serif;
+  --mn-font-weight-regular: 400;
+  --mn-font-weight-bold: 600;
+  --mn-font-weight-heavy: 700;
+  --mn-motion-fast: 120ms;
+  --mn-motion-standard: 180ms;
+  --mn-motion-panel: 240ms;
+  --mn-motion-flash: 320ms;
+  --mn-motion-pulse: 1400ms;
+  --mn-motion-stagger: 40ms;
+  --mn-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --mn-easing-enter: cubic-bezier(0, 0, 0, 1);
+  --mn-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+  --mn-easing-linear: cubic-bezier(0, 0, 1, 1);
+  --mn-easing-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --mn-opacity-disabled: 0.55;
+  --mn-opacity-ghost: 0.5;
+  --mn-type-display-family: var(--mn-font-display);
+  --mn-type-display-size: 2.5rem;
+  --mn-type-display-line-height: 1.05;
+  --mn-type-display-weight: var(--mn-font-weight-heavy);
+  --mn-type-heading-lg-family: var(--mn-font-display);
+  --mn-type-heading-lg-size: 1.75rem;
+  --mn-type-heading-lg-line-height: 1.15;
+  --mn-type-heading-lg-weight: var(--mn-font-weight-bold);
+  --mn-type-heading-md-family: var(--mn-font-display);
+  --mn-type-heading-md-size: 1.25rem;
+  --mn-type-heading-md-line-height: 1.25;
+  --mn-type-heading-md-weight: var(--mn-font-weight-bold);
+  --mn-type-body-lg-family: var(--mn-font-sans);
+  --mn-type-body-lg-size: 1.125rem;
+  --mn-type-body-lg-line-height: 1.55;
+  --mn-type-body-lg-weight: var(--mn-font-weight-regular);
+  --mn-type-body-family: var(--mn-font-sans);
+  --mn-type-body-size: 1rem;
+  --mn-type-body-line-height: 1.5;
+  --mn-type-body-weight: var(--mn-font-weight-regular);
+  --mn-type-body-sm-family: var(--mn-font-sans);
+  --mn-type-body-sm-size: 0.875rem;
+  --mn-type-body-sm-line-height: 1.45;
+  --mn-type-body-sm-weight: var(--mn-font-weight-regular);
+  --mn-type-label-family: var(--mn-font-sans);
+  --mn-type-label-size: 0.875rem;
+  --mn-type-label-line-height: 1.3;
+  --mn-type-label-weight: var(--mn-font-weight-bold);
+  --mn-type-code-family: var(--mn-font-mono);
+  --mn-type-code-size: 0.875rem;
+  --mn-type-code-line-height: 1.45;
+  --mn-type-code-weight: var(--mn-font-weight-regular);
+  --mn-type-numeral-xl-family: var(--mn-font-display);
+  --mn-type-numeral-xl-size: 4.5rem;
+  --mn-type-numeral-xl-line-height: 1;
+  --mn-type-numeral-xl-weight: var(--mn-font-weight-heavy);
+  --mn-type-numeral-lg-family: var(--mn-font-display);
+  --mn-type-numeral-lg-size: 2.5rem;
+  --mn-type-numeral-lg-line-height: 1;
+  --mn-type-numeral-lg-weight: var(--mn-font-weight-heavy);
+  --mn-type-numeral-md-family: var(--mn-font-display);
+  --mn-type-numeral-md-size: 1.5rem;
+  --mn-type-numeral-md-line-height: 1.1;
+  --mn-type-numeral-md-weight: var(--mn-font-weight-bold);
+  --mn-density-inset: 1.25rem;
+  --mn-density-gap: 1rem;
+  --mn-density-control-padding-block: 0.625rem;
+  --mn-density-control-padding-inline: 1rem;
+  --mn-density-row-height: 3rem;
+  --mn-elevation-raised: 0 1px 2px 0 var(--mn-shadow);
+  --mn-elevation-overlay: 0 12px 32px -8px var(--mn-shadow);
+  --mn-layout-sidebar-width: 17rem;
+  --mn-layout-content-max: 76rem;
+  --mn-layout-measure: 40rem;
+  --mn-layout-try-max: 48rem;
+  --mn-layout-thumbnail-width: 80rem;
+  --mn-layout-thumbnail-height: 50rem;
+  --mn-layer-raised: 10;
+  --mn-layer-sticky: 20;
+  --mn-layer-dropdown: 30;
+  --mn-layer-overlay: 40;
+  --mn-layer-popover: 50;
+  --mn-layer-toast: 60;
+  --mn-layer-tooltip: 70;
+  --mn-layer-skip-link: 80;
+  --mn-button-min-target: 2.75rem;
+  --mn-control-size-sm: calc(var(--mn-button-min-target) * 0.75);
+  --mn-control-size-lg: calc(var(--mn-button-min-target) * 1.25);
+  --mn-focus-ring-width: 3px;
+  --mn-focus-ring-offset: 2px;
+  --mn-staff-space: 0.75rem;
+  --mn-keypad-key-size: 3.5rem;
+  --mn-piano-key-width: 2.75rem;
+  --mn-tap-pad-size: 8rem;
+  --mn-meter-height: 0.75rem;
+  --mn-progress-track-height: 0.5rem;
+  --mn-chart-height: 12rem;
+  --mn-icon-size: 1.25em;
+  --mn-avatar-size-sm: 2rem;
+  --mn-avatar-size-md: 2.75rem;
+  --mn-avatar-size-lg: 4rem;
+  --mn-overlay-dialog-width: 30rem;
+  --mn-overlay-sheet-width: 26rem;
+  --mn-overlay-popover-width: 20rem;
+  --mn-overlay-tooltip-width: 16rem;
+  --mn-overlay-menu-width: 15rem;
+  --mn-press-scale: 0.97;
+  --mn-enter-scale: 0.97;
+  --mn-enter-offset: var(--mn-space-2);
+}
+
+/* Engraver's Proof, Light (default): key black, cyan cursor and yellow highlighter on warm off-white proof stock. */
+:root,
+html[data-theme="music-notes-light"] {
+  color-scheme: light;
+  --mn-background: #f4f0e6;
+  --mn-foreground: #16161a;
+  --mn-surface-card: #fbf9f3;
+  --mn-surface-card-foreground: #16161a;
+  --mn-surface-panel: #ebe6da;
+  --mn-surface-panel-foreground: #16161a;
+  --mn-surface-shelf: #e4e3dc;
+  --mn-surface-shelf-foreground: #16161a;
+  --mn-surface-tray: #f8f5ee;
+  --mn-surface-tray-foreground: #16161a;
+  --mn-primary: #16161a;
+  --mn-primary-foreground: #fbf9f3;
+  --mn-secondary: #fbf9f3;
+  --mn-secondary-foreground: #16161a;
+  --mn-muted: #ebe7dd;
+  --mn-muted-foreground: #4f4c46;
+  --mn-accent: #dceef2;
+  --mn-accent-foreground: #16161a;
+  --mn-destructive: #a01c2c;
+  --mn-destructive-foreground: #ffffff;
+  --mn-border: #77736b;
+  --mn-input: #fffdf8;
+  --mn-ring: #16161a;
+  --mn-success: #0a5560;
+  --mn-success-foreground: #ffffff;
+  --mn-warning: #f5dc5a;
+  --mn-warning-foreground: #16161a;
+  --mn-info: #2a4a6e;
+  --mn-info-foreground: #ffffff;
+  --mn-score: #fffdf8;
+  --mn-score-foreground: #111114;
+  --mn-staff-line: #55534e;
+  --mn-cursor: #00799a;
+  --mn-cursor-foreground: #ffffff;
+  --mn-highlight: #f8e36a;
+  --mn-highlight-foreground: #16161a;
+  --mn-correct: #0a5560;
+  --mn-correct-foreground: #ffffff;
+  --mn-incorrect: #b13d0e;
+  --mn-incorrect-foreground: #ffffff;
+  --mn-listening: #b5308a;
+  --mn-listening-foreground: #ffffff;
+  --mn-milestone: #33409a;
+  --mn-milestone-foreground: #ffffff;
+  --mn-key-white: #fffdf8;
+  --mn-key-white-foreground: #16161a;
+  --mn-key-black: #16161a;
+  --mn-key-black-foreground: #f4f0e6;
+  --mn-shadow: #16161a2b;
+  --mn-scrim: #16161aa6;
+  --mn-chart-1: #00799a;
+  --mn-chart-2: #b13d0e;
+  --mn-chart-3: #33409a;
+  --mn-chart-4: #b5308a;
+  --mn-chart-5: #7a5a00;
+}
+
+/* Engraver's Proof, Dark: the proof on a light table at night. Deep stock, light ink; cyan and yellow keep their jobs. */
+html[data-theme="music-notes-dark"] {
+  color-scheme: dark;
+  --mn-background: #111317;
+  --mn-foreground: #ece7da;
+  --mn-surface-card: #191c21;
+  --mn-surface-card-foreground: #ece7da;
+  --mn-surface-panel: #20242a;
+  --mn-surface-panel-foreground: #ece7da;
+  --mn-surface-shelf: #252a31;
+  --mn-surface-shelf-foreground: #ece7da;
+  --mn-surface-tray: #15171b;
+  --mn-surface-tray-foreground: #ece7da;
+  --mn-primary: #ece7da;
+  --mn-primary-foreground: #111317;
+  --mn-secondary: #20242a;
+  --mn-secondary-foreground: #ece7da;
+  --mn-muted: #20242a;
+  --mn-muted-foreground: #aaa69c;
+  --mn-accent: #16343d;
+  --mn-accent-foreground: #ece7da;
+  --mn-destructive: #ff8a9e;
+  --mn-destructive-foreground: #111317;
+  --mn-border: #7c8088;
+  --mn-input: #15171b;
+  --mn-ring: #ece7da;
+  --mn-success: #8fe0c4;
+  --mn-success-foreground: #111317;
+  --mn-warning: #f3d55a;
+  --mn-warning-foreground: #111317;
+  --mn-info: #9dbbe0;
+  --mn-info-foreground: #111317;
+  --mn-score: #14161a;
+  --mn-score-foreground: #f1ece0;
+  --mn-staff-line: #8d8b85;
+  --mn-cursor: #3cbfe8;
+  --mn-cursor-foreground: #0b1216;
+  --mn-highlight: #4d3d00;
+  --mn-highlight-foreground: #f1ece0;
+  --mn-correct: #8fe0c4;
+  --mn-correct-foreground: #111317;
+  --mn-incorrect: #ff9a63;
+  --mn-incorrect-foreground: #111317;
+  --mn-listening: #dc72c0;
+  --mn-listening-foreground: #111317;
+  --mn-milestone: #a6b0ff;
+  --mn-milestone-foreground: #111317;
+  --mn-key-white: #ece7da;
+  --mn-key-white-foreground: #16161a;
+  --mn-key-black: #0b0c0e;
+  --mn-key-black-foreground: #ece7da;
+  --mn-shadow: #00000066;
+  --mn-scrim: #000000b3;
+  --mn-chart-1: #3cbfe8;
+  --mn-chart-2: #ff9a63;
+  --mn-chart-3: #a6b0ff;
+  --mn-chart-4: #dc72c0;
+  --mn-chart-5: #d8b64a;
+}
+
+/* Teacher-page density. Still above the 24 CSS px target floor; never used in a Try. */
+[data-density="compact"] {
+  --mn-density-inset: 0.75rem;
+  --mn-density-gap: 0.5rem;
+  --mn-density-control-padding-block: 0.375rem;
+  --mn-density-control-padding-inline: 0.75rem;
+  --mn-density-row-height: 2.25rem;
+  --mn-button-min-target: 2rem;
+  /* Redeclared so the calc resolves against this scope's target; a root-level calc inherits the root's result. */
+  --mn-control-size-sm: calc(var(--mn-button-min-target) * 0.75);
+  --mn-control-size-lg: calc(var(--mn-button-min-target) * 1.25);
+  --mn-type-body-size: 0.875rem;
+  --mn-type-body-line-height: 1.45;
+}
+
+/* Junior size knob: younger learners. Larger targets, keys, staff and type in any theme or world. The :root form outranks
+   a world's theme block, so a world cannot undo it. */
+:root[data-knob="junior"],
+[data-knob="junior"] {
+  --mn-button-min-target: 3.5rem;
+  /* Redeclared so the calc resolves against this scope's target; a root-level calc inherits the root's result. */
+  --mn-control-size-sm: calc(var(--mn-button-min-target) * 0.75);
+  --mn-control-size-lg: calc(var(--mn-button-min-target) * 1.25);
+  --mn-keypad-key-size: 4.5rem;
+  --mn-piano-key-width: 3.5rem;
+  --mn-tap-pad-size: 10rem;
+  --mn-staff-space: 1rem;
+  --mn-density-inset: 1.75rem;
+  --mn-density-gap: 1.25rem;
+  --mn-density-row-height: 3.5rem;
+  --mn-type-body-size: 1.125rem;
+  --mn-type-heading-lg-size: 2rem;
+}
+
+/* Stand size knob: read on a music stand at 60–90 cm. Larger staff, numerals, labels and targets in any theme or world.
+   The :root form outranks a world's theme block, so a world cannot undo it. */
+:root[data-knob="stand"],
+[data-knob="stand"] {
+  --mn-button-min-target: 4rem;
+  /* Redeclared so the calc resolves against this scope's target; a root-level calc inherits the root's result. */
+  --mn-control-size-sm: calc(var(--mn-button-min-target) * 0.75);
+  --mn-control-size-lg: calc(var(--mn-button-min-target) * 1.25);
+  --mn-keypad-key-size: 5rem;
+  --mn-tap-pad-size: 12rem;
+  --mn-staff-space: 1.5rem;
+  --mn-density-inset: 1.5rem;
+  --mn-density-gap: 1.25rem;
+  --mn-density-row-height: 3.75rem;
+  --mn-type-body-size: 1.25rem;
+  --mn-type-label-size: 1.125rem;
+  --mn-type-numeral-xl-size: 7rem;
+  --mn-type-numeral-lg-size: 3.5rem;
+  --mn-type-numeral-md-size: 2rem;
+}
+
+/* Reduced motion: every duration collapses, so state changes stay instant and visible without movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mn-motion-fast: 1ms;
+    --mn-motion-standard: 1ms;
+    --mn-motion-panel: 1ms;
+    --mn-motion-flash: 1ms;
+    --mn-motion-pulse: 1ms;
+    --mn-motion-stagger: 1ms;
+  }
+}

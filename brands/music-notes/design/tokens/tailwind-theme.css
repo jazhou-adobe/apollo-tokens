@@ -1,0 +1,120 @@
+/*
+ * Tailwind v4 bridge for Music Notes tokens. Import after tailwindcss and tokens/themes.css.
+ * Default palettes, radii, shadows, type sizes, and breakpoints are reset so only semantic Music Notes utilities exist
+ * (bg-surface-card, text-muted-foreground, border-border, bg-cursor, bg-highlight, text-score-foreground, rounded-md,
+ * shadow-raised, text-body, text-numeral-xl, font-music, md:grid-cols-2, gap-4 on the --mn-space-1 rail). Tailwind v3 apps
+ * map the same --mn-* variables in tailwind.config theme.extend.
+ */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-*: initial;
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+@theme inline {
+  --spacing: var(--mn-space-1);
+  --font-sans: var(--mn-font-sans);
+  --font-display: var(--mn-font-display);
+  --font-mono: var(--mn-font-mono);
+  --font-music: var(--mn-font-music);
+  --color-background: var(--mn-background);
+  --color-foreground: var(--mn-foreground);
+  --color-surface-card: var(--mn-surface-card);
+  --color-surface-card-foreground: var(--mn-surface-card-foreground);
+  --color-surface-panel: var(--mn-surface-panel);
+  --color-surface-panel-foreground: var(--mn-surface-panel-foreground);
+  --color-surface-shelf: var(--mn-surface-shelf);
+  --color-surface-shelf-foreground: var(--mn-surface-shelf-foreground);
+  --color-surface-tray: var(--mn-surface-tray);
+  --color-surface-tray-foreground: var(--mn-surface-tray-foreground);
+  --color-primary: var(--mn-primary);
+  --color-primary-foreground: var(--mn-primary-foreground);
+  --color-secondary: var(--mn-secondary);
+  --color-secondary-foreground: var(--mn-secondary-foreground);
+  --color-muted: var(--mn-muted);
+  --color-muted-foreground: var(--mn-muted-foreground);
+  --color-accent: var(--mn-accent);
+  --color-accent-foreground: var(--mn-accent-foreground);
+  --color-destructive: var(--mn-destructive);
+  --color-destructive-foreground: var(--mn-destructive-foreground);
+  --color-border: var(--mn-border);
+  --color-input: var(--mn-input);
+  --color-ring: var(--mn-ring);
+  --color-success: var(--mn-success);
+  --color-success-foreground: var(--mn-success-foreground);
+  --color-warning: var(--mn-warning);
+  --color-warning-foreground: var(--mn-warning-foreground);
+  --color-info: var(--mn-info);
+  --color-info-foreground: var(--mn-info-foreground);
+  --color-score: var(--mn-score);
+  --color-score-foreground: var(--mn-score-foreground);
+  --color-staff-line: var(--mn-staff-line);
+  --color-cursor: var(--mn-cursor);
+  --color-cursor-foreground: var(--mn-cursor-foreground);
+  --color-highlight: var(--mn-highlight);
+  --color-highlight-foreground: var(--mn-highlight-foreground);
+  --color-correct: var(--mn-correct);
+  --color-correct-foreground: var(--mn-correct-foreground);
+  --color-incorrect: var(--mn-incorrect);
+  --color-incorrect-foreground: var(--mn-incorrect-foreground);
+  --color-listening: var(--mn-listening);
+  --color-listening-foreground: var(--mn-listening-foreground);
+  --color-milestone: var(--mn-milestone);
+  --color-milestone-foreground: var(--mn-milestone-foreground);
+  --color-key-white: var(--mn-key-white);
+  --color-key-white-foreground: var(--mn-key-white-foreground);
+  --color-key-black: var(--mn-key-black);
+  --color-key-black-foreground: var(--mn-key-black-foreground);
+  --color-shadow: var(--mn-shadow);
+  --color-scrim: var(--mn-scrim);
+  --color-chart-1: var(--mn-chart-1);
+  --color-chart-2: var(--mn-chart-2);
+  --color-chart-3: var(--mn-chart-3);
+  --color-chart-4: var(--mn-chart-4);
+  --color-chart-5: var(--mn-chart-5);
+  --radius-sm: var(--mn-radius-sm);
+  --radius-md: var(--mn-radius-md);
+  --radius-lg: var(--mn-radius-lg);
+  --radius-pill: var(--mn-radius-pill);
+  --shadow-raised: var(--mn-elevation-raised);
+  --shadow-overlay: var(--mn-elevation-overlay);
+  --text-display: var(--mn-type-display-size);
+  --text-display--line-height: var(--mn-type-display-line-height);
+  --text-display--font-weight: var(--mn-type-display-weight);
+  --text-heading-lg: var(--mn-type-heading-lg-size);
+  --text-heading-lg--line-height: var(--mn-type-heading-lg-line-height);
+  --text-heading-lg--font-weight: var(--mn-type-heading-lg-weight);
+  --text-heading-md: var(--mn-type-heading-md-size);
+  --text-heading-md--line-height: var(--mn-type-heading-md-line-height);
+  --text-heading-md--font-weight: var(--mn-type-heading-md-weight);
+  --text-body-lg: var(--mn-type-body-lg-size);
+  --text-body-lg--line-height: var(--mn-type-body-lg-line-height);
+  --text-body-lg--font-weight: var(--mn-type-body-lg-weight);
+  --text-body: var(--mn-type-body-size);
+  --text-body--line-height: var(--mn-type-body-line-height);
+  --text-body--font-weight: var(--mn-type-body-weight);
+  --text-body-sm: var(--mn-type-body-sm-size);
+  --text-body-sm--line-height: var(--mn-type-body-sm-line-height);
+  --text-body-sm--font-weight: var(--mn-type-body-sm-weight);
+  --text-label: var(--mn-type-label-size);
+  --text-label--line-height: var(--mn-type-label-line-height);
+  --text-label--font-weight: var(--mn-type-label-weight);
+  --text-code: var(--mn-type-code-size);
+  --text-code--line-height: var(--mn-type-code-line-height);
+  --text-code--font-weight: var(--mn-type-code-weight);
+  --text-numeral-xl: var(--mn-type-numeral-xl-size);
+  --text-numeral-xl--line-height: var(--mn-type-numeral-xl-line-height);
+  --text-numeral-xl--font-weight: var(--mn-type-numeral-xl-weight);
+  --text-numeral-lg: var(--mn-type-numeral-lg-size);
+  --text-numeral-lg--line-height: var(--mn-type-numeral-lg-line-height);
+  --text-numeral-lg--font-weight: var(--mn-type-numeral-lg-weight);
+  --text-numeral-md: var(--mn-type-numeral-md-size);
+  --text-numeral-md--line-height: var(--mn-type-numeral-md-line-height);
+  --text-numeral-md--font-weight: var(--mn-type-numeral-md-weight);
+}
