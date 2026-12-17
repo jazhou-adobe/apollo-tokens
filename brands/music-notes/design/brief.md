@@ -14,7 +14,7 @@ This file is the Phase 1 record for `build-brand-design-system`. It holds the ow
 |---|---|
 | Brand | **Music Notes**. A family of apps that help instrument learners master music theory and sight reading. |
 | Repo | `brands/music-notes/design` in `apollo-tokens`, registered in `preview-hub/brands.json`. Branch `feat/music-notes-design-system`. |
-| Scope this run | Phases 1–2: frame, seeded brainstorm, quick world previews, owner picks. Tokens, themes, preview app and validator come in the next run. |
+| Scope | Phases 1–2 first (frame, seeded brainstorm, quick world previews, owner picks; done 2026-12-17). Then, on the owner's go-ahead, Phase 3 (tokens, themes, the Pop-up Score world, foundations, preview app, validator) followed straight away by the Phase 4 design review. |
 | Stack | Apollo standard. DTCG `tokens.json` → `--mn-*` CSS variables plus a Tailwind 4 `@theme` bridge. Next.js 16 / React 19 preview on port **3400**, basePath `/music-notes`. |
 | Audiences | Children 7–12 starting an instrument; teen exam students (AMEB, ABRSM, Trinity grades); adult learners and returners; instrument teachers. |
 | Core themes | `music-notes-light` (default) and `music-notes-dark`. No high-contrast theme. |
@@ -25,7 +25,7 @@ This file is the Phase 1 record for `build-brand-design-system`. It holds the ow
 | Notation font | Bravura (SMuFL, SIL OFL 1.1). Worlds may not swap it. |
 | Core direction | **Engraver's Proof** (chosen 2026-12-17), below. |
 | Chosen world | After seeing the three quick previews (design review `dr_8zd4ag705hz4`, approved 2026-12-17), the owner picked **Pop-up Score** (`music-notes-pop-up-score`) as the one world to build in Phase 3, with its 4 colour options: Recital programme (recommended), Night practice, Conservatoire, `original`. Enharmonic and Piano Roll moved to `archive/worlds/` (preview only, not built). |
-| World candidates | **2** previewed (the owner's choice), picked from a broad seeded list: **Enharmonic** and **Piano Roll**, plus **Pop-up Score** (`pop-up-score`), added by the owner on 2026-12-17: a handmade pop-up music book built with the `papercraft` skill (`.skills/papercraft`, xikhar/papercraft v0.8.0, MIT, installed in this repo only). Its signature: each new Question's bar folds up from the page on a hinge. |
+| World candidates | **2** previewed (the owner's choice), picked from a broad seeded list: **Enharmonic** and **Piano Roll**, plus **Pop-up Score** (`pop-up-score`), added by the owner on 2026-12-17: a handmade pop-up music book built with the `papercraft` skill (`.skills/papercraft`, xikhar/papercraft v0.8.0, MIT, installed in this repo only, without its gallery media). Its signature: each new Question's bar folds up from the page on a hinge. |
 
 ## Brand constraints
 
