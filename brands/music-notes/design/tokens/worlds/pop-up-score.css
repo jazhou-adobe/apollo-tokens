@@ -1,0 +1,519 @@
+/*
+ * Seeded world: Pop-up Score (music-notes-pop-up-score). Definition and documentation: pop-up-score.json.
+ * A handmade pop-up music book (papercraft skill, web UI path): printed cardstock, thin dark cut edges with a lit-side
+ * highlight on the upper-left, a visible card thickness and two soft shadows tinted by the page, never grey.
+ * Signature: each new Question's staff plate folds up from the page on a hinge (paper spring, about 10% overshoot,
+ * still by about 1 s); nothing moves under reduced motion.
+ * Colour options: Recital programme (default, recommended), Night practice, Conservatoire, and original.
+ *
+ * World helpers (--pop-up-score-*), recoloured by every palette block:
+ *   edge (card thickness, a darker copy of the card), cut (the printed cut line), lit (the lit-side highlight inside the
+ *   cut), contact / cast / press (the tight, wide and pressed shadows in the page's own shadow tint), ornament (register
+ *   marks), fibre (one quiet fibre tile, 3-5 % value swing).
+ * Composites, set once in the theme block: lift (the full card stack for identity pieces), pressed (a card pressed
+ * into the page by its thickness), quiet (the cut highlight only), paper-up (the paper-spring easing, 12.4 % overshoot
+ * with a quiver, sampled from the papercraft FlapSpring into linear()).
+ *
+ * Intensity budget. Identity (page edges, trainer tiles, milestones, the Question's page and its signature) carries the
+ * fibre and the full card stack. Function (buttons, chips, keys, the piano, inputs, menus, dialogs, navigation) keeps
+ * the cut, the thickness and a short shadow, no fibre. Reading and writing (every staff and reading plate, prose,
+ * explanations, form fields, numerals being read) stays a quiet opaque plane: no fibre and no shadow behind notation
+ * or text.
+ */
+
+/* Recital programme: manuscript cream page, concert-programme card, engraving ink, felt-hammer claret keys, programme-green cursor, brass highlighter. */
+html[data-theme="music-notes-pop-up-score"] {
+  color-scheme: light;
+  --mn-background: #e9dfc9;
+  --mn-foreground: #2a1d19;
+  --mn-surface-card: #f2ead8;
+  --mn-surface-card-foreground: #2a1d19;
+  --mn-surface-panel: #ece2cd;
+  --mn-surface-panel-foreground: #2a1d19;
+  --mn-surface-shelf: #dfd2b7;
+  --mn-surface-shelf-foreground: #2a1d19;
+  --mn-surface-tray: #f5eee0;
+  --mn-surface-tray-foreground: #2a1d19;
+  --mn-primary: #7b2c33;
+  --mn-primary-foreground: #f8f1e3;
+  --mn-secondary: #f2ead8;
+  --mn-secondary-foreground: #2a1d19;
+  --mn-muted: #e3d8c1;
+  --mn-muted-foreground: #5c4639;
+  --mn-accent: #dbe4d6;
+  --mn-accent-foreground: #2a1d19;
+  --mn-destructive: #9c2418;
+  --mn-destructive-foreground: #f8f1e3;
+  --mn-border: #7f6857;
+  --mn-input: #f8f2e6;
+  --mn-ring: #2a1d19;
+  --mn-success: #2f6a45;
+  --mn-success-foreground: #f8f1e3;
+  --mn-warning: #e5bf62;
+  --mn-warning-foreground: #2a1d19;
+  --mn-info: #2e4d6b;
+  --mn-info-foreground: #f8f1e3;
+  --mn-score: #f9f4e9;
+  --mn-score-foreground: #2a1d19;
+  --mn-staff-line: #5c4639;
+  --mn-cursor: #2f5b4e;
+  --mn-cursor-foreground: #f8f1e3;
+  --mn-highlight: #f0d98f;
+  --mn-highlight-foreground: #2a1d19;
+  --mn-correct: #2f6a45;
+  --mn-correct-foreground: #f8f1e3;
+  --mn-incorrect: #8a3b1c;
+  --mn-incorrect-foreground: #f8f1e3;
+  --mn-listening: #1f6670;
+  --mn-listening-foreground: #f8f1e3;
+  --mn-milestone: #7f5c14;
+  --mn-milestone-foreground: #f8f1e3;
+  --mn-key-white: #f6efdf;
+  --mn-key-white-foreground: #2a1d19;
+  --mn-key-black: #2a1d19;
+  --mn-key-black-foreground: #f2ead8;
+  --mn-shadow: #522e2240;
+  --mn-scrim: #2a1d19a6;
+  --mn-chart-1: #2f5b4e;
+  --mn-chart-2: #8a3b1c;
+  --mn-chart-3: #2e4d6b;
+  --mn-chart-4: #6b3a63;
+  --mn-chart-5: #7f5c14;
+  --mn-font-sans: var(--font-alegreya), Georgia, 'Times New Roman', serif;
+  --mn-font-display: var(--font-alegreya), Georgia, 'Times New Roman', serif;
+  --mn-font-weight-bold: 700;
+  --mn-font-weight-heavy: 800;
+  --mn-type-display-size: 2.75rem;
+  --mn-type-heading-lg-size: 1.875rem;
+  --mn-type-heading-md-size: 1.375rem;
+  --mn-type-body-lg-size: 1.1875rem;
+  --mn-type-body-sm-size: 0.9375rem;
+  --mn-type-label-size: 0.9375rem;
+  --mn-radius-sm: 0.1875rem;
+  --mn-radius-md: 0.3125rem;
+  --mn-radius-lg: 0.4375rem;
+  --mn-elevation-raised: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 1px 2px 0 0 var(--pop-up-score-edge), 2px 3px 2px 0 var(--pop-up-score-contact), 5px 7px 10px 0 var(--pop-up-score-cast);
+  --mn-elevation-overlay: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 2px 3px 0 0 var(--pop-up-score-edge), 4px 6px 4px 0 var(--pop-up-score-contact), 16px 24px 36px 0 var(--pop-up-score-cast);
+  --pop-up-score-lift: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 2px 3px 0 0 var(--pop-up-score-edge), 3px 4px 3px 0 var(--pop-up-score-contact), 10px 14px 22px 0 var(--pop-up-score-cast);
+  --pop-up-score-pressed: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 1px 0 var(--pop-up-score-press);
+  --pop-up-score-quiet: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-edge);
+  --pop-up-score-paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971, 0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011, 1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+  --pop-up-score-edge: #cdbb98;
+  --pop-up-score-cut: #4e3226;
+  --pop-up-score-lit: #fbf5e8d9;
+  --pop-up-score-contact: #522e226b;
+  --pop-up-score-cast: #522e223d;
+  --pop-up-score-press: #522e2273;
+  --pop-up-score-ornament: #8a5f1c;
+  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* Night practice: the same book read by a lamp at night. Deep ink-blue page, cream ink, rose-clay keys, sage cursor and a deep amber highlighter under light notation; shadows go navy. */
+html[data-theme="music-notes-pop-up-score"][data-palette="night"] {
+  color-scheme: dark;
+  --mn-background: #24222e;
+  --mn-foreground: #f0e6d0;
+  --mn-surface-card: #2e2b39;
+  --mn-surface-card-foreground: #f0e6d0;
+  --mn-surface-panel: #2a2734;
+  --mn-surface-panel-foreground: #f0e6d0;
+  --mn-surface-shelf: #34313f;
+  --mn-surface-shelf-foreground: #f0e6d0;
+  --mn-surface-tray: #1f1d28;
+  --mn-surface-tray-foreground: #f0e6d0;
+  --mn-primary: #d9a08c;
+  --mn-primary-foreground: #22161a;
+  --mn-secondary: #2e2b39;
+  --mn-secondary-foreground: #f0e6d0;
+  --mn-muted: #2f2c3a;
+  --mn-muted-foreground: #c4b8a4;
+  --mn-accent: #2c4540;
+  --mn-accent-foreground: #f0e6d0;
+  --mn-destructive: #f0968c;
+  --mn-destructive-foreground: #22161a;
+  --mn-border: #8c8498;
+  --mn-input: #1c1a24;
+  --mn-ring: #f0e6d0;
+  --mn-success: #8fcb9b;
+  --mn-success-foreground: #1a1a22;
+  --mn-warning: #e0b866;
+  --mn-warning-foreground: #22161a;
+  --mn-info: #9cb8dc;
+  --mn-info-foreground: #1a1a22;
+  --mn-score: #1c1b24;
+  --mn-score-foreground: #f0e6d0;
+  --mn-staff-line: #b3a993;
+  --mn-cursor: #8dc2b4;
+  --mn-cursor-foreground: #1a1a22;
+  --mn-highlight: #4f3c12;
+  --mn-highlight-foreground: #f0e6d0;
+  --mn-correct: #8fcb9b;
+  --mn-correct-foreground: #1a1a22;
+  --mn-incorrect: #e8a283;
+  --mn-incorrect-foreground: #22161a;
+  --mn-listening: #7fc4d6;
+  --mn-listening-foreground: #1a1a22;
+  --mn-milestone: #e0b866;
+  --mn-milestone-foreground: #22161a;
+  --mn-key-white: #e8ddc6;
+  --mn-key-white-foreground: #24222e;
+  --mn-key-black: #14131b;
+  --mn-key-black-foreground: #e8ddc6;
+  --mn-shadow: #06081a73;
+  --mn-scrim: #06081abf;
+  --mn-chart-1: #8dc2b4;
+  --mn-chart-2: #e8a283;
+  --mn-chart-3: #9cb8dc;
+  --mn-chart-4: #c4a8e0;
+  --mn-chart-5: #e0b866;
+  --pop-up-score-edge: #18161f;
+  --pop-up-score-cut: #0c0b12;
+  --pop-up-score-lit: #8c849c;
+  --pop-up-score-contact: #06081a6b;
+  --pop-up-score-cast: #06081a3d;
+  --pop-up-score-press: #06081a73;
+  --pop-up-score-ornament: #e0b866;
+  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .02 0 0 0 0 .06 .5 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* Conservatoire: cool grey-green score paper, navy ink, conservatoire-blue keys, teal cursor, ochre highlighter; shadows slate. */
+html[data-theme="music-notes-pop-up-score"][data-palette="conservatoire"] {
+  color-scheme: light;
+  --mn-background: #dfe3dc;
+  --mn-foreground: #1a2130;
+  --mn-surface-card: #e9ebe3;
+  --mn-surface-card-foreground: #1a2130;
+  --mn-surface-panel: #e4e7df;
+  --mn-surface-panel-foreground: #1a2130;
+  --mn-surface-shelf: #d5dad2;
+  --mn-surface-shelf-foreground: #1a2130;
+  --mn-surface-tray: #eef0e9;
+  --mn-surface-tray-foreground: #1a2130;
+  --mn-primary: #2c4a73;
+  --mn-primary-foreground: #f2f3ed;
+  --mn-secondary: #e9ebe3;
+  --mn-secondary-foreground: #1a2130;
+  --mn-muted: #d9ddd4;
+  --mn-muted-foreground: #465063;
+  --mn-accent: #d3e2df;
+  --mn-accent-foreground: #1a2130;
+  --mn-destructive: #a32a22;
+  --mn-destructive-foreground: #f2f3ed;
+  --mn-border: #6c7584;
+  --mn-input: #f3f4ee;
+  --mn-ring: #1a2130;
+  --mn-success: #2e6b47;
+  --mn-success-foreground: #f2f3ed;
+  --mn-warning: #e2bf62;
+  --mn-warning-foreground: #1a2130;
+  --mn-info: #2c4a73;
+  --mn-info-foreground: #f2f3ed;
+  --mn-score: #f4f5ef;
+  --mn-score-foreground: #1a2130;
+  --mn-staff-line: #465063;
+  --mn-cursor: #2c6a6e;
+  --mn-cursor-foreground: #f2f3ed;
+  --mn-highlight: #ecd690;
+  --mn-highlight-foreground: #1a2130;
+  --mn-correct: #2e6b47;
+  --mn-correct-foreground: #f2f3ed;
+  --mn-incorrect: #9a3f2a;
+  --mn-incorrect-foreground: #f2f3ed;
+  --mn-listening: #1e6478;
+  --mn-listening-foreground: #f2f3ed;
+  --mn-milestone: #8a5e14;
+  --mn-milestone-foreground: #f2f3ed;
+  --mn-key-white: #f0f1ea;
+  --mn-key-white-foreground: #1a2130;
+  --mn-key-black: #1a2130;
+  --mn-key-black-foreground: #e9ebe3;
+  --mn-shadow: #28344a40;
+  --mn-scrim: #1a2130a6;
+  --mn-chart-1: #2c6a6e;
+  --mn-chart-2: #9a3f2a;
+  --mn-chart-3: #2c4a73;
+  --mn-chart-4: #7a3e6a;
+  --mn-chart-5: #8a5e14;
+  --pop-up-score-edge: #b6bdb3;
+  --pop-up-score-cut: #2e3646;
+  --pop-up-score-lit: #f4f5efe6;
+  --pop-up-score-contact: #28344a6b;
+  --pop-up-score-cast: #28344a3d;
+  --pop-up-score-press: #28344a73;
+  --pop-up-score-ornament: #8a5e14;
+  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .2 0 0 0 0 .27 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* original: the world's first colours. Kraft manuscript card, umber ink, brick-red keys, moss cursor, a gold highlighter. */
+html[data-theme="music-notes-pop-up-score"][data-palette="original"] {
+  color-scheme: light;
+  --mn-background: #e6d5b2;
+  --mn-foreground: #33221a;
+  --mn-surface-card: #eee1c4;
+  --mn-surface-card-foreground: #33221a;
+  --mn-surface-panel: #e9dabb;
+  --mn-surface-panel-foreground: #33221a;
+  --mn-surface-shelf: #dccaa5;
+  --mn-surface-shelf-foreground: #33221a;
+  --mn-surface-tray: #f2e7d0;
+  --mn-surface-tray-foreground: #33221a;
+  --mn-primary: #8c3a22;
+  --mn-primary-foreground: #f7edd8;
+  --mn-secondary: #eee1c4;
+  --mn-secondary-foreground: #33221a;
+  --mn-muted: #e0cfad;
+  --mn-muted-foreground: #5a4234;
+  --mn-accent: #d9dfc6;
+  --mn-accent-foreground: #33221a;
+  --mn-destructive: #a02a1e;
+  --mn-destructive-foreground: #f7edd8;
+  --mn-border: #7c6450;
+  --mn-input: #f5ecd9;
+  --mn-ring: #33221a;
+  --mn-success: #36663c;
+  --mn-success-foreground: #f7edd8;
+  --mn-warning: #e2b75a;
+  --mn-warning-foreground: #33221a;
+  --mn-info: #2f4f68;
+  --mn-info-foreground: #f7edd8;
+  --mn-score: #f7efdf;
+  --mn-score-foreground: #33221a;
+  --mn-staff-line: #5a4234;
+  --mn-cursor: #3e5e3a;
+  --mn-cursor-foreground: #f7edd8;
+  --mn-highlight: #eed28a;
+  --mn-highlight-foreground: #33221a;
+  --mn-correct: #36663c;
+  --mn-correct-foreground: #f7edd8;
+  --mn-incorrect: #93401e;
+  --mn-incorrect-foreground: #f7edd8;
+  --mn-listening: #2a5f66;
+  --mn-listening-foreground: #f7edd8;
+  --mn-milestone: #7f5c14;
+  --mn-milestone-foreground: #f7edd8;
+  --mn-key-white: #f3e9d3;
+  --mn-key-white-foreground: #33221a;
+  --mn-key-black: #2a1c16;
+  --mn-key-black-foreground: #eee1c4;
+  --mn-shadow: #60341c40;
+  --mn-scrim: #33221aa6;
+  --mn-chart-1: #3e5e3a;
+  --mn-chart-2: #93401e;
+  --mn-chart-3: #2f4f68;
+  --mn-chart-4: #6e3a5c;
+  --mn-chart-5: #7f5c14;
+  --pop-up-score-edge: #c9b088;
+  --pop-up-score-cut: #5a3424;
+  --pop-up-score-lit: #faf1ddd9;
+  --pop-up-score-contact: #60341c6b;
+  --pop-up-score-cast: #60341c3d;
+  --pop-up-score-press: #60341c73;
+  --pop-up-score-ornament: #8f6a1c;
+  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* ---------- Skins: identity (page edges, trainer tiles, milestones) ---------- */
+
+/* The page edges are printed card: fibre on the chrome that frames the page, never behind prose or notation. */
+html[data-theme="music-notes-pop-up-score"] .mn-preview-sidebar,
+html[data-theme="music-notes-pop-up-score"] .mn-app-bar,
+html[data-theme="music-notes-pop-up-score"] .mn-try-bar,
+html[data-theme="music-notes-pop-up-score"] .mn-bottom-nav {
+  background-image: var(--pop-up-score-fibre);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-app-bar,
+html[data-theme="music-notes-pop-up-score"] .mn-try-bar {
+  box-shadow: 0 1px 0 0 var(--pop-up-score-edge), 0 3px 4px 0 var(--pop-up-score-cast);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-bottom-nav {
+  box-shadow: 0 -1px 0 0 var(--pop-up-score-edge), 0 -3px 4px 0 var(--pop-up-score-cast);
+}
+
+/* Trainer tiles and milestones are the book's illustrated cards: fibre and the full card stack. */
+html[data-theme="music-notes-pop-up-score"] .mn-trainer-tile,
+html[data-theme="music-notes-pop-up-score"] .mn-milestone {
+  background-image: var(--pop-up-score-fibre);
+  box-shadow: var(--pop-up-score-lift);
+}
+
+/* Crop marks belong to the proof; a pop-up book has none. Register marks stay as small brass ornaments. */
+html[data-theme="music-notes-pop-up-score"] .mn-crop-marks {
+  display: none;
+}
+html[data-theme="music-notes-pop-up-score"] .mn-register-mark {
+  color: var(--pop-up-score-ornament);
+}
+
+/* ---------- Skins: function (containers, controls, keys) ---------- */
+
+/* Cards and panels: cut card on the page, slightly uneven corners, a short shadow, no fibre (they hold reading text). */
+html[data-theme="music-notes-pop-up-score"] .mn-card,
+html[data-theme="music-notes-pop-up-score"] .mn-panel,
+html[data-theme="music-notes-pop-up-score"] .mn-feedback,
+html[data-theme="music-notes-pop-up-score"] .mn-alert,
+html[data-theme="music-notes-pop-up-score"] .mn-level-picker__option,
+html[data-theme="music-notes-pop-up-score"] .mn-midi-status:not([data-compact='true']),
+html[data-theme="music-notes-pop-up-score"] .mn-practice-week,
+html[data-theme="music-notes-pop-up-score"] .mn-permission-card,
+html[data-theme="music-notes-pop-up-score"] .mn-preview-frame {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
+  box-shadow: var(--mn-elevation-raised);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-dialog,
+html[data-theme="music-notes-pop-up-score"] .mn-menu,
+html[data-theme="music-notes-pop-up-score"] .mn-popover,
+html[data-theme="music-notes-pop-up-score"] .mn-toast {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-popover {
+  box-shadow: var(--mn-elevation-overlay);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-tooltip {
+  box-shadow: var(--mn-elevation-raised);
+}
+
+/* No pills: badges and status chips are small cut cards. Round marks (radios, avatars, meter needles) stay round. */
+html[data-theme="music-notes-pop-up-score"] .mn-badge,
+html[data-theme="music-notes-pop-up-score"] .mn-mic-chip,
+html[data-theme="music-notes-pop-up-score"] .mn-midi-status[data-compact='true'] {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-md);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-mic-chip,
+html[data-theme="music-notes-pop-up-score"] .mn-midi-status[data-compact='true'] {
+  box-shadow: var(--pop-up-score-quiet);
+}
+
+/* Buttons press like card: lifted a hair on hover, pressed onto the page by their own thickness. Ghost buttons stay ink. */
+html[data-theme="music-notes-pop-up-score"] .mn-button:not(.mn-button--ghost),
+html[data-theme="music-notes-pop-up-score"] .mn-chip,
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key,
+html[data-theme="music-notes-pop-up-score"] .mn-tap-pad__target,
+html[data-theme="music-notes-pop-up-score"] .mn-number-stepper__increment {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
+  box-shadow: var(--mn-elevation-raised);
+  transition:
+    transform var(--mn-motion-fast) var(--mn-easing-standard),
+    box-shadow var(--mn-motion-fast) var(--mn-easing-standard),
+    background-color var(--mn-motion-fast) var(--mn-easing-standard),
+    border-color var(--mn-motion-fast) var(--mn-easing-standard);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-button:not(.mn-button--ghost):hover:not([aria-disabled='true'], :disabled),
+html[data-theme="music-notes-pop-up-score"] .mn-chip:hover:not([aria-checked='true'], [aria-pressed='true']),
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key:hover:not([aria-disabled='true'], [aria-pressed='true'], [data-result]) {
+  transform: translateY(-1px);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-button:not(.mn-button--ghost):active:not([aria-disabled='true'], :disabled),
+html[data-theme="music-notes-pop-up-score"] .mn-button:not(.mn-button--ghost)[aria-pressed='true'],
+html[data-theme="music-notes-pop-up-score"] .mn-chip:active,
+html[data-theme="music-notes-pop-up-score"] .mn-chip[aria-checked='true'],
+html[data-theme="music-notes-pop-up-score"] .mn-chip[aria-pressed='true'],
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key:active:not([aria-disabled='true']),
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key[aria-pressed='true'],
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key[data-result='correct'],
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key[data-result='incorrect'],
+html[data-theme="music-notes-pop-up-score"] .mn-tap-pad__target:active,
+html[data-theme="music-notes-pop-up-score"] .mn-number-stepper__increment:active:not([aria-disabled='true']) {
+  transform: translate(1px, 2px);
+  box-shadow: var(--pop-up-score-pressed);
+}
+/* A key that can't be pressed now is a blind print: flat, its cut highlight only. */
+html[data-theme="music-notes-pop-up-score"] .mn-button:not(.mn-button--ghost):is([aria-disabled='true'], :disabled),
+html[data-theme="music-notes-pop-up-score"] .mn-keypad__key[aria-disabled='true']:not([data-result]) {
+  box-shadow: var(--pop-up-score-quiet);
+}
+
+/* Navigation: the current page is a card tab pulled out of the shelf. */
+html[data-theme="music-notes-pop-up-score"] .mn-side-nav__item[aria-current='page'] {
+  background-color: var(--mn-surface-card);
+  box-shadow: var(--mn-elevation-raised);
+}
+
+/* Fields are slots cut into the card: one shaded inner edge, the writing surface stays plain and opaque. */
+html[data-theme="music-notes-pop-up-score"] .mn-input,
+html[data-theme="music-notes-pop-up-score"] .mn-textarea,
+html[data-theme="music-notes-pop-up-score"] .mn-select {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-md);
+  box-shadow: inset 1px 1px 0 0 var(--pop-up-score-contact);
+}
+
+/* On-screen piano: printed card keys with a lit left edge and a thickness; a press sinks the key, never scales it. */
+html[data-theme="music-notes-pop-up-score"] .mn-piano__key {
+  box-shadow: inset 1px 0 0 0 var(--pop-up-score-lit), 1px 2px 0 0 var(--pop-up-score-edge), 2px 3px 2px 0 var(--pop-up-score-contact);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-piano__key--black {
+  box-shadow: 2px 3px 3px 0 var(--pop-up-score-press);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-piano:not([data-echo='true']) .mn-piano__key:active,
+html[data-theme="music-notes-pop-up-score"] .mn-piano__key[data-state='pressed'] {
+  transform: translateY(var(--mn-border-width-thick));
+  box-shadow: inset 1px 0 0 0 var(--pop-up-score-lit);
+}
+
+/* Try progress: done Questions are thin card tabs; the current one stands up with the plate. */
+html[data-theme="music-notes-pop-up-score"] .mn-try-progress__step {
+  border-radius: var(--mn-radius-sm);
+  box-shadow: 1px 1px 0 0 var(--pop-up-score-edge);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-try-progress__step[data-state='current'] {
+  box-shadow: var(--mn-elevation-raised);
+  transform-origin: 50% 100%;
+}
+
+/* Practice week: each practised day and today is a small card on the panel; rest days stay printed on it. */
+html[data-theme="music-notes-pop-up-score"] .mn-practice-week__day:not([data-state]),
+html[data-theme="music-notes-pop-up-score"] .mn-practice-week__day[aria-current='date'] {
+  background-color: var(--mn-surface-card);
+  box-shadow: var(--mn-elevation-raised);
+}
+
+/* Numerals in the book's italic figures (the Question count, stats); the grade letter stays upright. */
+html[data-theme="music-notes-pop-up-score"] .mn-numeral,
+html[data-theme="music-notes-pop-up-score"] .mn-try-progress__count [data-part='number'] {
+  font-style: italic;
+}
+
+/* ---------- Reading and writing: the Question's page and its plate ---------- */
+
+/* The Question's staff plate is a card glued to the page along a crease. The page around it carries the fibre and a
+   soft shade from the fold; the plate itself is the opaque score with its cut edge and two shadows outside it, never
+   fibre or shadow behind the notation. */
+html[data-theme="music-notes-pop-up-score"] .mn-question__plate {
+  padding: var(--mn-space-3) var(--mn-space-3) var(--mn-space-4);
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
+  background: var(--pop-up-score-fibre), var(--mn-muted);
+  box-shadow: inset 0 0 0 1px var(--pop-up-score-edge), inset 0 var(--mn-space-3) var(--mn-space-4) calc(var(--mn-space-3) * -1) var(--pop-up-score-cast);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-question__plate > .mn-staff {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) 0 0;
+  box-shadow:
+    inset 1px 1px 0 0 var(--pop-up-score-lit),
+    0 0 0 1px var(--pop-up-score-cut),
+    1px 1px 0 1px var(--pop-up-score-cut),
+    3px 4px 3px 0 var(--pop-up-score-contact),
+    10px 14px 22px 0 var(--pop-up-score-cast);
+}
+
+/* ---------- Signature: the bar folds up from the page ---------- */
+
+/* Each new Question mounts a new staff (Specimen keys it per Question), so the plate rises on its bottom hinge: a fast
+   rise, 12 % overshoot toward the reader, a small quiver, still by about 0.9 s. The current Try progress tab follows
+   80 ms later. Decorative only: the Question, its cursor and its answers are all there from the first frame, and with
+   reduced motion nothing moves. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="music-notes-pop-up-score"] .mn-question__plate > .mn-staff {
+    transform-origin: 50% 100%;
+    animation: pop-up-score-fold-up 1s var(--pop-up-score-paper-up) backwards;
+  }
+  html[data-theme="music-notes-pop-up-score"] .mn-try-progress__step[data-state='current'] {
+    animation: pop-up-score-fold-up 0.8s var(--pop-up-score-paper-up) 80ms backwards;
+  }
+}
+
+@keyframes pop-up-score-fold-up {
+  from {
+    transform: perspective(70rem) rotateX(90deg);
+  }
+  to {
+    transform: perspective(70rem) rotateX(0deg);
+  }
+}

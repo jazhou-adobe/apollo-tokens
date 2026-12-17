@@ -1,4 +1,4 @@
-import { IBM_Plex_Mono, Instrument_Sans } from 'next/font/google';
+import { Alegreya, IBM_Plex_Mono, Instrument_Sans } from 'next/font/google';
 import localFont from 'next/font/local';
 
 /*
@@ -26,8 +26,11 @@ export const coreFontVariables = [instrumentSans, ibmPlexMono, bravura].map((fon
  * Faces for seeded worlds (tokens/worlds/*). When a world needs a face: add one next/font call here with
  * preload: false and a variable named --font-<family>, add it to this list, and reference var(--font-<family>) from the
  * world's font and type overrides (never font-music). next/font requires literal options, so each call spells them out.
- * No world is registered yet.
+ * - Alegreya (Pop-up Score: UI, display and numerals; SIL OFL 1.1): a calligraphic book serif made for literature, set
+ *   like a printed concert programme. The world asks for 400 (regular), 700 (bold) and 800 (heavy), roman and italic
+ *   (the world sets its numerals in italic).
  */
-const worldFonts: { variable: string }[] = [];
+const alegreya = Alegreya({ subsets: ['latin'], weight: ['400', '700', '800'], style: ['normal', 'italic'], display: 'swap', preload: false, variable: '--font-alegreya' });
+const worldFonts: { variable: string }[] = [alegreya];
 
 export const worldFontVariables = worldFonts.map((font) => font.variable).join(' ');

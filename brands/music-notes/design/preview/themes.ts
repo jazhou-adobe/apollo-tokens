@@ -1,4 +1,5 @@
 import tokens from '../tokens/tokens.json';
+import popUpScore from '../tokens/worlds/pop-up-score.json';
 import type { ThemeOption } from './theme-constants';
 
 // Server-side theme registry: the core themes from tokens.json plus every seeded world in tokens/worlds/.
@@ -40,7 +41,7 @@ export type World = {
  * The theme value (music-notes-<slug>), the /worlds gallery, /overview, the theme menu, the colour menu, and the
  * pre-paint script all follow from this array.
  */
-const WORLD_FILES: [string, WorldDefinition][] = [];
+const WORLD_FILES: [string, WorldDefinition][] = [['pop-up-score', popUpScore]];
 
 // The roles that carry most of a palette's identity, in the order the gallery paints them.
 const SWATCH_ROLES = ['background', 'surface-card', 'foreground', 'score', 'cursor', 'highlight', 'correct'];

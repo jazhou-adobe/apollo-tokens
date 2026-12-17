@@ -1,0 +1,992 @@
+{
+  "label": "Pop-up Score",
+  "order": 1,
+  "$description": "A handmade pop-up music book. Every surface is printed cardstock with a thin dark cut edge, a lit-side highlight, a visible card thickness and two soft shadows tinted by the page; buttons and keys press into the page by their own thickness. Notation stays clean engraved Bravura on a quiet, opaque reading plate with no fibre or shadow behind it.",
+  "signature": "Each new Question's staff plate folds up from the page on a hinge along its bottom edge: a fast rise, about 10% overshoot, a small quiver, still by about 1 s. It carries no meaning, and under reduced motion the plate is simply there.",
+  "colorScheme": "light",
+  "color": {
+    "background": {
+      "$type": "color",
+      "$value": "#e9dfc9"
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "surface-card": {
+      "$type": "color",
+      "$value": "#f2ead8"
+    },
+    "surface-card-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "surface-panel": {
+      "$type": "color",
+      "$value": "#ece2cd"
+    },
+    "surface-panel-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "surface-shelf": {
+      "$type": "color",
+      "$value": "#dfd2b7"
+    },
+    "surface-shelf-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "surface-tray": {
+      "$type": "color",
+      "$value": "#f5eee0"
+    },
+    "surface-tray-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "#7b2c33"
+    },
+    "primary-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": "#f2ead8"
+    },
+    "secondary-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#e3d8c1"
+    },
+    "muted-foreground": {
+      "$type": "color",
+      "$value": "#5c4639"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#dbe4d6"
+    },
+    "accent-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "destructive": {
+      "$type": "color",
+      "$value": "#9c2418"
+    },
+    "destructive-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#7f6857"
+    },
+    "input": {
+      "$type": "color",
+      "$value": "#f8f2e6"
+    },
+    "ring": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#2f6a45"
+    },
+    "success-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "warning": {
+      "$type": "color",
+      "$value": "#e5bf62"
+    },
+    "warning-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "info": {
+      "$type": "color",
+      "$value": "#2e4d6b"
+    },
+    "info-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "score": {
+      "$type": "color",
+      "$value": "#f9f4e9"
+    },
+    "score-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "staff-line": {
+      "$type": "color",
+      "$value": "#5c4639"
+    },
+    "cursor": {
+      "$type": "color",
+      "$value": "#2f5b4e"
+    },
+    "cursor-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "highlight": {
+      "$type": "color",
+      "$value": "#f0d98f"
+    },
+    "highlight-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "correct": {
+      "$type": "color",
+      "$value": "#2f6a45"
+    },
+    "correct-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "incorrect": {
+      "$type": "color",
+      "$value": "#8a3b1c"
+    },
+    "incorrect-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "listening": {
+      "$type": "color",
+      "$value": "#1f6670"
+    },
+    "listening-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "milestone": {
+      "$type": "color",
+      "$value": "#7f5c14"
+    },
+    "milestone-foreground": {
+      "$type": "color",
+      "$value": "#f8f1e3"
+    },
+    "key-white": {
+      "$type": "color",
+      "$value": "#f6efdf"
+    },
+    "key-white-foreground": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "key-black": {
+      "$type": "color",
+      "$value": "#2a1d19"
+    },
+    "key-black-foreground": {
+      "$type": "color",
+      "$value": "#f2ead8"
+    },
+    "shadow": {
+      "$type": "color",
+      "$value": "#522e2240"
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "#2a1d19a6"
+    },
+    "chart-1": {
+      "$type": "color",
+      "$value": "#2f5b4e"
+    },
+    "chart-2": {
+      "$type": "color",
+      "$value": "#8a3b1c"
+    },
+    "chart-3": {
+      "$type": "color",
+      "$value": "#2e4d6b"
+    },
+    "chart-4": {
+      "$type": "color",
+      "$value": "#6b3a63"
+    },
+    "chart-5": {
+      "$type": "color",
+      "$value": "#7f5c14"
+    }
+  },
+  "overrides": {
+    "font-sans": {
+      "$type": "fontFamily",
+      "$value": "var(--font-alegreya), Georgia, 'Times New Roman', serif",
+      "$description": "Alegreya: a calligraphic book serif made for long literature, set like a printed concert programme. Body text, labels, controls and every numeral; Bravura still sets all notation."
+    },
+    "font-display": {
+      "$type": "fontFamily",
+      "$value": "var(--font-alegreya), Georgia, 'Times New Roman', serif",
+      "$description": "Alegreya at display, heading and numeral sizes: the programme title and the Try grade in the same book face."
+    },
+    "font-weight-bold": {
+      "$type": "fontWeight",
+      "$value": "700",
+      "$description": "Alegreya bold for labels, headings and keys: the serif needs a full bold to hold the weight the core grotesk carries at 600."
+    },
+    "font-weight-heavy": {
+      "$type": "fontWeight",
+      "$value": "800",
+      "$description": "Alegreya extra bold for the display line and the big numerals."
+    },
+    "type-display-size": {
+      "$type": "dimension",
+      "$value": "2.75rem",
+      "$description": "The serif display one step larger than the core: its x-height is smaller, so it reads at the same weight."
+    },
+    "type-heading-lg-size": {
+      "$type": "dimension",
+      "$value": "1.875rem",
+      "$description": "Section titles one step up for the serif x-height. Junior still sets 2rem."
+    },
+    "type-heading-md-size": {
+      "$type": "dimension",
+      "$value": "1.375rem",
+      "$description": "Card and sheet titles one step up for the serif x-height."
+    },
+    "type-body-lg-size": {
+      "$type": "dimension",
+      "$value": "1.1875rem",
+      "$description": "Lead text and the Question prompt one step up for the serif x-height."
+    },
+    "type-body-sm-size": {
+      "$type": "dimension",
+      "$value": "0.9375rem",
+      "$description": "Small text one step up so the serif stays above 15 CSS px."
+    },
+    "type-label-size": {
+      "$type": "dimension",
+      "$value": "0.9375rem",
+      "$description": "Labels and keys one step up for the serif x-height. Stand still sets 1.125rem."
+    },
+    "radius-sm": {
+      "$type": "dimension",
+      "$value": "0.1875rem",
+      "$description": "Cut card corners: a small scissor round, never a pill. Skins mix sm, md and lg on one card so the corners are slightly uneven, like hand-cut card."
+    },
+    "radius-md": {
+      "$type": "dimension",
+      "$value": "0.3125rem",
+      "$description": "Cut card corners for cards, panels and keys."
+    },
+    "radius-lg": {
+      "$type": "dimension",
+      "$value": "0.4375rem",
+      "$description": "The largest cut corner, used on one corner of a card and on sheets."
+    },
+    "elevation-raised": {
+      "$type": "shadow",
+      "$value": "inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 1px 2px 0 0 var(--pop-up-score-edge), 2px 3px 2px 0 var(--pop-up-score-contact), 5px 7px 10px 0 var(--pop-up-score-cast)",
+      "$description": "Card on the page: a lit-side highlight inside the upper-left cut, the dark cut a hair wider on the shaded side, the card thickness, then a tight contact shadow and a soft cast shadow, both tinted by the world (never grey). Cards, keys, chips, buttons."
+    },
+    "elevation-overlay": {
+      "$type": "shadow",
+      "$value": "inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 2px 3px 0 0 var(--pop-up-score-edge), 4px 6px 4px 0 var(--pop-up-score-contact), 16px 24px 36px 0 var(--pop-up-score-cast)",
+      "$description": "A sheet lifted off the page (dialogs, menus, sheets, toasts): the same cut and thickness with a longer contact and a wider cast shadow."
+    }
+  },
+  "palette": {
+    "label": "Recital programme"
+  },
+  "palettes": [
+    {
+      "id": "night",
+      "label": "Night practice",
+      "colorScheme": "dark",
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": "#24222e"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "surface-card": {
+          "$type": "color",
+          "$value": "#2e2b39"
+        },
+        "surface-card-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "surface-panel": {
+          "$type": "color",
+          "$value": "#2a2734"
+        },
+        "surface-panel-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "surface-shelf": {
+          "$type": "color",
+          "$value": "#34313f"
+        },
+        "surface-shelf-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "surface-tray": {
+          "$type": "color",
+          "$value": "#1f1d28"
+        },
+        "surface-tray-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "primary": {
+          "$type": "color",
+          "$value": "#d9a08c"
+        },
+        "primary-foreground": {
+          "$type": "color",
+          "$value": "#22161a"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "#2e2b39"
+        },
+        "secondary-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#2f2c3a"
+        },
+        "muted-foreground": {
+          "$type": "color",
+          "$value": "#c4b8a4"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#2c4540"
+        },
+        "accent-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "destructive": {
+          "$type": "color",
+          "$value": "#f0968c"
+        },
+        "destructive-foreground": {
+          "$type": "color",
+          "$value": "#22161a"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#8c8498"
+        },
+        "input": {
+          "$type": "color",
+          "$value": "#1c1a24"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "success": {
+          "$type": "color",
+          "$value": "#8fcb9b"
+        },
+        "success-foreground": {
+          "$type": "color",
+          "$value": "#1a1a22"
+        },
+        "warning": {
+          "$type": "color",
+          "$value": "#e0b866"
+        },
+        "warning-foreground": {
+          "$type": "color",
+          "$value": "#22161a"
+        },
+        "info": {
+          "$type": "color",
+          "$value": "#9cb8dc"
+        },
+        "info-foreground": {
+          "$type": "color",
+          "$value": "#1a1a22"
+        },
+        "score": {
+          "$type": "color",
+          "$value": "#1c1b24"
+        },
+        "score-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "staff-line": {
+          "$type": "color",
+          "$value": "#b3a993"
+        },
+        "cursor": {
+          "$type": "color",
+          "$value": "#8dc2b4"
+        },
+        "cursor-foreground": {
+          "$type": "color",
+          "$value": "#1a1a22"
+        },
+        "highlight": {
+          "$type": "color",
+          "$value": "#4f3c12"
+        },
+        "highlight-foreground": {
+          "$type": "color",
+          "$value": "#f0e6d0"
+        },
+        "correct": {
+          "$type": "color",
+          "$value": "#8fcb9b"
+        },
+        "correct-foreground": {
+          "$type": "color",
+          "$value": "#1a1a22"
+        },
+        "incorrect": {
+          "$type": "color",
+          "$value": "#e8a283"
+        },
+        "incorrect-foreground": {
+          "$type": "color",
+          "$value": "#22161a"
+        },
+        "listening": {
+          "$type": "color",
+          "$value": "#7fc4d6"
+        },
+        "listening-foreground": {
+          "$type": "color",
+          "$value": "#1a1a22"
+        },
+        "milestone": {
+          "$type": "color",
+          "$value": "#e0b866"
+        },
+        "milestone-foreground": {
+          "$type": "color",
+          "$value": "#22161a"
+        },
+        "key-white": {
+          "$type": "color",
+          "$value": "#e8ddc6"
+        },
+        "key-white-foreground": {
+          "$type": "color",
+          "$value": "#24222e"
+        },
+        "key-black": {
+          "$type": "color",
+          "$value": "#14131b"
+        },
+        "key-black-foreground": {
+          "$type": "color",
+          "$value": "#e8ddc6"
+        },
+        "shadow": {
+          "$type": "color",
+          "$value": "#06081a73"
+        },
+        "scrim": {
+          "$type": "color",
+          "$value": "#06081abf"
+        },
+        "chart-1": {
+          "$type": "color",
+          "$value": "#8dc2b4"
+        },
+        "chart-2": {
+          "$type": "color",
+          "$value": "#e8a283"
+        },
+        "chart-3": {
+          "$type": "color",
+          "$value": "#9cb8dc"
+        },
+        "chart-4": {
+          "$type": "color",
+          "$value": "#c4a8e0"
+        },
+        "chart-5": {
+          "$type": "color",
+          "$value": "#e0b866"
+        }
+      }
+    },
+    {
+      "id": "conservatoire",
+      "label": "Conservatoire",
+      "colorScheme": "light",
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": "#dfe3dc"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "surface-card": {
+          "$type": "color",
+          "$value": "#e9ebe3"
+        },
+        "surface-card-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "surface-panel": {
+          "$type": "color",
+          "$value": "#e4e7df"
+        },
+        "surface-panel-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "surface-shelf": {
+          "$type": "color",
+          "$value": "#d5dad2"
+        },
+        "surface-shelf-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "surface-tray": {
+          "$type": "color",
+          "$value": "#eef0e9"
+        },
+        "surface-tray-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "primary": {
+          "$type": "color",
+          "$value": "#2c4a73"
+        },
+        "primary-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "#e9ebe3"
+        },
+        "secondary-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#d9ddd4"
+        },
+        "muted-foreground": {
+          "$type": "color",
+          "$value": "#465063"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#d3e2df"
+        },
+        "accent-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "destructive": {
+          "$type": "color",
+          "$value": "#a32a22"
+        },
+        "destructive-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#6c7584"
+        },
+        "input": {
+          "$type": "color",
+          "$value": "#f3f4ee"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "success": {
+          "$type": "color",
+          "$value": "#2e6b47"
+        },
+        "success-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "warning": {
+          "$type": "color",
+          "$value": "#e2bf62"
+        },
+        "warning-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "info": {
+          "$type": "color",
+          "$value": "#2c4a73"
+        },
+        "info-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "score": {
+          "$type": "color",
+          "$value": "#f4f5ef"
+        },
+        "score-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "staff-line": {
+          "$type": "color",
+          "$value": "#465063"
+        },
+        "cursor": {
+          "$type": "color",
+          "$value": "#2c6a6e"
+        },
+        "cursor-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "highlight": {
+          "$type": "color",
+          "$value": "#ecd690"
+        },
+        "highlight-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "correct": {
+          "$type": "color",
+          "$value": "#2e6b47"
+        },
+        "correct-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "incorrect": {
+          "$type": "color",
+          "$value": "#9a3f2a"
+        },
+        "incorrect-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "listening": {
+          "$type": "color",
+          "$value": "#1e6478"
+        },
+        "listening-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "milestone": {
+          "$type": "color",
+          "$value": "#8a5e14"
+        },
+        "milestone-foreground": {
+          "$type": "color",
+          "$value": "#f2f3ed"
+        },
+        "key-white": {
+          "$type": "color",
+          "$value": "#f0f1ea"
+        },
+        "key-white-foreground": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "key-black": {
+          "$type": "color",
+          "$value": "#1a2130"
+        },
+        "key-black-foreground": {
+          "$type": "color",
+          "$value": "#e9ebe3"
+        },
+        "shadow": {
+          "$type": "color",
+          "$value": "#28344a40"
+        },
+        "scrim": {
+          "$type": "color",
+          "$value": "#1a2130a6"
+        },
+        "chart-1": {
+          "$type": "color",
+          "$value": "#2c6a6e"
+        },
+        "chart-2": {
+          "$type": "color",
+          "$value": "#9a3f2a"
+        },
+        "chart-3": {
+          "$type": "color",
+          "$value": "#2c4a73"
+        },
+        "chart-4": {
+          "$type": "color",
+          "$value": "#7a3e6a"
+        },
+        "chart-5": {
+          "$type": "color",
+          "$value": "#8a5e14"
+        }
+      }
+    },
+    {
+      "id": "original",
+      "label": "original",
+      "colorScheme": "light",
+      "color": {
+        "background": {
+          "$type": "color",
+          "$value": "#e6d5b2"
+        },
+        "foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "surface-card": {
+          "$type": "color",
+          "$value": "#eee1c4"
+        },
+        "surface-card-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "surface-panel": {
+          "$type": "color",
+          "$value": "#e9dabb"
+        },
+        "surface-panel-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "surface-shelf": {
+          "$type": "color",
+          "$value": "#dccaa5"
+        },
+        "surface-shelf-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "surface-tray": {
+          "$type": "color",
+          "$value": "#f2e7d0"
+        },
+        "surface-tray-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "primary": {
+          "$type": "color",
+          "$value": "#8c3a22"
+        },
+        "primary-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": "#eee1c4"
+        },
+        "secondary-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "muted": {
+          "$type": "color",
+          "$value": "#e0cfad"
+        },
+        "muted-foreground": {
+          "$type": "color",
+          "$value": "#5a4234"
+        },
+        "accent": {
+          "$type": "color",
+          "$value": "#d9dfc6"
+        },
+        "accent-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "destructive": {
+          "$type": "color",
+          "$value": "#a02a1e"
+        },
+        "destructive-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#7c6450"
+        },
+        "input": {
+          "$type": "color",
+          "$value": "#f5ecd9"
+        },
+        "ring": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "success": {
+          "$type": "color",
+          "$value": "#36663c"
+        },
+        "success-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "warning": {
+          "$type": "color",
+          "$value": "#e2b75a"
+        },
+        "warning-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "info": {
+          "$type": "color",
+          "$value": "#2f4f68"
+        },
+        "info-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "score": {
+          "$type": "color",
+          "$value": "#f7efdf"
+        },
+        "score-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "staff-line": {
+          "$type": "color",
+          "$value": "#5a4234"
+        },
+        "cursor": {
+          "$type": "color",
+          "$value": "#3e5e3a"
+        },
+        "cursor-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "highlight": {
+          "$type": "color",
+          "$value": "#eed28a"
+        },
+        "highlight-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "correct": {
+          "$type": "color",
+          "$value": "#36663c"
+        },
+        "correct-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "incorrect": {
+          "$type": "color",
+          "$value": "#93401e"
+        },
+        "incorrect-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "listening": {
+          "$type": "color",
+          "$value": "#2a5f66"
+        },
+        "listening-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "milestone": {
+          "$type": "color",
+          "$value": "#7f5c14"
+        },
+        "milestone-foreground": {
+          "$type": "color",
+          "$value": "#f7edd8"
+        },
+        "key-white": {
+          "$type": "color",
+          "$value": "#f3e9d3"
+        },
+        "key-white-foreground": {
+          "$type": "color",
+          "$value": "#33221a"
+        },
+        "key-black": {
+          "$type": "color",
+          "$value": "#2a1c16"
+        },
+        "key-black-foreground": {
+          "$type": "color",
+          "$value": "#eee1c4"
+        },
+        "shadow": {
+          "$type": "color",
+          "$value": "#60341c40"
+        },
+        "scrim": {
+          "$type": "color",
+          "$value": "#33221aa6"
+        },
+        "chart-1": {
+          "$type": "color",
+          "$value": "#3e5e3a"
+        },
+        "chart-2": {
+          "$type": "color",
+          "$value": "#93401e"
+        },
+        "chart-3": {
+          "$type": "color",
+          "$value": "#2f4f68"
+        },
+        "chart-4": {
+          "$type": "color",
+          "$value": "#6e3a5c"
+        },
+        "chart-5": {
+          "$type": "color",
+          "$value": "#7f5c14"
+        }
+      }
+    }
+  ]
+}
