@@ -18,7 +18,7 @@ The staff and bar renderer: one plate holding one or more systems of bars.
 
 | Part | What it draws | Notes |
 |---|---|---|
-| `.mn-staff` | The plate: an `<figure>` on `score` with `radius-sm` and inset `space-*` scaled with `staff-space` | `role="img"` (or `role="group"` when selectable) named by `.mn-staff__description` |
+| `.mn-staff` | The plate: a native `<figure>` on `score` with `radius-sm` and an inset of 1.5 `staff-space` | No ARIA role: the figure is named by its `<figcaption>` (`.mn-staff__description`); the drawn systems are `aria-hidden` unless selectable. The plate is the only element that scrolls the notation |
 | `.mn-staff__system` | One line of bars | Breaks at phrase boundaries, never inside a bar |
 | `.mn-staff__lines` | The five staff lines (one for `.mn-staff--rhythm`) | `staff-line`; thickness from Bravura `engravingDefaults` |
 | `.mn-staff__clef` | Treble, bass, alto or tenor clef | Re-drawn at the start of every system and at a clef change |
@@ -32,7 +32,7 @@ The staff and bar renderer: one plate holding one or more systems of bars.
 | `.mn-staff__term` | A Term, dynamic or Sign printed on the bar ("*rit.*", **mf**, a fermata) | Dynamics and Signs in `font-music`; Terms in the UI face italic |
 | `.mn-staff__note-name` | The note-name overlay under a notehead ("G") | `label` type in `score-foreground`; shown when "Show note names" or a hint is on |
 | `.mn-staff__ghost` | The right note, drawn as an outlined notehead after a wrong answer | Outline in `score-foreground`, with its `.mn-staff__note-name`; never filled, so it can't be mistaken for a written note |
-| `.mn-staff__description` | The text alternative for the plate (`.mn-visually-hidden`) | Describes what to read, never the answer |
+| `.mn-staff__description` | The plate's `<figcaption>`: its text alternative (`.mn-visually-hidden`) | Describes what to read, never the answer |
 
 ### Variants
 
@@ -73,7 +73,7 @@ On `.mn-staff__note` (and `.mn-staff__bar` where the scope is a bar), `data-stat
 
 - **Accepts**: display only. `.mn-staff--selectable` accepts **buttons** (click or tap a note), **keyboard** (Left/Right move note by note, Up/Down between voices or systems, number keys 1–9 pick the nth note, Space or Enter selects; [APG Toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) roving focus with one tab stop).
 - Zoom: no pinch zoom on the plate mid-Try; size comes from the knob and the staff-size setting.
-- Reflow: when the plate is narrower than one bar at the current `staff-space`, the plate scrolls horizontally inside itself (`role="region"`, focusable) rather than shrinking notes.
+- Reflow, in order, never shrinking `staff-space`: (1) fewer bars per system, breaking at phrase boundaries; (2) when one bar is still wider than the plate, tighter horizontal engraving spacing (`data-spacing="tight"`: smaller gaps between clef, accidentals and notes, the inset down to half a `staff-space`, mark labels alternating between two rows and kept inside the system) so a short Question (2–4 notes) stays whole on a Stand phone; (3) only then the plate scrolls horizontally inside itself: it gets `tabindex="0"` and a `ring` focus outline, keeps its figcaption name, and never nests inside another scrolling container.
 - Junior: larger `staff-space`; note names on by default where the Level allows; at most four bars per system.
 - Stand: `staff-space` at least twice base; one or two bars per system; the description stays the same; selectable notes also respond to Left/Right pedal keys.
 - **Never colour alone**: state is the cursor box, the ring and glyph of a mark, the ghost notehead and its name, and the words in the feedback panel.
@@ -118,7 +118,7 @@ The per-note right/wrong mark under (or above, for rhythm) a note after it is an
 - Ring and glyph pass 3:1 against `score`; labels are ink, so they pass 7:1.
 - The ✓/✗ glyph shape and the solid/dashed ring are the non-colour cues; the words are the third.
 - Marks appear in place on `motion-fast`; never shake or flash.
-- Stand: label words shorten ("G", "−85") with the full text in the feedback sentence; glyphs scale with `staff-space`.
+- Stand: label words shorten ("G", "−85") with the full text in the feedback sentence, and spacing is engraved for the short words; glyphs scale with `staff-space`.
 
 ## Scrolling score — `.mn-score-scroll`
 
@@ -130,7 +130,7 @@ A longer passage read in time: sight-reading lines, look-ahead reading, rhythm p
 - **Accepts** (when the passage is answered as it plays): **MIDI**, **mic**, **tap**, **keyboard** (letters A–G for look-ahead, Space to tap), **piano**. Controls accept **buttons** and **keyboard** (Space play/pause, Left replay, pedal keys).
 - Junior: Wait mode on by default; tempo floor from the Level; fewer bars visible at once.
 - Stand: Wait mode recommended with MIDI or mic; play cursor at `border-width-heavy`; the viewport keeps at least one bar ahead visible; Space and pedal keys control play/pause.
-- Accessibility: the viewport is `role="img"` with a per-system description; the current bar is announced politely once per bar only when the learner turns that on; `role="timer"` is not used.
+- Accessibility: the viewport holds one `.mn-staff` figure named by its description (the plate clips it; it never scrolls by itself); the tempo readout's ♩ glyph is `aria-hidden` beside visually hidden words ("Tempo: 72 crotchet beats a minute"); the current bar is announced politely once per bar only when the learner turns that on; `role="timer"` is not used.
 - **Never colour alone**: the play cursor is a shape and position; masked notes say "Covered"; results use note marks after the line ends.
 
 ## Agent recipe

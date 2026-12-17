@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { Icon } from '../../preview/components/Icon';
-import { RegisterMark } from '../../preview/components/primitives';
 import { WorldCard } from '../../preview/components/WorldCard';
 import { withBase } from '../../preview/paths';
 import { WORLDS } from '../../preview/themes';
@@ -15,16 +14,11 @@ export default function WorldsPage() {
   return (
     <main className="mn-preview-gallery" id="main" aria-labelledby="worlds-title">
       <header className="mn-preview-stack" data-gap="loose">
-        <span className="mn-preview-row" data-align="center">
-          <RegisterMark />
-          <span className="mn-preview-kicker">Seeded worlds</span>
-        </span>
         <h1 id="worlds-title" className="mn-preview-display">
           Worlds
         </h1>
         <p className="mn-preview-body-lg mn-preview-measure">
-          A world re-skins the same components, tokens and accessibility gates: palette, faces, shape, depth, texture and one signature, with four colour options.
-          Notation stays Bravura at full contrast on an opaque plate, every ink keeps its one job, and spacing, targets, the knobs and motion stay system-wide.
+          A world re-skins the same components and gates: palette, faces, shape, depth and one signature, in four colour options. Notation, ink jobs, targets, knobs and motion stay system-wide.
         </p>
         <nav className="mn-preview-row" aria-label="Other previews">
           <a className="mn-button mn-button--secondary" href={withBase('/overview')}>

@@ -290,7 +290,7 @@ export function MidiStatus({ state, compact, device = 'P-45 (example device)', h
       {actions.length ? (
         <span className="mn-midi-status__actions">
           {actions.map((action, i) => (
-            <button key={action} type="button" className={i === 0 ? 'mn-button mn-button--secondary' : 'mn-button mn-button--ghost'} data-size="sm" onClick={() => onAction?.(action)}>
+            <button key={action} type="button" className={i === 0 ? 'mn-button mn-button--secondary' : 'mn-button mn-button--ghost'} onClick={() => onAction?.(action)}>
               {action}
             </button>
           ))}

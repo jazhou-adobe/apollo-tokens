@@ -28,8 +28,9 @@ function placeWords(pitchText: string, clef: Clef) {
 
 const NEXT_KEYS = ['PageDown'];
 
-/** The Question shell: prompt, plate, answer area, feedback and shortcut hints. Single-key shortcuts work only while
- * focus is inside it (never page-wide), and Space/Return on the focused button stay native. */
+/** The Question shell: prompt, plate, answer area, feedback and shortcut hints. Answer shortcuts work only while focus
+ * is in the plate or answer area (never page-wide, never from the feedback panel or the hints); Next keys work anywhere
+ * in the Question; Space/Return on the focused button stay native. */
 function Question({
   prompt,
   plate,
@@ -53,6 +54,7 @@ function Question({
       feedback.onNext?.();
       return;
     }
+    if ((event.target as HTMLElement).closest('.mn-feedback, .mn-shortcut-hints')) return;
     if (onShortcut(event.key)) event.preventDefault();
   };
   return (

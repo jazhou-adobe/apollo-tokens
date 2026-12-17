@@ -12,8 +12,8 @@ The two-region teacher layout beside the side nav: `.mn-workspace__main` (the ta
 
 ## Class roster
 
-- Regions: `mn-page__head` ("Class 4B", student count, `mn-share-code` for joining); `mn-workspace__main` with `mn-roster` (`mn-roster__toolbar`, table rows with `mn-roster__student`, `mn-roster__activity`, `mn-roster__assignment`, row `mn-menu`); `mn-workspace__aside` with the current assignment as an `mn-assignment-row` and "New assignment" (`mn-button`).
-- Components: `mn-class-switcher`, `mn-share-code`, `mn-workspace`, `mn-roster`, `mn-table`, `mn-avatar`, `mn-badge`, `mn-chip-group`, `mn-input`, `mn-menu`, `mn-assignment-row`, `mn-button`, `mn-empty-state`, `mn-skeleton`, `mn-dialog` (remove student).
+- Regions: `mn-page__head` ("Class 4B", student count, `mn-share-code` for joining); a **lead**: one finding sentence about the current assignment ("Week 3, Intervals Level 2: 9 of 14 have finished; 3 haven't started yet.", counts only, never names ranked) and one primary `mn-button` ("See the results"); then `mn-roster` (`mn-roster__toolbar`, table rows with `mn-roster__student`, `mn-roster__activity`, `mn-roster__assignment`, row `mn-menu`) at full width. No side box repeating the assignment: the lead states it once.
+- Components: `mn-class-switcher`, `mn-share-code`, `mn-roster`, `mn-table`, `mn-avatar`, `mn-badge`, `mn-chip-group`, `mn-input`, `mn-menu`, `mn-button`, `mn-empty-state`, `mn-skeleton`, `mn-dialog` (remove student).
 - States: no students (empty state with the class code); filtered to nothing; loading; error; offline ("You're offline. Showing the roster saved on this device; changes are paused."); remove student (`role="alertdialog"` naming the student: "Remove Maya from Class 4B? Her Attempts stay in her own History.").
 - Sort: name (default), last active, assignment status. Never by grade or accuracy.
 

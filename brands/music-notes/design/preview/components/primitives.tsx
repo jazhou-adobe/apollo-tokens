@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
+import { LandmarkScope } from './landmark-scope';
 
 /*
  * Server-safe building blocks shared by the preview sections, the music and progress widgets, the blueprints, /specimen
@@ -13,13 +14,12 @@ import { Icon, type IconName } from './Icon';
 
 // ---------- preview layout ----------
 
-export function Section({ id, kicker, title, lead, children }: { id: string; kicker?: string; title: string; lead?: ReactNode; children: ReactNode }) {
+export function Section({ id, title, lead, children }: { id: string; title: string; lead?: ReactNode; children: ReactNode }) {
   return (
     <section id={id} className="mn-preview-section" aria-labelledby={`${id}-title`}>
       <header className="mn-preview-section__head">
         <RegisterMark />
         <div className="mn-preview-stack" data-gap="tight">
-          {kicker && kicker !== title ? <span className="mn-preview-kicker">{kicker}</span> : null}
           <h2 id={`${id}-title`} className="mn-preview-heading-lg">
             {title}
           </h2>
@@ -40,7 +40,7 @@ export function SubSection({ id, title, note, children }: { id: string; title: s
         </h3>
         {note ? <p className="mn-preview-caption mn-preview-measure">{note}</p> : null}
       </div>
-      {children}
+      <LandmarkScope name={title}>{children}</LandmarkScope>
     </section>
   );
 }
@@ -70,7 +70,7 @@ export function Frame({
         {note ? <span className="mn-preview-caption">{note}</span> : null}
       </div>
       <div className="mn-preview-frame__body" data-flush={flush ? 'true' : undefined}>
-        {children}
+        <LandmarkScope name={title}>{children}</LandmarkScope>
       </div>
     </article>
   );

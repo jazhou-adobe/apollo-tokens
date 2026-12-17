@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Illustrative, Section, StateLabel, SubSection } from './primitives';
+import { LandmarkScope } from './landmark-scope';
 import { Calibration, CountIn, InputSource, LevelMeter, Metronome, MicChip, MidiStatus, PermissionCard, PitchMeter, TapPad, type CalibrationState, type LevelState, type MicState, type MidiState, type PermissionState, type PitchState } from './music/audio';
 import { CalibrationFlow, InputSourceFlow, MeterSimulator, MicChipToggle } from './music/audio-demos';
 import { IntervalNumberQuestion, IntervalSizeQuestion, KeypadStates, KeysQuestion, NoteNameQuestion, PianoQuestion, SelectableQuestion, TermQuestion, TimeClassQuestion, VerdictQuestion } from './music/demos';
@@ -171,9 +172,8 @@ export function MusicWidgetsSection() {
   return (
     <Section
       id="music-widgets"
-      kicker="Music widgets"
       title="Music widgets"
-      lead="The reading plate, the answer area and the audio inputs. Notation is Bravura on the plate at full contrast; state is drawn around it, never in its ink, and every state has a mark and words. Switch the knob to Junior or Stand to see staff, keys and labels grow together."
+      lead="The reading plate, the answer area and the audio inputs. State is drawn around the notation, never in its ink."
     >
       <SubSection id="mw-staff" title="Staff" note=".mn-staff · treble, bass, alto and tenor clefs, Key signatures in standard order, Time signatures, ledger lines, accidentals, beams, rests, Terms, dynamics and Signs. Sized only by staff-space: Junior enlarges it and shows note names; Stand doubles it and keeps one or two bars a line. Systems break at phrase boundaries and never shrink notes.">
         <div className="mn-preview-row">
@@ -328,19 +328,27 @@ export function MusicWidgetsSection() {
         <div className="mn-preview-grid" data-cols="2">
           <div className="mn-preview-stack" data-gap="tight">
             <StateLabel>correct</StateLabel>
-            <Feedback result="correct" verdict="Right" fact="E to C is a minor 6th up." />
+            <LandmarkScope name="Right">
+              <Feedback result="correct" verdict="Right" fact="E to C is a minor 6th up." />
+            </LandmarkScope>
           </div>
           <div className="mn-preview-stack" data-gap="tight">
             <StateLabel>incorrect, with Why?</StateLabel>
-            <Feedback result="incorrect" verdict="Not this time" fact="E to C is a minor 6th up." answer="You chose 5th. It's a 6th." why="Count the letters from E up to C, including both: E F G A B C is six." />
+            <LandmarkScope name="Not this time">
+              <Feedback result="incorrect" verdict="Not this time" fact="E to C is a minor 6th up." answer="You chose 5th. It's a 6th." why="Count the letters from E up to C, including both: E F G A B C is six." />
+            </LandmarkScope>
           </div>
           <div className="mn-preview-stack" data-gap="tight">
             <StateLabel>partial · hinted</StateLabel>
-            <Feedback result="partial" verdict="3 of 4 right" fact="Six sharps is F♯ major." answer="Question 2: you chose C♯ major. It's F♯ major." hinted />
+            <LandmarkScope name="Partial, hinted">
+              <Feedback result="partial" verdict="3 of 4 right" fact="Six sharps is F♯ major." answer="Question 2: you chose C♯ major. It's F♯ major." hinted />
+            </LandmarkScope>
           </div>
           <div className="mn-preview-stack" data-gap="tight">
             <StateLabel>Junior copy</StateLabel>
-            <Feedback result="incorrect" verdict="Nearly" fact="That note is F♯." answer="You chose G. It's F♯." />
+            <LandmarkScope name="Junior copy">
+              <Feedback result="incorrect" verdict="Nearly" fact="That note is F♯." answer="You chose G. It's F♯." />
+            </LandmarkScope>
           </div>
         </div>
       </SubSection>

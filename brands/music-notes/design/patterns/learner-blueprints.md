@@ -29,8 +29,8 @@ Order never changes between Questions; keys and plate never move once the Questi
 
 The learner's start page.
 
-- Regions: `mn-page__head` with the learner's name and `mn-register-mark`; **Continue** card (`mn-card` with `mn-crop-marks`: last Trainer and Level, primary "Continue"); **Assigned by your teacher** shelf (`mn-shelf` of `mn-assignment-row`, if any); **Trainers** (`mn-shelf` with `mn-tile-grid` of `mn-trainer-tile`, one per Trainer); **This week** (`mn-practice-week`, `mn-stat` row: minutes, Tries).
-- Components: `mn-app-bar`, `mn-bottom-nav`, `mn-card`, `mn-crop-marks`, `mn-register-mark`, `mn-shelf`, `mn-tile-grid`, `mn-trainer-tile`, `mn-assignment-row`, `mn-practice-week`, `mn-stat`, `mn-button`.
+- Regions: `mn-page__head` with the learner's name and `mn-register-mark`; **Continue** card (`mn-card` with `mn-crop-marks`: last Trainer and Level, primary "Continue"); **Assigned by your teacher** shelf (`mn-shelf` of `mn-assignment-row`, if any); **Trainers** (`mn-shelf` with `mn-tile-grid` of `mn-trainer-tile`, one per Trainer); **This week** (`mn-practice-week`, whose summary already gives days and minutes; no separate stat row).
+- Components: `mn-app-bar`, `mn-bottom-nav`, `mn-card`, `mn-crop-marks`, `mn-register-mark`, `mn-shelf`, `mn-tile-grid`, `mn-trainer-tile`, `mn-assignment-row`, `mn-practice-week`, `mn-button`.
 - States: first visit (no Continue card; tiles say "Not tried yet"; one line "Pick any Trainer to start."); loading (skeleton tiles); offline ("You're offline. Trainers still work; your Tries sync later."); error (alert; tiles still shown from this device).
 - Junior: Continue card first and large; at most six tiles shown with "All Trainers" below; practice week with warm summary; no statistics.
 - Stand: not a Stand screen; Stand applies from Trainer start.
@@ -63,9 +63,10 @@ One Question at a time. The shape is always `mn-try-bar` + `mn-question`; the an
 | Pick on the staff (inner hearing) | `mn-staff--selectable` and `mn-keypad--verdict` | Enter submits |
 
 - Components: `mn-try-bar`, `mn-try-progress`, `mn-question`, `mn-staff`, `mn-cursor`, `mn-highlight`, `mn-keypad`, `mn-piano`, `mn-midi-status`, `mn-mic-chip`, `mn-pitch-meter`, `mn-count-in`, `mn-metronome`, `mn-tap-pad`, `mn-score-scroll`, `mn-shortcut-hints`, `mn-kbd`, `mn-disclosure`, `mn-button`.
+- Stopping: "Stop for now" goes straight to the stopped Try result (no confirmation); Return or the pedal there is "Try again".
 - States: ready; answering; part-answered (multi-part Questions: selected keys with `aria-pressed`, cursor on the next part); input paused (MIDI disconnected or mic lost: inline "The Question is paused" with Reconnect and "Answer with buttons", never a dialog); sounds loading (keypad still works); offline (works fully; saved later).
 - Junior: `staff-space` larger with note names on; keypad shows only the Level's choices; timer hidden; "Stop for now" always visible; no shortcut hints.
-- Stand: one plate, the prompt and the Try bar; notation at ≥ 2× `staff-space`; hands-free route answers; keypad is the fallback below; Space / Return / arrows (pedals) move on; nothing requires a touch mid-Try; no overlays.
+- Stand: one plate, the prompt and the Try bar; notation at ≥ 2× `staff-space`; hands-free route answers; keypad is the fallback below; Space / Return / arrows (pedals) move on; nothing requires a touch mid-Try; no overlays. Order: the hands-free status first (`mn-midi-status` or `mn-mic-chip` in the Try bar, a listening line in `mn-question__status`), then the large plate; the keypad and the shortcut hints (pedal keys only) sit together in one "Or answer with buttons" (`mn-disclosure`).
 
 ## Try: feedback
 
@@ -101,8 +102,8 @@ Every Attempt, finished or abandoned.
 
 How accuracy and speed change over time, per Trainer.
 
-- Regions: `mn-page__head` with Trainer select; `mn-tabs` (Accuracy · Time · Weakest); each panel holds an `mn-chart--line` or `mn-chart--bar` with `mn-chart__finding`, `mn-legend` and the data-table disclosure; the Weakest tab lists the slowest notes, Keys or Interval names in an `mn-table` with a "Practise these" button that starts a Try at the matching Level; `mn-stat` row (Tries, minutes, best grade).
-- Components: `mn-select`, `mn-tabs`, `mn-chart`, `mn-legend`, `mn-disclosure`, `mn-table`, `mn-stat`, `mn-numeral`, `mn-button`, `mn-empty-state`, `mn-skeleton`.
+- Regions: `mn-page__head` with Trainer select; a **lead**: one finding sentence in `body-lg` (the change that matters most, compared only with the learner's own past) and one primary `mn-button` that acts on it ("Practise augmented 2nds"); then `mn-tabs` (Accuracy · Time · Weakest); each panel holds an `mn-chart--line` or `mn-chart--bar` with `mn-chart__finding`, `mn-legend` and the data-table disclosure; the Weakest tab lists the slowest notes, Keys or Interval names in an `mn-table` with a "Practise these" button that starts a Try at the matching Level. No row of equal-weight stats: the lead carries the headline number.
+- Components: `mn-select`, `mn-tabs`, `mn-chart`, `mn-legend`, `mn-disclosure`, `mn-table`, `mn-button`, `mn-empty-state`, `mn-skeleton`.
 - States: not enough data per Trainer ("Finish 2 Tries at a Level to see a trend."); loading; error.
 - Junior: one chart (Accuracy) and one sentence; no Weakest table. Stand: not a Stand screen.
 

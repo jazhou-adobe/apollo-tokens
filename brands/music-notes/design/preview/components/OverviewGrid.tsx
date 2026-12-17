@@ -22,7 +22,6 @@ export function OverviewGrid({ items, worldCount }: { items: OverviewItem[]; wor
     <main className="mn-preview-overview" id="main" aria-labelledby="overview-title">
       <header className="mn-preview-overview__head">
         <div className="mn-preview-stack" data-gap="tight">
-          <span className="mn-preview-kicker">Overview</span>
           <h1 id="overview-title" className="mn-preview-heading-lg">
             Every theme at every knob
           </h1>

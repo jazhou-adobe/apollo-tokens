@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Icon } from '../Icon';
 import { MusicIcon } from './icons';
 import { useKnob } from './hooks';
+import { useLandmarkName } from '../landmark-scope';
 
 export type FeedbackResult = 'correct' | 'incorrect' | 'partial';
 
@@ -30,11 +31,12 @@ const MARK_ICON = { correct: 'check', incorrect: 'cross', partial: 'partial' } a
 export function Feedback({ result, verdict, fact, answer, why, hinted, focusNext, onNext, onReplay }: FeedbackProps) {
   const nextRef = useRef<HTMLButtonElement>(null);
   const stand = useKnob() === 'stand';
+  const landmarkName = useLandmarkName('Feedback');
   useEffect(() => {
     if (focusNext) nextRef.current?.focus();
   }, [focusNext]);
   return (
-    <section className="mn-feedback" data-result={result} data-state={hinted ? 'hinted' : undefined} aria-label="Feedback">
+    <section className="mn-feedback" data-result={result} data-state={hinted ? 'hinted' : undefined} aria-label={landmarkName}>
       <div role="status">
         <span className="mn-feedback__mark">
           <MusicIcon name={MARK_ICON[result]} />

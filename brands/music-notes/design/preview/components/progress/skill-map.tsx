@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { useLandmarkLabel } from '../landmark-scope';
 import { StateShape, type StateShapeName } from './shapes';
 import { EMBLEMS, type SkillNode } from './fixtures';
 
@@ -23,6 +24,7 @@ function SkillGroup({ id, title, nodes, headingLevel, href }: { id: string; titl
   );
   const [active, setActive] = useState(initial);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
+  const label = useLandmarkLabel(`${id}-title`, title);
 
   function onKeyDown(event: KeyboardEvent<HTMLOListElement>) {
     const last = nodes.length - 1;
@@ -43,7 +45,7 @@ function SkillGroup({ id, title, nodes, headingLevel, href }: { id: string; titl
   }
 
   return (
-    <section className="mn-skill-map__group" aria-labelledby={`${id}-title`}>
+    <section className="mn-skill-map__group" {...label}>
       <H id={`${id}-title`} data-part="title">
         {title}
       </H>

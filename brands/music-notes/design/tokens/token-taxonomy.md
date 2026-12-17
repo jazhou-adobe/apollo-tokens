@@ -76,22 +76,22 @@ Each role's `$description` in `tokens.json` says what it is for and which contra
 |---|---|---|
 | `background` | #f4f0e6 | #111317 |
 | `foreground` | #16161a | #ece7da |
-| `surface-card` / `-foreground` | #fbf9f3 / #16161a | #191c21 / #ece7da |
-| `surface-panel` / `-foreground` | #ebe6da / #16161a | #20242a / #ece7da |
-| `surface-shelf` / `-foreground` | #e4e3dc / #16161a | #252a31 / #ece7da |
+| `surface-card` / `-foreground` | #fbf9f3 / #16161a | #1b1e24 / #ece7da |
+| `surface-panel` / `-foreground` | #ebe6da / #16161a | #23272e / #ece7da |
+| `surface-shelf` / `-foreground` | #e4e3dc / #16161a | #2a2f37 / #ece7da |
 | `surface-tray` / `-foreground` | #f8f5ee / #16161a | #15171b / #ece7da |
 | `primary` / `-foreground` | #16161a / #fbf9f3 | #ece7da / #111317 |
-| `secondary` / `-foreground` | #fbf9f3 / #16161a | #20242a / #ece7da |
-| `muted` / `-foreground` | #ebe7dd / #4f4c46 | #20242a / #aaa69c |
+| `secondary` / `-foreground` | #fbf9f3 / #16161a | #2a2f37 / #ece7da |
+| `muted` / `-foreground` | #ebe7dd / #4f4c46 | #23272e / #aaa69c |
 | `accent` / `-foreground` | #dceef2 / #16161a | #16343d / #ece7da |
 | `destructive` / `-foreground` | #a01c2c / #ffffff | #ff8a9e / #111317 |
 | `border` | #77736b | #7c8088 |
-| `input` | #fffdf8 | #15171b |
+| `input` | #fffdf8 | #0c0d10 |
 | `ring` | #16161a | #ece7da |
 | `success` / `-foreground` | #0a5560 / #ffffff | #8fe0c4 / #111317 |
 | `warning` / `-foreground` | #f5dc5a / #16161a | #f3d55a / #111317 |
 | `info` / `-foreground` | #2a4a6e / #ffffff | #9dbbe0 / #111317 |
-| `score` / `-foreground` | #fffdf8 / #111114 | #14161a / #f1ece0 |
+| `score` / `-foreground` | #fffdf8 / #111114 | #2c3038 / #f1ece0 |
 | `staff-line` | #55534e | #8d8b85 |
 | `cursor` / `-foreground` | #00799a / #ffffff | #3cbfe8 / #0b1216 |
 | `highlight` / `-foreground` | #f8e36a / #16161a | #4d3d00 / #f1ece0 |

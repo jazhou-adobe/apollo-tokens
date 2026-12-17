@@ -1,5 +1,6 @@
 import { Illustrative, Section, StateLabel, SubSection } from './primitives';
 import { Staff } from './music/staff';
+import { LandmarkScope } from './landmark-scope';
 import { ClassSwitcher, AssignmentBuilder, AssignmentList, AssignmentRow, ResultsTable, Roster, ShareCode, StudentSummary } from './progress/teacher';
 import { SkillMap } from './progress/skill-map';
 import { AttemptList, BarChart, ChartState, Grade, LineChart, Milestone, PracticeWeek, TileGrid, TryProgress, TryResult } from './progress/widgets';
@@ -63,9 +64,8 @@ export function ProgressWidgetsSection() {
   return (
     <Section
       id="progress-widgets"
-      kicker="Progress and teacher widgets"
       title="Progress and teacher widgets"
-      lead="Where a learner is and how they are doing, compared only with themselves; and the teacher's roster, assignments and results, which never rank one student against another."
+      lead="A learner compared only with themselves; a teacher's class, never ranked."
     >
       <Illustrative>Illustrative data throughout (example data)</Illustrative>
 
@@ -223,21 +223,29 @@ export function ProgressWidgetsSection() {
             <div className="mn-preview-grid" data-cols="2">
               <div className="mn-preview-stack">
                 <StateLabel>Invalid</StateLabel>
-                <AssignmentBuilder state="invalid" docked={false} />
+                <LandmarkScope name={`Assignment builder, Invalid`}>
+                  <AssignmentBuilder state="invalid" docked={false} />
+                </LandmarkScope>
               </div>
               <div className="mn-preview-stack">
                 <StateLabel>Failed</StateLabel>
-                <AssignmentBuilder state="failed" docked={false} />
+                <LandmarkScope name={`Assignment builder, Failed`}>
+                  <AssignmentBuilder state="failed" docked={false} />
+                </LandmarkScope>
               </div>
             </div>
             <div className="mn-preview-grid" data-cols="2">
               <div className="mn-preview-stack">
                 <StateLabel>Sending</StateLabel>
-                <AssignmentBuilder state="sending" docked={false} />
+                <LandmarkScope name={`Assignment builder, Sending`}>
+                  <AssignmentBuilder state="sending" docked={false} />
+                </LandmarkScope>
               </div>
               <div className="mn-preview-stack">
                 <StateLabel>Sent</StateLabel>
-                <AssignmentBuilder state="sent" docked={false} />
+                <LandmarkScope name={`Assignment builder, Sent`}>
+                  <AssignmentBuilder state="sent" docked={false} />
+                </LandmarkScope>
               </div>
             </div>
           </div>

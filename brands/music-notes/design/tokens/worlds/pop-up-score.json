@@ -1,7 +1,7 @@
 {
   "label": "Pop-up Score",
   "order": 1,
-  "$description": "A handmade pop-up music book. Every surface is printed cardstock with a thin dark cut edge, a lit-side highlight, a visible card thickness and two soft shadows tinted by the page; buttons and keys press into the page by their own thickness. Notation stays clean engraved Bravura on a quiet, opaque reading plate with no fibre or shadow behind it.",
+  "$description": "A handmade pop-up music book of printed cardstock: thin dark cut edges, a lit-side highlight and shadows tinted by the page, never grey, and no grain or procedural texture. Depth says what moves or can be pressed: only the Question's staff plate stands up with the full card stack; buttons, keys, chips and the tap pad sit a card's thickness proud with a short shadow and press into the page; cards, panels, feedback, alerts, progress and reference frames lie flat with a cut edge or a rule. Notation stays clean engraved Bravura on a quiet, opaque reading plate with no texture or shadow behind it.",
   "signature": "Each new Question's staff plate folds up from the page on a hinge along its bottom edge: a fast rise, about 10% overshoot, a small quiver, still by about 1 s. It carries no meaning, and under reduced motion the plate is simply there.",
   "colorScheme": "light",
   "color": {
@@ -295,7 +295,7 @@
     "elevation-raised": {
       "$type": "shadow",
       "$value": "inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 1px 2px 0 0 var(--pop-up-score-edge), 2px 3px 2px 0 var(--pop-up-score-contact), 5px 7px 10px 0 var(--pop-up-score-cast)",
-      "$description": "Card on the page: a lit-side highlight inside the upper-left cut, the dark cut a hair wider on the shaded side, the card thickness, then a tight contact shadow and a soft cast shadow, both tinted by the world (never grey). Cards, keys, chips, buttons."
+      "$description": "A pressable card standing on the page: a lit-side highlight inside the upper-left cut, the dark cut a hair wider on the shaded side, the card thickness, then a tight contact shadow and a soft cast shadow, both tinted by the world (never grey). Primary pressable objects only (buttons, keypad keys, chips, the tap pad, the stepper) and a navigable card while the pointer is on it; informational cards, panels, feedback and frames lie flat. The full lift is reserved for the Question's staff plate."
     },
     "elevation-overlay": {
       "$type": "shadow",
@@ -768,7 +768,7 @@
       "color": {
         "background": {
           "$type": "color",
-          "$value": "#e6d5b2"
+          "$value": "#dbd1c2"
         },
         "foreground": {
           "$type": "color",
@@ -776,7 +776,7 @@
         },
         "surface-card": {
           "$type": "color",
-          "$value": "#eee1c4"
+          "$value": "#e5ded2"
         },
         "surface-card-foreground": {
           "$type": "color",
@@ -784,7 +784,7 @@
         },
         "surface-panel": {
           "$type": "color",
-          "$value": "#e9dabb"
+          "$value": "#dfd7ca"
         },
         "surface-panel-foreground": {
           "$type": "color",
@@ -792,7 +792,7 @@
         },
         "surface-shelf": {
           "$type": "color",
-          "$value": "#dccaa5"
+          "$value": "#d0c6b6"
         },
         "surface-shelf-foreground": {
           "$type": "color",
@@ -800,7 +800,7 @@
         },
         "surface-tray": {
           "$type": "color",
-          "$value": "#f2e7d0"
+          "$value": "#ebe5dc"
         },
         "surface-tray-foreground": {
           "$type": "color",
@@ -812,11 +812,11 @@
         },
         "primary-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "secondary": {
           "$type": "color",
-          "$value": "#eee1c4"
+          "$value": "#e5ded2"
         },
         "secondary-foreground": {
           "$type": "color",
@@ -824,7 +824,7 @@
         },
         "muted": {
           "$type": "color",
-          "$value": "#e0cfad"
+          "$value": "#d5cbbd"
         },
         "muted-foreground": {
           "$type": "color",
@@ -844,7 +844,7 @@
         },
         "destructive-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "border": {
           "$type": "color",
@@ -852,7 +852,7 @@
         },
         "input": {
           "$type": "color",
-          "$value": "#f5ecd9"
+          "$value": "#f0ebe3"
         },
         "ring": {
           "$type": "color",
@@ -864,7 +864,7 @@
         },
         "success-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "warning": {
           "$type": "color",
@@ -880,11 +880,11 @@
         },
         "info-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "score": {
           "$type": "color",
-          "$value": "#f7efdf"
+          "$value": "#f3efe8"
         },
         "score-foreground": {
           "$type": "color",
@@ -900,7 +900,7 @@
         },
         "cursor-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "highlight": {
           "$type": "color",
@@ -916,7 +916,7 @@
         },
         "correct-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "incorrect": {
           "$type": "color",
@@ -924,7 +924,7 @@
         },
         "incorrect-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "listening": {
           "$type": "color",
@@ -932,7 +932,7 @@
         },
         "listening-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "milestone": {
           "$type": "color",
@@ -940,11 +940,11 @@
         },
         "milestone-foreground": {
           "$type": "color",
-          "$value": "#f7edd8"
+          "$value": "#f1ebe3"
         },
         "key-white": {
           "$type": "color",
-          "$value": "#f3e9d3"
+          "$value": "#ede7de"
         },
         "key-white-foreground": {
           "$type": "color",
@@ -956,11 +956,11 @@
         },
         "key-black-foreground": {
           "$type": "color",
-          "$value": "#eee1c4"
+          "$value": "#e5ded2"
         },
         "shadow": {
           "$type": "color",
-          "$value": "#60341c40"
+          "$value": "#4a382f33"
         },
         "scrim": {
           "$type": "color",

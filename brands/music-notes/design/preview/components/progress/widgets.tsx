@@ -1,6 +1,7 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Icon } from '../Icon';
 import { Badge, CropMarks, Disclosure, Legend, VisuallyHidden } from '../primitives';
+import { Landmark } from '../landmark-scope';
 import { ChartMarker, StateShape, type MarkerName } from './shapes';
 import { EMBLEMS, type AttemptData, type Grade as GradeLetter, type PracticeDay, type SeriesPoint, type TrainerTileData } from './fixtures';
 
@@ -146,6 +147,9 @@ export function TryResult({
   juniorFact,
   breakdownOpen = true,
   headingLevel = 'h3',
+  links = {},
+  onTryAgain,
+  headingRef,
 }: {
   state?: 'finished' | 'stopped' | 'saving' | 'saved-offline';
   title: string;
@@ -164,6 +168,12 @@ export function TryResult({
   juniorFact?: string;
   breakdownOpen?: boolean;
   headingLevel?: Heading;
+  /** Where the actions go; the blueprint anchors by default. */
+  links?: Partial<Record<'tryAgain' | 'level' | 'review' | 'home', string>>;
+  /** A live Try restarts in place: "Try again" becomes a button. */
+  onTryAgain?: () => void;
+  /** The grade heading, so the screen can move focus to it when the result appears. */
+  headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const H = headingLevel;
   const id = useId();
@@ -179,7 +189,7 @@ export function TryResult({
       </p>
       <div className="mn-card mn-try-result__grade">
         <CropMarks />
-        <H id={`${id}-grade`} tabIndex={-1}>
+        <H id={`${id}-grade`} ref={headingRef} tabIndex={-1}>
           {grade ? <Grade grade={grade} size="xl" /> : <span data-part="no-grade">No grade: fewer than half were answered</span>}
         </H>
         <div data-part="figures">
@@ -253,18 +263,29 @@ export function TryResult({
         </div>
       </details>
       <div className="mn-try-result__actions">
-        <a className="mn-button" data-size="lg" href="#bp-question">
-          <Icon name="replay" className="mn-button__icon" />
-          <span>Try again</span>
-          <kbd className="mn-kbd">Enter</kbd>
-        </a>
-        <a className="mn-button mn-button--secondary" href="#bp-trainer-start">
+        {onTryAgain ? (
+          <button type="button" className="mn-button" data-size="lg" onClick={onTryAgain}>
+            <Icon name="replay" className="mn-button__icon" />
+            <span>Try again</span>
+            <kbd className="mn-kbd">Enter</kbd>
+          </button>
+        ) : (
+          <a className="mn-button" data-size="lg" href={links.tryAgain ?? '#bp-question'}>
+            <Icon name="replay" className="mn-button__icon" />
+            <span>Try again</span>
+            <kbd className="mn-kbd">Enter</kbd>
+          </a>
+        )}
+        <a className="mn-button mn-button--secondary" href={links.level ?? '#bp-trainer-start'}>
           <span>Choose another Level</span>
         </a>
-        <a className="mn-button mn-button--secondary" href="#bp-feedback">
-          <span>Review mistakes</span>
-        </a>
-        <a className="mn-button mn-button--ghost" href="#bp-home">
+        {/* "Review mistakes" opens the saved Attempt, so it joins the actions once the save lands; the rest never wait on it. */}
+        {state === 'saving' ? null : (
+          <a className="mn-button mn-button--secondary" href={links.review ?? '#bp-feedback'}>
+            <span>Review mistakes</span>
+          </a>
+        )}
+        <a className="mn-button mn-button--ghost" href={links.home ?? '#bp-home'}>
           <Icon name="home" className="mn-button__icon" />
           <span>Home</span>
         </a>
@@ -339,7 +360,7 @@ export function PracticeWeek({
   const H = headingLevel;
   const id = useId();
   return (
-    <section className="mn-practice-week" aria-labelledby={id} data-readonly={readOnly ? 'true' : undefined}>
+    <Landmark as="section" className="mn-practice-week" name={title} headingId={id} data-readonly={readOnly ? 'true' : undefined}>
       <H id={id} data-part="title">
         {title}
       </H>
@@ -368,7 +389,7 @@ export function PracticeWeek({
           <Icon name="flag" /> {goal}
         </p>
       ) : null}
-    </section>
+    </Landmark>
   );
 }
 
@@ -385,7 +406,7 @@ function ChartTable({ caption, columns, rows }: { caption: string; columns: stri
         <Icon name="chevron-right" />
         Show data table
       </summary>
-      <div className="mn-table__scroll" role="region" aria-label={caption} tabIndex={0}>
+      <Landmark as="div" className="mn-table__scroll" role="region" name={caption} tabIndex={0}>
         <table className="mn-table">
           <caption>{caption}</caption>
           <thead>
@@ -410,7 +431,7 @@ function ChartTable({ caption, columns, rows }: { caption: string; columns: stri
             ))}
           </tbody>
         </table>
-      </div>
+      </Landmark>
     </details>
   );
 }

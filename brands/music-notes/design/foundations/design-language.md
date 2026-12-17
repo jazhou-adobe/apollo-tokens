@@ -69,7 +69,7 @@ Surfaces are paper, not glass.
 
 Depth is flat: `elevation-raised` only for overlays and sticky trays, coloured by `shadow`. Radii stay small (`radius-sm`, `radius-md`) so things read as cut sheets.
 
-**Dark theme**: the same proof laid on a light table at night. Stock goes deep; key black becomes the light ink; cyan and yellow keep their jobs. Notation is light-on-dark at full contrast, never grey-on-dark.
+**Dark theme**: the same proof laid on a light table at night. Stock goes deep; key black becomes the light ink; cyan and yellow keep their jobs. Notation is light-on-dark at full contrast, never grey-on-dark. Planes step up in value, not in glow or brighter rules: fields (`input`) sit below the page, then `background`, `surface-card`, `surface-panel`, controls (`secondary`), and the `score` plate is the lightest plane, so the music reads as a lit plate rather than floating in the dark.
 
 ## Composition
 

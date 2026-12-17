@@ -1,7 +1,8 @@
 /*
  * Seeded world: Pop-up Score (music-notes-pop-up-score). Definition and documentation: pop-up-score.json.
  * A handmade pop-up music book (papercraft skill, web UI path): printed cardstock, thin dark cut edges with a lit-side
- * highlight on the upper-left, a visible card thickness and two soft shadows tinted by the page, never grey.
+ * highlight on the upper-left, a visible card thickness and soft shadows tinted by the page, never grey. Paper is stock
+ * colour, cut edge, contact shadow and hinge: no grain or procedural texture anywhere.
  * Signature: each new Question's staff plate folds up from the page on a hinge (paper spring, about 10% overshoot,
  * still by about 1 s); nothing moves under reduced motion.
  * Colour options: Recital programme (default, recommended), Night practice, Conservatoire, and original.
@@ -9,16 +10,21 @@
  * World helpers (--pop-up-score-*), recoloured by every palette block:
  *   edge (card thickness, a darker copy of the card), cut (the printed cut line), lit (the lit-side highlight inside the
  *   cut), contact / cast / press (the tight, wide and pressed shadows in the page's own shadow tint), ornament (register
- *   marks), fibre (one quiet fibre tile, 3-5 % value swing).
- * Composites, set once in the theme block: lift (the full card stack for identity pieces), pressed (a card pressed
- * into the page by its thickness), quiet (the cut highlight only), paper-up (the paper-spring easing, 12.4 % overshoot
- * with a quiver, sampled from the papercraft FlapSpring into linear()).
+ *   marks).
+ * Composites, set once in the theme block: pressed (a card pressed into the page by its thickness), quiet (the cut
+ * highlight and a hairline thickness: a card lying flat on the page), paper-up (the paper-spring easing, 12.4 %
+ * overshoot with a quiver, sampled from the papercraft FlapSpring into linear()).
  *
- * Intensity budget. Identity (page edges, trainer tiles, milestones, the Question's page and its signature) carries the
- * fibre and the full card stack. Function (buttons, chips, keys, the piano, inputs, menus, dialogs, navigation) keeps
- * the cut, the thickness and a short shadow, no fibre. Reading and writing (every staff and reading plate, prose,
- * explanations, form fields, numerals being read) stays a quiet opaque plane: no fibre and no shadow behind notation
- * or text.
+ * Depth budget: depth says what moves or can be pressed, so one card stands up at a time.
+ *   Lift (the full card stack, written on the plate itself): only the Question's staff plate, the card that folds up.
+ *   Raised (elevation-raised, a short shadow): primary pressable objects (buttons, keypad keys, chips, the tap pad, the
+ *   stepper, the piano) and a navigable card while the pointer is on it.
+ *   Flat: everything that frames or reports (chrome bars, cards, panels, trainer tiles at rest, milestones, the
+ *   practice week, level options at rest, navigation state, Try progress, feedback, alerts, reference frames) lies on
+ *   the page with a cut edge or its rule, no cast shadow.
+ *   Overlays (dialogs, menus, popovers, toasts, tooltips) float above the page with the overlay shadows.
+ * Reading and writing (every staff and reading plate, prose, explanations, form fields, numerals being read) stays a
+ * quiet opaque plane: no texture and no shadow behind notation or text.
  */
 
 /* Recital programme: manuscript cream page, concert-programme card, engraving ink, felt-hammer claret keys, programme-green cursor, brass highlighter. */
@@ -94,7 +100,6 @@ html[data-theme="music-notes-pop-up-score"] {
   --mn-radius-lg: 0.4375rem;
   --mn-elevation-raised: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 1px 2px 0 0 var(--pop-up-score-edge), 2px 3px 2px 0 var(--pop-up-score-contact), 5px 7px 10px 0 var(--pop-up-score-cast);
   --mn-elevation-overlay: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 2px 3px 0 0 var(--pop-up-score-edge), 4px 6px 4px 0 var(--pop-up-score-contact), 16px 24px 36px 0 var(--pop-up-score-cast);
-  --pop-up-score-lift: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-cut), 2px 3px 0 0 var(--pop-up-score-edge), 3px 4px 3px 0 var(--pop-up-score-contact), 10px 14px 22px 0 var(--pop-up-score-cast);
   --pop-up-score-pressed: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 1px 0 var(--pop-up-score-press);
   --pop-up-score-quiet: inset 1px 1px 0 0 var(--pop-up-score-lit), 1px 1px 0 0 var(--pop-up-score-edge);
   --pop-up-score-paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971, 0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011, 1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
@@ -105,7 +110,6 @@ html[data-theme="music-notes-pop-up-score"] {
   --pop-up-score-cast: #522e223d;
   --pop-up-score-press: #522e2273;
   --pop-up-score-ornament: #8a5f1c;
-  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 /* Night practice: the same book read by a lamp at night. Deep ink-blue page, cream ink, rose-clay keys, sage cursor and a deep amber highlighter under light notation; shadows go navy. */
@@ -173,7 +177,6 @@ html[data-theme="music-notes-pop-up-score"][data-palette="night"] {
   --pop-up-score-cast: #06081a3d;
   --pop-up-score-press: #06081a73;
   --pop-up-score-ornament: #e0b866;
-  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .02 0 0 0 0 .06 .5 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 /* Conservatoire: cool grey-green score paper, navy ink, conservatoire-blue keys, teal cursor, ochre highlighter; shadows slate. */
@@ -241,99 +244,84 @@ html[data-theme="music-notes-pop-up-score"][data-palette="conservatoire"] {
   --pop-up-score-cast: #28344a3d;
   --pop-up-score-press: #28344a73;
   --pop-up-score-ornament: #8a5e14;
-  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .2 0 0 0 0 .27 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
-/* original: the world's first colours. Kraft manuscript card, umber ink, brick-red keys, moss cursor, a gold highlighter. */
+/* original: the world's first colours. Plain grey-kraft board (desaturated so it reads as card, not aged parchment), umber ink, brick-red keys, moss cursor, a gold highlighter; shadows a soft grey-umber. */
 html[data-theme="music-notes-pop-up-score"][data-palette="original"] {
   color-scheme: light;
-  --mn-background: #e6d5b2;
+  --mn-background: #dbd1c2;
   --mn-foreground: #33221a;
-  --mn-surface-card: #eee1c4;
+  --mn-surface-card: #e5ded2;
   --mn-surface-card-foreground: #33221a;
-  --mn-surface-panel: #e9dabb;
+  --mn-surface-panel: #dfd7ca;
   --mn-surface-panel-foreground: #33221a;
-  --mn-surface-shelf: #dccaa5;
+  --mn-surface-shelf: #d0c6b6;
   --mn-surface-shelf-foreground: #33221a;
-  --mn-surface-tray: #f2e7d0;
+  --mn-surface-tray: #ebe5dc;
   --mn-surface-tray-foreground: #33221a;
   --mn-primary: #8c3a22;
-  --mn-primary-foreground: #f7edd8;
-  --mn-secondary: #eee1c4;
+  --mn-primary-foreground: #f1ebe3;
+  --mn-secondary: #e5ded2;
   --mn-secondary-foreground: #33221a;
-  --mn-muted: #e0cfad;
+  --mn-muted: #d5cbbd;
   --mn-muted-foreground: #5a4234;
   --mn-accent: #d9dfc6;
   --mn-accent-foreground: #33221a;
   --mn-destructive: #a02a1e;
-  --mn-destructive-foreground: #f7edd8;
+  --mn-destructive-foreground: #f1ebe3;
   --mn-border: #7c6450;
-  --mn-input: #f5ecd9;
+  --mn-input: #f0ebe3;
   --mn-ring: #33221a;
   --mn-success: #36663c;
-  --mn-success-foreground: #f7edd8;
+  --mn-success-foreground: #f1ebe3;
   --mn-warning: #e2b75a;
   --mn-warning-foreground: #33221a;
   --mn-info: #2f4f68;
-  --mn-info-foreground: #f7edd8;
-  --mn-score: #f7efdf;
+  --mn-info-foreground: #f1ebe3;
+  --mn-score: #f3efe8;
   --mn-score-foreground: #33221a;
   --mn-staff-line: #5a4234;
   --mn-cursor: #3e5e3a;
-  --mn-cursor-foreground: #f7edd8;
+  --mn-cursor-foreground: #f1ebe3;
   --mn-highlight: #eed28a;
   --mn-highlight-foreground: #33221a;
   --mn-correct: #36663c;
-  --mn-correct-foreground: #f7edd8;
+  --mn-correct-foreground: #f1ebe3;
   --mn-incorrect: #93401e;
-  --mn-incorrect-foreground: #f7edd8;
+  --mn-incorrect-foreground: #f1ebe3;
   --mn-listening: #2a5f66;
-  --mn-listening-foreground: #f7edd8;
+  --mn-listening-foreground: #f1ebe3;
   --mn-milestone: #7f5c14;
-  --mn-milestone-foreground: #f7edd8;
-  --mn-key-white: #f3e9d3;
+  --mn-milestone-foreground: #f1ebe3;
+  --mn-key-white: #ede7de;
   --mn-key-white-foreground: #33221a;
   --mn-key-black: #2a1c16;
-  --mn-key-black-foreground: #eee1c4;
-  --mn-shadow: #60341c40;
+  --mn-key-black-foreground: #e5ded2;
+  --mn-shadow: #4a382f33;
   --mn-scrim: #33221aa6;
   --mn-chart-1: #3e5e3a;
   --mn-chart-2: #93401e;
   --mn-chart-3: #2f4f68;
   --mn-chart-4: #6e3a5c;
   --mn-chart-5: #7f5c14;
-  --pop-up-score-edge: #c9b088;
-  --pop-up-score-cut: #5a3424;
-  --pop-up-score-lit: #faf1ddd9;
-  --pop-up-score-contact: #60341c6b;
-  --pop-up-score-cast: #60341c3d;
-  --pop-up-score-press: #60341c73;
+  --pop-up-score-edge: #bbae9b;
+  --pop-up-score-cut: #4f382f;
+  --pop-up-score-lit: #f4efe8d9;
+  --pop-up-score-contact: #4a382f52;
+  --pop-up-score-cast: #4a382f2e;
+  --pop-up-score-press: #4a382f5c;
   --pop-up-score-ornament: #8f6a1c;
-  --pop-up-score-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
-/* ---------- Skins: identity (page edges, trainer tiles, milestones) ---------- */
+/* ---------- Skins: the page (chrome, ornaments) ---------- */
 
-/* The page edges are printed card: fibre on the chrome that frames the page, never behind prose or notation. */
-html[data-theme="music-notes-pop-up-score"] .mn-preview-sidebar,
-html[data-theme="music-notes-pop-up-score"] .mn-app-bar,
-html[data-theme="music-notes-pop-up-score"] .mn-try-bar,
-html[data-theme="music-notes-pop-up-score"] .mn-bottom-nav {
-  background-image: var(--pop-up-score-fibre);
-}
+/* The chrome that frames the page is trimmed by a printed rule: flat on the page, no shadow. */
 html[data-theme="music-notes-pop-up-score"] .mn-app-bar,
 html[data-theme="music-notes-pop-up-score"] .mn-try-bar {
-  box-shadow: 0 1px 0 0 var(--pop-up-score-edge), 0 3px 4px 0 var(--pop-up-score-cast);
+  box-shadow: 0 1px 0 0 var(--pop-up-score-edge);
 }
 html[data-theme="music-notes-pop-up-score"] .mn-bottom-nav {
-  box-shadow: 0 -1px 0 0 var(--pop-up-score-edge), 0 -3px 4px 0 var(--pop-up-score-cast);
-}
-
-/* Trainer tiles and milestones are the book's illustrated cards: fibre and the full card stack. */
-html[data-theme="music-notes-pop-up-score"] .mn-trainer-tile,
-html[data-theme="music-notes-pop-up-score"] .mn-milestone {
-  background-image: var(--pop-up-score-fibre);
-  box-shadow: var(--pop-up-score-lift);
+  box-shadow: 0 -1px 0 0 var(--pop-up-score-edge);
 }
 
 /* Crop marks belong to the proof; a pop-up book has none. Register marks stay as small brass ornaments. */
@@ -346,17 +334,33 @@ html[data-theme="music-notes-pop-up-score"] .mn-register-mark {
 
 /* ---------- Skins: function (containers, controls, keys) ---------- */
 
-/* Cards and panels: cut card on the page, slightly uneven corners, a short shadow, no fibre (they hold reading text). */
+/* Cards and panels lie flat on the page: cut card with slightly uneven corners and its cut edge, no cast shadow (they
+   hold reading text and report state; nothing about them moves). Trainer tiles, milestones and level options are cards
+   too. Feedback, alerts and reference frames keep only their printed rule. */
 html[data-theme="music-notes-pop-up-score"] .mn-card,
 html[data-theme="music-notes-pop-up-score"] .mn-panel,
-html[data-theme="music-notes-pop-up-score"] .mn-feedback,
-html[data-theme="music-notes-pop-up-score"] .mn-alert,
+html[data-theme="music-notes-pop-up-score"] .mn-milestone,
 html[data-theme="music-notes-pop-up-score"] .mn-level-picker__option,
 html[data-theme="music-notes-pop-up-score"] .mn-midi-status:not([data-compact='true']),
 html[data-theme="music-notes-pop-up-score"] .mn-practice-week,
-html[data-theme="music-notes-pop-up-score"] .mn-permission-card,
+html[data-theme="music-notes-pop-up-score"] .mn-permission-card {
+  border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
+  box-shadow: var(--pop-up-score-quiet);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-feedback,
+html[data-theme="music-notes-pop-up-score"] .mn-alert,
 html[data-theme="music-notes-pop-up-score"] .mn-preview-frame {
   border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
+}
+/* A card you can open stands up a card's thickness while the pointer is on it, then lies back down. */
+html[data-theme="music-notes-pop-up-score"] .mn-trainer-tile,
+html[data-theme="music-notes-pop-up-score"] .mn-level-picker__option {
+  transition:
+    border-color var(--mn-motion-fast) var(--mn-easing-standard),
+    box-shadow var(--mn-motion-fast) var(--mn-easing-standard);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-trainer-tile:hover,
+html[data-theme="music-notes-pop-up-score"] .mn-level-picker__option:hover {
   box-shadow: var(--mn-elevation-raised);
 }
 html[data-theme="music-notes-pop-up-score"] .mn-dialog,
@@ -422,10 +426,10 @@ html[data-theme="music-notes-pop-up-score"] .mn-keypad__key[aria-disabled='true'
   box-shadow: var(--pop-up-score-quiet);
 }
 
-/* Navigation: the current page is a card tab pulled out of the shelf. */
+/* Navigation: the current page is a card tab laid on the shelf, flat with its cut edge. */
 html[data-theme="music-notes-pop-up-score"] .mn-side-nav__item[aria-current='page'] {
   background-color: var(--mn-surface-card);
-  box-shadow: var(--mn-elevation-raised);
+  box-shadow: var(--pop-up-score-quiet);
 }
 
 /* Fields are slots cut into the card: one shaded inner edge, the writing surface stays plain and opaque. */
@@ -440,30 +444,32 @@ html[data-theme="music-notes-pop-up-score"] .mn-select {
 html[data-theme="music-notes-pop-up-score"] .mn-piano__key {
   box-shadow: inset 1px 0 0 0 var(--pop-up-score-lit), 1px 2px 0 0 var(--pop-up-score-edge), 2px 3px 2px 0 var(--pop-up-score-contact);
 }
+/* A black key's button is a transparent hit target a white key wide; the drawn key is its ::before, so the shadow goes
+   there and never around the invisible box. */
 html[data-theme="music-notes-pop-up-score"] .mn-piano__key--black {
+  box-shadow: none;
+}
+html[data-theme="music-notes-pop-up-score"] .mn-piano__key--black::before {
   box-shadow: 2px 3px 3px 0 var(--pop-up-score-press);
+}
+html[data-theme="music-notes-pop-up-score"] .mn-piano:not([data-echo='true']) .mn-piano__key--black:active::before,
+html[data-theme="music-notes-pop-up-score"] .mn-piano__key--black[data-state='pressed']::before {
+  box-shadow: none;
 }
 html[data-theme="music-notes-pop-up-score"] .mn-piano:not([data-echo='true']) .mn-piano__key:active,
 html[data-theme="music-notes-pop-up-score"] .mn-piano__key[data-state='pressed'] {
   transform: translateY(var(--mn-border-width-thick));
+}
+html[data-theme="music-notes-pop-up-score"] .mn-piano:not([data-echo='true']) .mn-piano__key:not(.mn-piano__key--black):active,
+html[data-theme="music-notes-pop-up-score"] .mn-piano__key:not(.mn-piano__key--black)[data-state='pressed'] {
   box-shadow: inset 1px 0 0 0 var(--pop-up-score-lit);
 }
 
-/* Try progress: done Questions are thin card tabs; the current one stands up with the plate. */
+/* Try progress reports state, it does not perform: every Question is a thin printed tab, and the current one changes
+   quietly and at once (the core's cursor border), with no lift and no fold. */
 html[data-theme="music-notes-pop-up-score"] .mn-try-progress__step {
   border-radius: var(--mn-radius-sm);
   box-shadow: 1px 1px 0 0 var(--pop-up-score-edge);
-}
-html[data-theme="music-notes-pop-up-score"] .mn-try-progress__step[data-state='current'] {
-  box-shadow: var(--mn-elevation-raised);
-  transform-origin: 50% 100%;
-}
-
-/* Practice week: each practised day and today is a small card on the panel; rest days stay printed on it. */
-html[data-theme="music-notes-pop-up-score"] .mn-practice-week__day:not([data-state]),
-html[data-theme="music-notes-pop-up-score"] .mn-practice-week__day[aria-current='date'] {
-  background-color: var(--mn-surface-card);
-  box-shadow: var(--mn-elevation-raised);
 }
 
 /* Numerals in the book's italic figures (the Question count, stats); the grade letter stays upright. */
@@ -474,13 +480,13 @@ html[data-theme="music-notes-pop-up-score"] .mn-try-progress__count [data-part='
 
 /* ---------- Reading and writing: the Question's page and its plate ---------- */
 
-/* The Question's staff plate is a card glued to the page along a crease. The page around it carries the fibre and a
-   soft shade from the fold; the plate itself is the opaque score with its cut edge and two shadows outside it, never
-   fibre or shadow behind the notation. */
+/* The Question's staff plate is a card glued to the page along a crease: the one object with the full lift. The page
+   around it is plain stock with a soft shade from the fold; the plate itself is the opaque score with its cut edge and
+   two shadows outside it, never texture or shadow behind the notation. */
 html[data-theme="music-notes-pop-up-score"] .mn-question__plate {
   padding: var(--mn-space-3) var(--mn-space-3) var(--mn-space-4);
   border-radius: var(--mn-radius-sm) var(--mn-radius-md) var(--mn-radius-sm) var(--mn-radius-lg);
-  background: var(--pop-up-score-fibre), var(--mn-muted);
+  background: var(--mn-muted);
   box-shadow: inset 0 0 0 1px var(--pop-up-score-edge), inset 0 var(--mn-space-3) var(--mn-space-4) calc(var(--mn-space-3) * -1) var(--pop-up-score-cast);
 }
 html[data-theme="music-notes-pop-up-score"] .mn-question__plate > .mn-staff {
@@ -496,16 +502,13 @@ html[data-theme="music-notes-pop-up-score"] .mn-question__plate > .mn-staff {
 /* ---------- Signature: the bar folds up from the page ---------- */
 
 /* Each new Question mounts a new staff (Specimen keys it per Question), so the plate rises on its bottom hinge: a fast
-   rise, 12 % overshoot toward the reader, a small quiver, still by about 0.9 s. The current Try progress tab follows
-   80 ms later. Decorative only: the Question, its cursor and its answers are all there from the first frame, and with
-   reduced motion nothing moves. */
+   rise, 12 % overshoot toward the reader, a small quiver, still by about 0.9 s. The plate alone owns the fold; nothing
+   else on the screen repeats it. Decorative only: the Question, its cursor and its answers are all there from the first
+   frame, and with reduced motion nothing moves. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-theme="music-notes-pop-up-score"] .mn-question__plate > .mn-staff {
     transform-origin: 50% 100%;
     animation: pop-up-score-fold-up 1s var(--pop-up-score-paper-up) backwards;
-  }
-  html[data-theme="music-notes-pop-up-score"] .mn-try-progress__step[data-state='current'] {
-    animation: pop-up-score-fold-up 0.8s var(--pop-up-score-paper-up) 80ms backwards;
   }
 }
 

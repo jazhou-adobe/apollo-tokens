@@ -38,9 +38,8 @@ export function AgentRecipeSection() {
   return (
     <Section
       id="agent-recipe"
-      kicker="For agents"
       title="Agent recipe"
-      lead="Twelve steps from agent-contract/screen-generation-rules.md. Follow them in order; the validator and the preview check the rest."
+      lead="Twelve steps from agent-contract/screen-generation-rules.md, in order."
     >
       <ol className="mn-preview-recipe">
         {STEPS.map((step) => (

@@ -74,6 +74,13 @@ export interface EngraveOptions {
   showNoteNames: boolean;
   /** Proportional spacing in staff spaces per quaver (tap timelines); default is engraved spacing. */
   proportional?: number;
+  /**
+   * Horizontal engraving spacing: 1 is the engraved default. The staff lowers it (never staff-space) when a lone bar is
+   * wider than the plate; below 1, mark labels alternate between two rows so neighbouring words need no extra width.
+   */
+  spacing?: number;
+  /** Marks print their Stand-length `short` label. */
+  shortLabels?: boolean;
 }
 
 export interface Glyph {
@@ -100,7 +107,7 @@ export interface NoteLayout {
   flag?: Glyph;
   name?: { x: number; y: number; text: string };
   ghost?: { cx: number; cy: number; accidental?: Glyph; ledgers: { y: number; x1: number; x2: number }[]; name: { x: number; y: number; text: string } };
-  mark?: NoteMark & { cx: number; glyphY: number; labelY: number; ringR: number; tickX?: number; tickY1?: number; tickY2?: number };
+  mark?: NoteMark & { cx: number; glyphY: number; labelX: number; labelY: number; ringR: number; tickX?: number; tickY1?: number; tickY2?: number };
   box: { x0: number; y0: number; x1: number; y1: number };
   /** Onset in quavers from the bar start. */
   onset: number;
@@ -157,15 +164,15 @@ export const quaversOf = (note: StaffNote) => QUAVERS[note.duration ?? 'quarter'
 /** Quavers per beat: a dotted crotchet in compound time, else the denominator's note. */
 export const beatQuavers = (time?: [number, number]) => (!time ? 2 : time[1] === 8 && time[0] % 3 === 0 && time[0] > 3 ? 3 : 8 / time[1]);
 
-function headerGlyphs(clef: Clef, staffTop: number, x: number, keySignature: number, rhythm: boolean) {
+function headerGlyphs(clef: Clef, staffTop: number, x: number, keySignature: number, rhythm: boolean, spacing: number) {
   const glyphs: Glyph[] = [];
   if (rhythm) {
-    glyphs.push({ x: x + 0.6, y: staffTop + 2, text: GLYPH.percussionClef });
-    return { glyphs, end: x + 0.6 + WIDTH.percussionClef + 1 };
+    glyphs.push({ x: x + 0.6 * spacing, y: staffTop + 2, text: GLYPH.percussionClef });
+    return { glyphs, end: x + 0.6 * spacing + WIDTH.percussionClef + spacing };
   }
   const { glyph, width } = CLEF_GLYPH[clef];
-  glyphs.push({ x: x + 0.6, y: staffTop + CLEF_Y[clef], text: glyph });
-  let cursor = x + 0.6 + width + 0.8;
+  glyphs.push({ x: x + 0.6 * spacing, y: staffTop + CLEF_Y[clef], text: glyph });
+  let cursor = x + 0.6 * spacing + width + 0.8 * spacing;
   const kind = keySignature > 0 ? 'sharp' : 'flat';
   const step = (kind === 'sharp' ? WIDTH.sharp : WIDTH.flat) + 0.1;
   for (const position of KEY_SIGNATURE_POSITIONS[clef][kind].slice(0, Math.abs(keySignature))) {
@@ -175,7 +182,7 @@ function headerGlyphs(clef: Clef, staffTop: number, x: number, keySignature: num
   return { glyphs, end: cursor + (keySignature ? 0.7 : 0) };
 }
 
-function timeGlyphs(time: [number, number], staffTop: number, x: number) {
+function timeGlyphs(time: [number, number], staffTop: number, x: number, spacing: number) {
   const glyphs: Glyph[] = [];
   const rows: [string, number][] = [[String(time[0]), staffTop + 1], [String(time[1]), staffTop + 3]];
   const width = Math.max(...rows.map(([digits]) => digits.length)) * WIDTH.timeSigDigit;
@@ -183,7 +190,7 @@ function timeGlyphs(time: [number, number], staffTop: number, x: number) {
     const rowWidth = digits.length * WIDTH.timeSigDigit;
     [...digits].forEach((digit, i) => glyphs.push({ x: x + (width - rowWidth) / 2 + i * WIDTH.timeSigDigit, y, text: GLYPH.timeSigDigit(Number(digit)) }));
   }
-  return { glyphs, end: x + width + 1.2 };
+  return { glyphs, end: x + width + 1.2 * spacing };
 }
 
 interface Event {
@@ -209,17 +216,22 @@ export function engraveSystem(bars: { index: number; upper: StaffBar; lower?: St
   const staffTops = options.grand ? [0, GRAND_GAP] : [0];
   const clefs: Clef[] = [options.clef, options.lowerClef];
   const staffX0 = options.grand ? 1.6 : 0;
+  const spacing = options.spacing ?? 1;
+  const tight = spacing < 1;
+  const labelOf = (mark: NoteMark) => (options.shortLabels && mark.short ? mark.short : mark.label);
+  // White space after a notehead at the tightest; 0.6 of a space down to spacing 0.5, then down to 0.4.
+  const clearance = Math.min(0.6, Math.max(0.4, 1.2 * spacing));
   const header: Glyph[] = [];
   let headerEnd = staffX0;
   for (let s = 0; s < staffCount; s++) {
-    const result = headerGlyphs(clefs[s], staffTops[s], staffX0, options.rhythm ? 0 : options.keySignature, options.rhythm);
+    const result = headerGlyphs(clefs[s], staffTops[s], staffX0, options.rhythm ? 0 : options.keySignature, options.rhythm, spacing);
     header.push(...result.glyphs);
     headerEnd = Math.max(headerEnd, result.end);
   }
   if (first && options.time) {
     let end = headerEnd;
     for (let s = 0; s < staffCount; s++) {
-      const result = timeGlyphs(options.time, staffTops[s], headerEnd);
+      const result = timeGlyphs(options.time, staffTops[s], headerEnd, spacing);
       header.push(...result.glyphs);
       end = Math.max(end, result.end);
     }
@@ -236,6 +248,10 @@ export function engraveSystem(bars: { index: number; upper: StaffBar; lower?: St
   let order = startOrder;
   let minY = -1;
   let maxY = staffTops[staffCount - 1] + 5;
+  // Tight spacing: labelled onsets alternate label rows; only the last label on each row constrains the next.
+  const labelRowOf = new Map<StaffNote, number>();
+  const lastOnRow: ({ x: number; half: number } | null)[] = [null, null];
+  let labelled = 0;
 
   for (const { index: barIndex, upper, lower } of bars) {
     const repeatStart = upper.barline === 'repeat-start';
@@ -266,26 +282,41 @@ export function engraveSystem(bars: { index: number; upper: StaffBar; lower?: St
     const onsets = [...new Set(events.map((event) => event.onset))].sort((a, b) => a - b);
     const onsetX = new Map<number, number>();
     // Half the widest mark label at each onset: labels are centred under their notes.
-    const labelHalf = onsets.map((onset) => Math.max(0, ...events.filter((event) => event.onset === onset && event.note.mark).map((event) => (event.note.mark!.label.length * CHAR) / 2)));
+    const labelHalf = onsets.map((onset) => Math.max(0, ...events.filter((event) => event.onset === onset && event.note.mark).map((event) => (labelOf(event.note.mark!).length * CHAR) / 2)));
     // The first label may reach back past the barline; the previous bar's last label stops before it.
-    x += Math.max(repeatStart ? 2.2 : 1.2, (labelHalf[0] ?? 0) - 0.3);
+    x += Math.max((repeatStart ? 2.2 : 1.2) * spacing, tight ? 0 : (labelHalf[0] ?? 0) - 0.3);
     for (const [onsetIndex, onset] of onsets.entries()) {
       const here = events.filter((event) => event.onset === onset);
       const accidentalRoom = Math.max(0, ...here.map((event) => (event.accidental ? ACCIDENTAL_WIDTH[event.accidental] + 0.3 : 0)));
       x += accidentalRoom;
+      if (tight && labelHalf[onsetIndex]) {
+        const row = labelled++ % 2;
+        const previous = lastOnRow[row];
+        if (previous) x = Math.max(x, previous.x + previous.half + labelHalf[onsetIndex] + 0.6);
+        lastOnRow[row] = { x, half: labelHalf[onsetIndex] };
+        for (const event of here) if (event.note.mark) labelRowOf.set(event.note, row);
+      }
       onsetX.set(onset, x);
       const shortest = Math.min(...here.map((event) => quaversOf(event.note)));
       const shortestEvent = here.find((event) => quaversOf(event.note) === shortest)!;
+      const widestHead = Math.max(...here.map((event) => (event.note.duration === 'whole' ? WIDTH.noteheadWhole : WIDTH.noteheadBlack)));
+      const dotted = here.some((event) => event.note.dotted);
       let advance = options.proportional
         ? shortest * options.proportional
-        : SPACING[shortestEvent.note.duration ?? 'quarter'] + (shortestEvent.note.dotted ? 0.7 : 0);
+        : Math.max(
+            (SPACING[shortestEvent.note.duration ?? 'quarter'] + (shortestEvent.note.dotted ? 0.7 : 0)) * spacing,
+            // Tightest: clear the notehead (and dot), and under tight spacing the barline after the bar's last note.
+            widestHead + (dotted ? 0.7 : 0) + clearance + (tight && onsetIndex === onsets.length - 1 ? clearance : 0),
+          );
       for (const event of here) {
         const head = event.note.duration === 'whole' ? WIDTH.noteheadWhole : WIDTH.noteheadBlack;
         if (event.note.ghost) advance = Math.max(advance, head + 3.4);
         if (options.showNoteNames || event.note.name) advance = Math.max(advance, 2.4);
       }
-      const nextHalf = labelHalf[onsetIndex + 1] ?? (labelHalf[onsetIndex] ? 0.6 : 0);
-      if (labelHalf[onsetIndex] || nextHalf) advance = Math.max(advance, labelHalf[onsetIndex] + nextHalf + 0.6);
+      if (!tight) {
+        const nextHalf = labelHalf[onsetIndex + 1] ?? (labelHalf[onsetIndex] ? 0.6 : 0);
+        if (labelHalf[onsetIndex] || nextHalf) advance = Math.max(advance, labelHalf[onsetIndex] + nextHalf + 0.6);
+      }
       x += advance;
     }
     x += 0.2;
@@ -472,8 +503,10 @@ export function engraveSystem(bars: { index: number; upper: StaffBar; lower?: St
         }
         note.mark = {
           ...mark,
+          label: labelOf(mark),
           cx,
           glyphY,
+          labelX: cx,
           labelY,
           ringR: note.width / 2 + 0.55,
           ...(timing
@@ -513,12 +546,22 @@ export function engraveSystem(bars: { index: number; upper: StaffBar; lower?: St
     const marked = staffNotes.filter((note) => note.mark);
     if (!marked.length) continue;
     const ghostRow = Math.max(0, ...staffNotes.filter((note) => note.ghost).map((note) => note.ghost!.name.y));
+    // A second label row (tight spacing) sits one label line further from the staff.
+    const rowShift = (note: NoteLayout) => (labelRowOf.get(note.source) ?? 0) * 1.5;
     if (options.rhythm) {
       const glyphRow = Math.min(...marked.map((note) => note.mark!.glyphY));
-      for (const note of marked) Object.assign(note.mark!, { glyphY: glyphRow, labelY: glyphRow - 1.2 });
+      for (const note of marked) Object.assign(note.mark!, { glyphY: glyphRow, labelY: glyphRow - 1.2 - rowShift(note) });
     } else {
       const glyphRow = Math.max(nameRow ? nameRow + 1.6 : 0, ghostRow ? ghostRow + 1.6 : 0, ...marked.map((note) => note.mark!.glyphY));
-      for (const note of marked) Object.assign(note.mark!, { glyphY: glyphRow, labelY: glyphRow + 1.9 });
+      for (const note of marked) Object.assign(note.mark!, { glyphY: glyphRow, labelY: glyphRow + 1.9 + rowShift(note) });
+    }
+  }
+  // Tight spacing keeps every label inside the system rather than widening it.
+  if (tight) {
+    for (const note of notes) {
+      if (!note.mark) continue;
+      const half = (note.mark.label.length * CHAR) / 2;
+      note.mark.labelX = Math.max(staffX0 + half, Math.min(x + 0.4 - half, note.mark.cx));
     }
   }
 

@@ -98,7 +98,7 @@ Mic and latency set-up: does the app hear the instrument, and how late does audi
 
 Tempo and beat for rhythm Trainers, sight-reading lines and tap calibration.
 
-- Anatomy: `.mn-metronome__tempo` (♩ = 72 in `numeral-lg`, with an `mn-number-stepper` on Trainer start), `.mn-metronome__beats` (one `.mn-metronome__beat` per beat in the bar, numbered 1–4 in `numeral-md`), `.mn-metronome__toggle` (Sound on/off, `aria-pressed`, and the click pattern: every beat, beats 2 and 4, once a bar, silent after count-in).
+- Anatomy: `.mn-metronome__tempo` (♩ = 72 in `numeral-lg`, drawn `aria-hidden` with visually hidden words beside it, "Tempo: 72 crotchet beats a minute"; with an `mn-number-stepper` on Trainer start), `.mn-metronome__beats` (one `.mn-metronome__beat` per beat in the bar, numbered 1–4 in `numeral-md`), `.mn-metronome__toggle` (Sound on/off, `aria-pressed`, and the click pattern: every beat, beats 2 and 4, once a bar, silent after count-in).
 - `data-state`: `stopped`, `count-in`, `running`, `muted` (visual beats only, "Sound off" in words).
 - The current beat takes the `cursor` boundary at `border-width-thick` and `aria-current="true"`; beat 1 is a larger cell. It changes state on each beat; it never flashes or glows. Above 180 beats a minute only the downbeat changes.
 - Tokens: `surface-panel`, `border`, `cursor`, `numeral-*`, `meter-height` for the beat-cell height.

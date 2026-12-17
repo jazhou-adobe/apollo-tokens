@@ -11,7 +11,7 @@ export interface KeypadKey {
   id: string;
   /** The answer in words or signs. */
   label: ReactNode;
-  /** Accessible name when the label is a Bravura sign. */
+  /** The words for a purely graphical label (a Bravura sign): the sign is hidden from assistive technology and these words stand in for it. */
   name?: string;
   caption?: string;
   /** The shortcut cap ("A", "1"). */
@@ -39,10 +39,15 @@ const MAJOR_KEYS = ['C', 'C♭', 'C♯', 'D', 'D♭', 'E', 'E♭', 'F', 'F♯', 
 const MINOR_KEYS = ['C', 'C♯', 'D', 'D♯', 'E', 'E♭', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'A♭', 'B', 'B♭'];
 /** The 15 Keys of a mode as a letter-by-accidental grid. */
 export function keyGrid(mode: 'major' | 'minor'): KeypadKey[] {
+  // The name is the label as printed ("C♭"), then the mode, unprinted.
   return (mode === 'major' ? MAJOR_KEYS : MINOR_KEYS).map((name) => ({
     id: name,
-    label: name,
-    name: `${name.replace('♭', ' flat').replace('♯', ' sharp')} ${mode}`,
+    label: (
+      <>
+        {name}
+        <span className="mn-visually-hidden"> {mode}</span>
+      </>
+    ),
     column: name[0],
     row: name.endsWith('♭') ? 'flat' : name.endsWith('♯') ? 'sharp' : 'natural',
   }));
@@ -163,7 +168,6 @@ export function Keypad({ variant, label, keys = DEFAULT_KEYS[variant] ?? [], res
         aria-selected={grid ? pressed || result !== undefined : undefined}
         aria-disabled={waiting ? 'true' : undefined}
         aria-describedby={disabledReason ? reasonId : undefined}
-        aria-label={key.name ? `${key.name}${result ? `, ${RESULT_WORD[result].toLowerCase()}` : ''}` : undefined}
         aria-keyshortcuts={key.kbd}
         data-result={result}
         tabIndex={key.id === focusId ? 0 : -1}
@@ -178,7 +182,16 @@ export function Keypad({ variant, label, keys = DEFAULT_KEYS[variant] ?? [], res
             {key.kbd}
           </kbd>
         ) : null}
-        <span className="mn-keypad__label">{key.label}</span>
+        <span className="mn-keypad__label">
+          {key.name ? (
+            <>
+              <span aria-hidden="true">{key.label}</span>
+              <span className="mn-visually-hidden">{key.name}</span>
+            </>
+          ) : (
+            key.label
+          )}
+        </span>
         {key.caption ? <span className="mn-keypad__caption">{key.caption}</span> : null}
         {pressed && !result ? (
           <span className="mn-keypad__mark" data-mark="selected">

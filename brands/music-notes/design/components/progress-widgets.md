@@ -64,6 +64,7 @@ The end of a Try, finished or stopped.
   - `.mn-try-result__actions`: "Try again" (primary), "Choose another Level", "Review mistakes", "Home".
   - An `mn-milestone` above the grade only when this Try earned one.
 - `data-state`: `finished`, `stopped` ("Stopped after 4 Questions. Saved in History." with the score so far, no grade if fewer than half answered), `saving` (`aria-busy`), `saved-offline` ("Saved on this device. It will sync later.").
+- Saving never dims the actions: every action shown is available at full contrast. "Try again", "Choose another Level" and "Home" do not wait for the save; "Review mistakes" opens the saved Attempt, so it is left out until the save lands.
 - Tokens: `surface-card`, `border`, `foreground`; `correct`/`incorrect` only in the breakdown's marks; `milestone` only in a milestone.
 - Junior: grade with one encouraging fact ("You named every 3rd right"); breakdown collapsed. Stand: grade, score and "Try again" readable at distance; Enter or pedal = Try again, Right Arrow = Home.
 - Focus moves to the grade heading; the result is announced once in `role="status"`.

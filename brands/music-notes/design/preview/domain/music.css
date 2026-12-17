@@ -39,6 +39,10 @@
   background: var(--mn-score);
   color: var(--mn-score-foreground);
 }
+/* A lone bar wider than the plate: spacing tightens (staff.tsx) and the inset drops to half a space before any scroll. */
+.mn-staff[data-spacing='tight'] {
+  padding-inline: calc(var(--mn-staff-space) * 0.5);
+}
 .mn-staff[data-overflow='true']:focus-visible {
   outline: var(--mn-focus-ring-width) solid var(--mn-ring);
   outline-offset: var(--mn-focus-ring-offset);
@@ -509,19 +513,34 @@
 .mn-piano__key:first-child {
   border-inline-start-width: var(--mn-border-width-thin);
 }
+/* A black key's hit target is one white key wide, centred on the join: neighbouring black targets meet edge to edge and
+   never overlap, and the white keys keep their full-width lower half. The drawn key is the narrower ::before. */
 .mn-piano__key--black {
   position: absolute;
   inset-block-start: 0;
   inset-inline-start: calc(var(--mn-piano-key-width) * var(--white-index));
   z-index: var(--mn-layer-raised);
-  inline-size: calc(var(--mn-piano-key-width) * 0.6);
+  inline-size: var(--mn-piano-key-width);
   block-size: calc(var(--mn-piano-key-width) * 2.2);
+  padding-inline: calc(var(--mn-piano-key-width) * 0.2);
   padding-block-end: var(--mn-space-1);
-  border-color: var(--mn-key-black);
-  border-inline-start-width: var(--mn-border-width-thin);
+  border-width: 0;
   translate: -50% 0;
-  background: var(--mn-key-black);
+  background: none;
   color: var(--mn-key-black-foreground);
+}
+.mn-piano__key--black::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(var(--mn-piano-key-width) * 0.2);
+  border: var(--mn-border-width-thin) solid var(--mn-key-black);
+  border-radius: 0 0 var(--mn-radius-sm) var(--mn-radius-sm);
+  background: var(--mn-key-black);
+}
+/* Positioned after ::before in source order, so the name and mark paint over the drawn key. */
+.mn-piano__key--black > :not(.mn-visually-hidden) {
+  position: relative;
 }
 .mn-piano__keys[data-black-tappable='false'] .mn-piano__key--black {
   pointer-events: none;
@@ -533,8 +552,14 @@
   outline: var(--mn-focus-ring-width) solid var(--mn-ring);
   outline-offset: calc(var(--mn-focus-ring-width) * -1);
 }
-.mn-piano__key--black:focus-visible {
-  outline-color: var(--mn-key-black-foreground);
+.mn-piano__key--black:focus-visible,
+.mn-piano__key.mn-piano__key--black[data-state='heard'],
+.mn-piano__key.mn-piano__key--black[data-result='revealed'] {
+  outline: none;
+}
+.mn-piano__key--black:focus-visible::before {
+  outline: var(--mn-focus-ring-width) solid var(--mn-key-black-foreground);
+  outline-offset: calc(var(--mn-focus-ring-width) * -1);
 }
 .mn-piano__key:active,
 .mn-piano__key[data-state='pressed'] {
@@ -548,7 +573,9 @@
   justify-items: center;
   white-space: nowrap;
 }
+/* Drawn above the note name; the name comes first in the DOM so it leads the key's accessible name. */
 .mn-piano__mark {
+  order: -1;
   display: grid;
   justify-items: center;
   gap: var(--mn-space-1);
@@ -561,7 +588,8 @@
 .mn-piano__key--black .mn-piano__mark > span {
   writing-mode: vertical-rl;
 }
-.mn-piano__key[data-state='heard'] {
+.mn-piano__key[data-state='heard'],
+.mn-piano__key--black[data-state='heard']::before {
   outline: var(--mn-border-width-thick) solid var(--mn-listening);
   outline-offset: calc(var(--mn-border-width-thick) * -1);
 }
@@ -577,7 +605,8 @@
   background: var(--mn-incorrect);
   color: var(--mn-incorrect-foreground);
 }
-.mn-piano__key[data-result='revealed'] {
+.mn-piano__key[data-result='revealed'],
+.mn-piano__key--black[data-result='revealed']::before {
   outline: var(--mn-border-width-heavy) solid var(--mn-correct);
   outline-offset: calc(var(--mn-border-width-heavy) * -1);
 }

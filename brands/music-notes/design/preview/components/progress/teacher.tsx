@@ -3,7 +3,8 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { MenuButton, Switch } from '../demos';
 import { Icon, type IconName } from '../Icon';
-import { Avatar, EmptyState } from '../primitives';
+import { Avatar, EmptyState, VisuallyHidden } from '../primitives';
+import { useLandmarkLabel, useLandmarkName } from '../landmark-scope';
 import { CopyIcon, StateShape } from './shapes';
 import { LevelPicker } from './level-picker';
 import { Grade, PracticeWeek } from './widgets';
@@ -80,7 +81,7 @@ export function ShareCode({ code = 'KXPRMV', label = 'Class code' }: { code?: st
   return (
     <div className="mn-share-code">
       <span className="mn-field__label">{label}</span>
-      <a className="mn-share-code__code" href={`#join-${code}`} aria-label={`${label} ${code.split('').join(' ')}`}>
+      <a className="mn-share-code__code" href={`#join-${code}`}>
         {spaced}
       </a>
       <button
@@ -119,6 +120,7 @@ function SortButton({ label, sort, current, onSort }: { label: string; sort: Ros
 
 export function Roster({ state = 'populated', className = 'Class 4B', students = STUDENTS }: { state?: 'populated' | 'empty' | 'loading' | 'error' | 'offline'; className?: string; students?: Student[] }) {
   const id = useId();
+  const regionName = useLandmarkName(`${className} roster`);
   const [filters, setFilters] = useState<AssignmentStatus[]>([]);
   const [sort, setSort] = useState<RosterSort>('name');
   const [query, setQuery] = useState('');
@@ -232,7 +234,7 @@ export function Roster({ state = 'populated', className = 'Class 4B', students =
           </div>
         </div>
       ) : (
-        <div className="mn-table__scroll" role="region" aria-label={`${className} roster`} tabIndex={0}>
+        <div className="mn-table__scroll" role="region" aria-label={regionName} tabIndex={0}>
           <table className="mn-table">
             <caption className="mn-visually-hidden">
               {className}: {rows.length} students (example data). Sorted by {sort === 'name' ? 'name' : sort === 'active' ? 'last active' : 'assignment status'}.
@@ -301,8 +303,9 @@ export function Roster({ state = 'populated', className = 'Class 4B', students =
 export function StudentSummary({ student = STUDENTS[3], className = 'Class 4B', headingLevel = 'h3' }: { student?: Student; className?: string; headingLevel?: 'h1' | 'h2' | 'h3' }) {
   const id = useId();
   const H = headingLevel;
+  const label = useLandmarkLabel(`${id}-name`, student.name);
   return (
-    <section className="mn-student-summary" aria-labelledby={`${id}-name`}>
+    <section className="mn-student-summary" {...label}>
       <div className="mn-student-summary__name">
         <Avatar initials={student.initials} hue={student.hue} size="lg" />
         <div>
@@ -456,11 +459,12 @@ export function AssignmentBuilder({ state: initial = 'new', preview, docked = tr
   const [tries, setTries] = useState(3);
   const [whole, setWhole] = useState(true);
   const invalid = state === 'invalid';
+  const formLabel = useLandmarkLabel(`${id}-title`, 'New assignment');
   const summary = `Intervals, ${invalid ? 'no Level chosen' : 'Level 2'}, ${tries} ${tries === 1 ? 'Try' : 'Tries'}, at least B, due Friday 21 Nov, for ${whole ? '14 students' : '3 students'}`;
   return (
     <form
       className="mn-assignment-builder"
-      aria-labelledby={`${id}-title`}
+      {...formLabel}
       aria-busy={state === 'sending' ? 'true' : undefined}
       onSubmit={(event) => {
         event.preventDefault();
@@ -603,12 +607,14 @@ export function AssignmentBuilder({ state: initial = 'new', preview, docked = tr
 
 // ---------- Results table ----------
 
-function cellText(student: Student, column: string, cell: ResultCell) {
-  return `${student.name}, ${column}: ${cell.grade ? `best grade ${cell.grade}, ` : ''}${cell.tries} of ${cell.of} Tries, ${STATUS_WORDS[cell.status]}. Open Attempts`;
+// The link names itself with its visible words first (grade, Tries, status), then who and what, unseen.
+function cellContext(student: Student, column: string) {
+  return `, , . Open Attempts`;
 }
 
 export function ResultsTable({ state = 'ready' }: { state?: 'ready' | 'empty' | 'loading' | 'error' | 'exporting' }) {
   const id = useId();
+  const regionName = useLandmarkName('Results, Class 4B');
   const [sort, setSort] = useState<{ by: 'name' } | { by: 'status'; column: number }>({ by: 'name' });
   const students = [...STUDENTS].sort((a, b) =>
     sort.by === 'name' ? a.name.localeCompare(b.name) : STATUS_ORDER[RESULTS[a.id][sort.column].status] - STATUS_ORDER[RESULTS[b.id][sort.column].status] || a.name.localeCompare(b.name),
@@ -683,7 +689,7 @@ export function ResultsTable({ state = 'ready' }: { state?: 'ready' | 'empty' | 
           ))}
         </div>
       ) : (
-        <div className="mn-table__scroll" role="region" aria-label="Results, Class 4B" tabIndex={0}>
+        <div className="mn-table__scroll" role="region" aria-label={regionName} tabIndex={0}>
           <table className="mn-table">
             <caption className="mn-visually-hidden">Results for Class 4B by assignment, students in {sort.by === 'name' ? 'name order' : 'status order'} (example data)</caption>
             <thead>
@@ -709,7 +715,7 @@ export function ResultsTable({ state = 'ready' }: { state?: 'ready' | 'empty' | 
                   <th scope="row">{student.name}</th>
                   {RESULTS[student.id].map((cell, index) => (
                     <td key={index} className="mn-results-table__cell" data-state={cell.status}>
-                      <a className="mn-results-table__drill" href="#bp-student-detail" aria-label={cellText(student, RESULT_COLUMNS[index], cell)}>
+                      <a className="mn-results-table__drill" href="#bp-student-detail">
                         {cell.grade ? <Grade grade={cell.grade} /> : null}
                         <span>
                           {cell.tries} of {cell.of} Tries
@@ -717,6 +723,7 @@ export function ResultsTable({ state = 'ready' }: { state?: 'ready' | 'empty' | 
                         <span data-part="status">
                           <StatusMark status={cell.status} /> {STATUS_WORDS[cell.status]}
                         </span>
+                        <VisuallyHidden>{cellContext(student, RESULT_COLUMNS[index])}</VisuallyHidden>
                       </a>
                     </td>
                   ))}

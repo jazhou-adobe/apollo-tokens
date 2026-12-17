@@ -8,7 +8,7 @@ Shared rules for every answer widget:
 - Activation on release; a finger that slides off cancels (SC 2.5.2). No drag, swipe, long-press or double-tap answers.
 - A result is shown on the key or piano key **and** on the plate **and** in the feedback sentence. A wrong answer always reveals the right one.
 - Keys show words or music signs, never colour codes. Shortcut caps (`.mn-kbd`) appear on keys on devices with a keyboard.
-- Single-key shortcuts work only while the answer area has focus or the Question screen is active with no text field focused, and can be turned off or remapped in settings (SC 2.1.4).
+- Answer shortcuts are scoped to the Question's answer region: they work only while focus is in the plate or the answer area, never from the Try bar, the feedback panel, settings or any other control, and never as a window-level listener. Next keys (Return, Space, pedal) work while the Question owns focus and stay native on a focused button. All can be turned off or remapped in settings (SC 2.1.4).
 
 ## Answer keypad — `.mn-keypad`
 
@@ -71,6 +71,8 @@ A group of answer keys for one kind of answer.
 | Answered (other keys) | `aria-disabled="true"` | `muted-foreground` label | Disabled until Next |
 | Disabled | `aria-disabled="true"` + reason | "Choose a letter first" in `aria-describedby` | Words |
 
+A key's accessible name is its visible text, never a different `aria-label`: "Tone", "C♭" (plus a visually hidden " major" in `--keys`), then the mark's word ("Right"). A purely graphical label (a Bravura ♮ ♯ ♭) is `aria-hidden`, with its words ("Natural") visually hidden beside it.
+
 ### Inputs accepted
 
 **Buttons** and **keyboard** for every variant. `--letters` and `--accidentals` also accept **piano** and **MIDI** (the pressed key's pitch becomes a letter + accidental; Spelling is asked separately when it matters) and **mic** (detected pitch). `--verdict` accepts pedal keys mapped to M/D in settings.
@@ -95,7 +97,7 @@ A flat engraved keyboard for answering by key, and for echoing what MIDI or the 
 | `.mn-piano` | `role="group"` labelled "Piano, C4 to B5" |
 | `.mn-piano__keys` | The keyboard row: a [toolbar](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) with one tab stop and roving focus |
 | `.mn-piano__key` | A white key (`<button>` at `piano-key-width`, height a fixed multiple of it) |
-| `.mn-piano__key--black` | A black key: width and height derived from `piano-key-width`, set over the white keys |
+| `.mn-piano__key--black` | A black key: the `<button>` is the hit target, one `piano-key-width` wide and centred on the join between two white keys, so neighbouring black targets meet edge to edge and never overlap and every white key keeps its full-width lower half. The drawn key (`::before`) is 0.6 × `piano-key-width`; focus, Heard and Answer outlines are drawn on it. When the target is narrower than the context's `button-min-target`, black keys take no pointer input (keyboard, MIDI and mic still reach them) |
 | `.mn-piano__label` | The key's note name at the key's foot ("C4", "F♯/G♭"); shown when "Show note names" is on, and always for C |
 | `.mn-piano__mark` | The result or echo mark on a key: ✓, ✗, "Answer", "Heard", "Hint" |
 | `.mn-piano__range` | Octave shift buttons ("Lower octave", "Higher octave") and the visible range in words ("C4–B5") |
@@ -117,7 +119,7 @@ A flat engraved keyboard for answering by key, and for echoing what MIDI or the 
 
 ### States
 
-`data-state` on `.mn-piano__key`: none, `pressed` (`aria-pressed` while held), `heard` (MIDI or mic input echo; "Heard" in the mark), `hint`; `data-result`: `correct`, `incorrect`, `revealed`. A key's pitch name is its accessible name ("F sharp 4"); results add words ("F sharp 4, your answer, not right").
+`data-state` on `.mn-piano__key`: none, `pressed` (`aria-pressed` while held), `heard` (MIDI or mic input echo; "Heard" in the mark), `hint`; `data-result`: `correct`, `incorrect`, `revealed`. A key's accessible name is its note label as printed, with the octave and the other spelling visually hidden where the print leaves them off ("C4", "D4", "F♯ or G♭ 4"), then the mark's word ("F♯ or G♭ 4, Answer").
 
 ### Inputs accepted
 
@@ -125,8 +127,9 @@ A flat engraved keyboard for answering by key, and for echoing what MIDI or the 
 
 ### Junior and Stand
 
-- Junior: larger `piano-key-width`, so one octave fits a phone width; labels on by default; no glissando or slide-to-play.
-- Stand: the piano is an echo, not an answer surface: with MIDI or mic it shows what was heard, sized by `piano-key-width`, and needs no touch. `piano-key-width` is not raised by Stand, so on narrow screens the piano scrolls its range with the octave buttons rather than shrinking.
+- Junior: larger `piano-key-width` (equal to Junior's `button-min-target`, so every key target meets it), so one octave fits a phone width; labels on by default; no glissando or slide-to-play.
+- Stand: the piano is always an echo, never an answer surface (the component forces `data-echo` under Stand, because `piano-key-width` stays below Stand's `button-min-target`): with MIDI or mic it shows what was heard and needs no touch. `piano-key-width` is not raised by Stand, so on narrow screens the piano scrolls its range with the octave buttons rather than shrinking.
+- Octave buttons are full-size `mn-button`s, never `data-size="sm"`: the piano is a learner surface.
 
 ### Never colour alone
 

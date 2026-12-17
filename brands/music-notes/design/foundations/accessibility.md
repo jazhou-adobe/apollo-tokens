@@ -103,7 +103,7 @@ Mic and MIDI states are explicit, never a silent failure.
 
 - Every interactive element shows `--mn-ring` at `--mn-focus-ring-width` with `--mn-focus-ring-offset`, passing 3:1 on every surface and on `score`. Focus is never hidden under the sticky app bar or Try bar (SC 2.4.11).
 - Composite widgets follow their named APG pattern: radio group (Level picker, input source, keypads in single-answer mode), toolbar (keypad rows, piano), grid (keys-grid keypad), tabs, menu button, modal dialog, table, disclosure, switch.
-- Global Try keys (shown in `mn-shortcut-hints`):
+- Try keys (shown in `mn-shortcut-hints`) belong to the Question: they act only while focus is inside the Question or on nothing in particular (where a pedal's key lands). Focus on the Try bar ("Stop for now") or any other control keeps that control's own keys, so a key never answers from outside the answer area.
 
 | Action | Keys |
 |---|---|
@@ -112,7 +112,7 @@ Mic and MIDI states are explicit, never a silent failure.
 | Next | Right Arrow, Down Arrow, Page Down (pedal) |
 | Replay sound / previous | Left Arrow, Up Arrow, Page Up (pedal) |
 | Hint | H |
-| End Try | Escape opens "Stop for now?" only on non-Stand screens; in Stand, End Try is a button in the Try bar |
+| End Try | The "Stop for now" button in the Try bar: it stops at once and shows the stopped Try result, with no confirmation dialog. Never a pedal key |
 
 ## Screen readers
 

@@ -55,9 +55,9 @@ function gatePairs(): GatePair[] {
 }
 
 const INKS = [
-  { role: 'foreground', name: 'Key black', job: 'Notation and type.', never: 'Lightened to grey for style on a reading plate.' },
-  { role: 'cursor', name: 'Cyan', job: 'Where the learner is now: the current note, bar, beat or Question.', never: 'A link, a primary fill, “correct”, or keyboard focus.' },
-  { role: 'highlight', name: 'Yellow', job: 'The teacher’s highlighter: look at this, fix this. Always under an ink mark.', never: 'A line, an underline, a warning or the only signal.' },
+  { role: 'foreground', name: 'Ink', job: 'Notation and type.', never: 'Lightened to grey for style on a reading plate.' },
+  { role: 'cursor', name: 'Cursor', job: 'Where the learner is now: the current note, bar, beat or Question.', never: 'A link, a primary fill, “correct”, or keyboard focus.' },
+  { role: 'highlight', name: 'Highlight', job: 'The teacher’s highlighter: look at this, fix this. Always under an ink mark.', never: 'A line, an underline, a warning or the only signal.' },
 ];
 
 export function ColourRoles() {
@@ -79,7 +79,7 @@ export function ColourRoles() {
       <div className="mn-preview-plate-demo">
         <div className="mn-preview-plate">
           <NotationSample
-            label="Treble staff in four-four time: E, G, B with the cyan cursor around it, and D highlighted in yellow."
+            label="Treble staff in four-four time: E, G, B with the cursor around it, and D highlighted."
             notes={[{ step: 0 }, { step: 2 }, { step: 4, state: 'cursor' }, { step: 6, state: 'highlight' }]}
           />
         </div>
@@ -87,13 +87,13 @@ export function ColourRoles() {
           <li>
             <span className="mn-preview-plate-key__mark" data-role="cursor" aria-hidden="true" />
             <span>
-              <strong>Cyan ring</strong> around B: you are here. One cursor per plate; it moves.
+              <strong>Cursor ring</strong> around B: you are here. One cursor per plate; it moves.
             </span>
           </li>
           <li>
             <span className="mn-preview-plate-key__mark" data-role="highlight" aria-hidden="true" />
             <span>
-              <strong>Yellow fill</strong> behind D, with this ink label: look at the 4th line. A highlight stays until dealt with.
+              <strong>Highlight fill</strong> behind D, with this ink label: look at the 4th line. A highlight stays until dealt with.
             </span>
           </li>
         </ul>

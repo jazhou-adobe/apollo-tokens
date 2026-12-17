@@ -15,7 +15,6 @@ export default function SpecimenPage() {
   return (
     <main className="mn-preview-specimen" id="main">
       <header className="mn-preview-stack">
-        <span className="mn-preview-kicker">Specimen</span>
         <h1 className="mn-preview-heading-lg">A Try, then home</h1>
         <div className="mn-preview-row">
           <Illustrative />
@@ -29,9 +28,9 @@ export default function SpecimenPage() {
         <section className="mn-preview-frame" aria-labelledby="specimen-try-title">
           <div className="mn-preview-frame__caption">
             <h2 id="specimen-try-title" className="mn-preview-label">
-              Try: Question screen, buttons and keyboard
+              Try: Question screen
             </h2>
-            <span className="mn-preview-caption">Answer both Intervals; the feedback names the fact and the right answer.</span>
+            <span className="mn-preview-caption">Answer both Intervals, or stop for now.</span>
           </div>
           <div className="mn-preview-frame__body" data-flush="true">
             <TrySpecimen />

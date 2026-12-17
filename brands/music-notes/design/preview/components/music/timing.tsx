@@ -51,11 +51,12 @@ const DOWNBEAT_ONLY = 180;
 /** The crotchet = tempo mark: Bravura's metronome note and a tabular numeral. */
 export function TempoMark({ tempo }: { tempo: number }) {
   return (
-    <span className="mn-metronome__tempo" aria-label={`Tempo: ${tempo} crotchet beats a minute`}>
+    <span className="mn-metronome__tempo">
       <span data-music="true" aria-hidden="true">
         {GLYPH.metNoteQuarterUp}
       </span>
       <span aria-hidden="true"> = {tempo}</span>
+      <span className="mn-visually-hidden">Tempo: {tempo} crotchet beats a minute</span>
     </span>
   );
 }

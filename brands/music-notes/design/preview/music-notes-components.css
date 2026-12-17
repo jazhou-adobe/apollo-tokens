@@ -246,11 +246,15 @@
     background-color var(--mn-motion-fast) var(--mn-easing-standard),
     border-color var(--mn-motion-fast) var(--mn-easing-standard);
 }
+/* Small: tighter padding everywhere; a smaller target only inside compact teacher regions. Learner pages, Junior and Stand
+   keep button-min-target. */
 .mn-button[data-size='sm'] {
-  min-block-size: var(--mn-control-size-sm);
-  min-inline-size: var(--mn-control-size-sm);
   padding-block: var(--mn-space-1);
   padding-inline: var(--mn-space-3);
+}
+[data-density='compact'] .mn-button[data-size='sm'] {
+  min-block-size: var(--mn-control-size-sm);
+  min-inline-size: var(--mn-control-size-sm);
 }
 .mn-button[data-size='lg'] {
   min-block-size: var(--mn-control-size-lg);
@@ -320,7 +324,7 @@
     transform var(--mn-motion-fast) var(--mn-easing-standard),
     background-color var(--mn-motion-fast) var(--mn-easing-standard);
 }
-.mn-icon-button[data-size='sm'] {
+[data-density='compact'] .mn-icon-button[data-size='sm'] {
   inline-size: var(--mn-control-size-sm);
   block-size: var(--mn-control-size-sm);
 }
@@ -1401,7 +1405,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--mn-space-1);
-  min-block-size: var(--mn-control-size-sm);
+  min-block-size: var(--mn-button-min-target);
   padding: 0;
   border: 0;
   background: transparent;

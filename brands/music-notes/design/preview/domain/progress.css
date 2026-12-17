@@ -529,10 +529,6 @@
   gap: var(--mn-space-3);
 }
 
-.mn-try-result[data-state='saving'] .mn-try-result__actions {
-  opacity: var(--mn-opacity-disabled);
-}
-
 /* Junior: "Try again" and "Home" only. */
 [data-knob='junior'] .mn-try-result__actions > :not(:first-child, :last-child) {
   display: none;
@@ -1252,7 +1248,7 @@ rect.mn-chart__point {
   display: inline-flex;
   align-items: center;
   gap: var(--mn-space-1);
-  min-block-size: var(--mn-control-size-sm);
+  min-block-size: var(--mn-button-min-target);
   padding: 0;
   border: 0;
   background: none;
@@ -1519,7 +1515,7 @@ rect.mn-chart__point {
   display: grid;
   justify-items: start;
   gap: 0;
-  min-block-size: var(--mn-control-size-sm);
+  min-block-size: var(--mn-button-min-target);
   color: inherit;
   text-decoration: none;
   font-size: var(--mn-type-body-sm-size);

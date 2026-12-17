@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { AccountMenu, ChipRadioGroup, ChipToggleGroup, RadioGroup, SheetDemo, StaffSizeSlider, Switch, Tabs, TempoStepper, Toggletip, VolumeSlider } from './demos';
 import { Icon } from './Icon';
-import { Alert, Badge, Button, Card, Disclosure, EmptyState, Field, Frame, IconButton, Illustrative, Kbd, Panel, Progress, Section, Shelf, Skeleton, Spinner, Stat, SubSection } from './primitives';
+import { Landmark } from './landmark-scope';
+import { Alert, Badge, Button, Card, Disclosure, EmptyState, Field, Frame, IconButton, Illustrative, Kbd, Panel, Progress, Section, Shelf, Skeleton, Spinner, SubSection } from './primitives';
 import { Calibration, InputSource, LevelMeter, MicChip, MidiStatus, PermissionCard, PitchMeter } from './music/audio';
 import { CountIn, Metronome, TapPad } from './music/timing';
 import { Feedback, ShortcutHints } from './music/feedback';
@@ -108,7 +109,7 @@ function LearnerChrome({ device, scope, current, children, bottomNav = true, sig
           Music Notes
         </a>
         {device === 'desk' && !signedOut ? (
-          <nav aria-label="Main">
+          <Landmark as="nav" name="Main">
             <ul className="mn-preview-row">
               {LEARNER_LINKS.map((link) => (
                 <li key={link.label}>
@@ -118,7 +119,7 @@ function LearnerChrome({ device, scope, current, children, bottomNav = true, sig
                 </li>
               ))}
             </ul>
-          </nav>
+          </Landmark>
         ) : null}
         {signedOut ? null : (
           <div className="mn-app-bar__actions">
@@ -129,14 +130,14 @@ function LearnerChrome({ device, scope, current, children, bottomNav = true, sig
       </header>
       {children}
       {device === 'phone' && bottomNav && !signedOut ? (
-        <nav className="mn-bottom-nav" aria-label="Main">
+        <Landmark as="nav" className="mn-bottom-nav" name="Main">
           {LEARNER_LINKS.map((link) => (
             <a key={link.label} className="mn-bottom-nav__item" href={link.href} aria-current={current === link.label ? 'page' : undefined}>
               <Icon name={link.icon} />
               <span>{link.label}</span>
             </a>
           ))}
-        </nav>
+        </Landmark>
       ) : null}
     </>
   );
@@ -165,14 +166,14 @@ function TeacherChrome({ device, scope, current, children }: { device: Device; s
       </header>
       {device === 'desk' ? (
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <nav className="mn-side-nav" aria-label="Teacher" style={{ flex: '0 0 auto' }}>
+          <Landmark as="nav" className="mn-side-nav" name="Teacher" style={{ flex: '0 0 auto' }}>
             {TEACHER_LINKS.map((link) => (
               <a key={link.label} className="mn-side-nav__item" href={link.href} aria-current={current === link.label ? 'page' : undefined}>
                 <Icon name={link.icon} />
                 <span>{link.label}</span>
               </a>
             ))}
-          </nav>
+          </Landmark>
           <div style={{ flex: '999 1 calc(var(--mn-layout-try-max) / 2)', minInlineSize: 0 }}>{children}</div>
         </div>
       ) : (
@@ -205,15 +206,15 @@ function Breadcrumbs({ device, trail }: { device: Device; trail: { label: string
   const parent = trail[trail.length - 2];
   if (device === 'phone') {
     return (
-      <nav className="mn-breadcrumbs" aria-label="Breadcrumb">
+      <Landmark as="nav" className="mn-breadcrumbs" name="Breadcrumb">
         <a className="mn-link" href={parent.href}>
           <Icon name="chevron-left" /> {parent.label}
         </a>
-      </nav>
+      </Landmark>
     );
   }
   return (
-    <nav className="mn-breadcrumbs" aria-label="Breadcrumb">
+    <Landmark as="nav" className="mn-breadcrumbs" name="Breadcrumb">
       <ol>
         {trail.map((item, index) => (
           <li key={item.label}>
@@ -223,7 +224,7 @@ function Breadcrumbs({ device, trail }: { device: Device; trail: { label: string
           </li>
         ))}
       </ol>
-    </nav>
+    </Landmark>
   );
 }
 
@@ -265,12 +266,12 @@ const SHORTCUTS = [
   { keys: ['Enter', 'Space'], action: 'Next', pedal: true },
 ];
 
-function StatRow() {
+/** A page's lead: the one finding that matters and the one thing to do about it, before any supporting detail. */
+function Lead({ finding, action }: { finding: string; action: ReactNode }) {
   return (
-    <div className="mn-preview-row" data-wrap="true">
-      <Stat label="Practice this week" value="42" unit="minutes" />
-      <Stat label="Tries" value="6" />
-      <Stat label="Best grade" value="A" size="md" />
+    <div className="mn-preview-stack" data-gap="tight">
+      <p className="mn-preview-body-lg mn-preview-measure">{finding}</p>
+      <div>{action}</div>
     </div>
   );
 }
@@ -303,7 +304,6 @@ function HomePage({ device, scope, firstVisit }: { device: Device; scope: string
           </a>
         </Shelf>
         <PracticeWeek days={PRACTICE_WEEK} headingLevel="h4" summary="You practised on 3 days this week, 42 minutes in all." goal="Goal: 4 days a week. 1 more day to go this week." />
-        {device === 'desk' ? <StatRow /> : null}
       </Page>
     </LearnerChrome>
   );
@@ -540,7 +540,14 @@ function StatisticsPage({ device, scope }: { device: Device; scope: string }) {
           </Field>
         }
       >
-        <StatRow />
+        <Lead
+          finding="In Intervals, Level 2 you went from 6 to 9 right of 10 in March. Augmented 2nds are still the slowest, about 6 seconds each."
+          action={
+            <Button icon="play" href="#bp-trainer-start">
+              Practise augmented 2nds
+            </Button>
+          }
+        />
         <Tabs
           label="Statistics views"
           tabs={[
@@ -582,7 +589,7 @@ function StatisticsPage({ device, scope }: { device: Device; scope: string }) {
               label: 'Weakest',
               content: (
                 <div className="mn-preview-stack">
-                  <div className="mn-table__scroll" role="region" aria-label="Slowest Interval names" tabIndex={0}>
+                  <Landmark as="div" className="mn-table__scroll" role="region" name="Slowest Interval names" tabIndex={0}>
                     <table className="mn-table">
                       <caption>Slowest Interval names this month (example data)</caption>
                       <thead>
@@ -609,7 +616,7 @@ function StatisticsPage({ device, scope }: { device: Device; scope: string }) {
                         </tr>
                       </tbody>
                     </table>
-                  </div>
+                  </Landmark>
                   <div>
                     <Button icon="play" href="#bp-trainer-start">
                       Practise these
@@ -742,21 +749,15 @@ function RosterPage({ device, scope }: { device: Device; scope: string }) {
   return (
     <TeacherChrome device={device} scope={scope} current="Classes">
       <Page scope={scope} title="Class 4B" extra={<><span className="mn-preview-caption">14 students</span><ShareCode /></>}>
-        <div className="mn-workspace">
-          <div className="mn-workspace__main">
-            <Roster />
-          </div>
-          <aside className="mn-workspace__aside" aria-label="Current assignment">
-            <ul className="mn-preview-stack" data-gap="tight">
-              <AssignmentRow assignment={ASSIGNMENTS[0]} />
-            </ul>
-            <div>
-              <Button icon="plus" href="#bp-assignment-builder">
-                New assignment
-              </Button>
-            </div>
-          </aside>
-        </div>
+        <Lead
+          finding="Week 3, Intervals Level 2: 9 of 14 have finished; 3 haven't started yet."
+          action={
+            <Button icon="arrow-right" href="#bp-results">
+              See the results
+            </Button>
+          }
+        />
+        <Roster />
       </Page>
     </TeacherChrome>
   );
@@ -818,10 +819,10 @@ function AssignmentBuilderPage({ device, scope }: { device: Device; scope: strin
           <div className="mn-workspace__main">
             <AssignmentBuilder state={device === 'phone' ? 'invalid' : 'new'} />
           </div>
-          <aside className="mn-workspace__aside" aria-label="Example Question">
+          <Landmark as="aside" className="mn-workspace__aside" name="Example Question">
             <p className="mn-field__label">Example Question from Level 2 (example Question)</p>
             <Staff clef="tenor" bars={QUESTION_BARS} description={`Example Question. ${QUESTION_DESCRIPTION}`} />
-          </aside>
+          </Landmark>
         </div>
       </Page>
     </TeacherChrome>
@@ -884,7 +885,7 @@ const ONBOARDING_STEPS = [
 
 function OnboardingSteps() {
   return (
-    <nav className="mn-onboarding-steps" aria-label="Setting up">
+    <Landmark as="nav" className="mn-onboarding-steps" name="Setting up">
       <ol>
         {ONBOARDING_STEPS.map((step, index) => (
           <li key={step.label} className="mn-onboarding-steps__item" data-state={step.state === 'current' ? undefined : step.state} aria-current={step.state === 'current' ? 'step' : undefined}>
@@ -902,7 +903,7 @@ function OnboardingSteps() {
       <div data-part="compact">
         <Progress label="Step 2 of 4" value={2} max={4} valueText="Step 2 of 4: Instrument" />
       </div>
-    </nav>
+    </Landmark>
   );
 }
 
@@ -1156,9 +1157,8 @@ export function BlueprintSections() {
   return (
     <Section
       id="blueprints"
-      kicker="Blueprints"
       title="Blueprints"
-      lead="Every page in the blueprints, at desk and phone widths, built only from the components above. Learner pages follow the theme and knob you choose; teacher pages are compact."
+      lead="Every page at desk and phone widths, built only from the components above."
     >
       <Illustrative>Illustrative data throughout (example data)</Illustrative>
 
@@ -1185,13 +1185,13 @@ export function BlueprintSections() {
         <Blueprint id="bp-feedback" title="Try: feedback" note="The same screen after answering: marks on the plate, results on the keys, the fact and the right answer in words. Phone: all right." render={(device, scope) => <FeedbackPage scope={scope} result={device === 'desk' ? 'partial' : 'correct'} />} />
         <Blueprint id="bp-try-result" title="Try result" note="Desk: a first A earns a milestone above the grade. Phone: grade B with the wrong Questions as plates." render={(device, scope) => <TryResultPage device={device} scope={scope} />} />
         <Blueprint id="bp-history" title="History" note="Attempts grouped by week, finished and abandoned alike. Phone: filters in a bottom sheet." render={(device, scope) => <HistoryPage device={device} scope={scope} />} />
-        <Blueprint id="bp-statistics" title="Statistics" note="Accuracy, Time and Weakest tabs; every chart with a finding and a data table." render={(device, scope) => <StatisticsPage device={device} scope={scope} />} />
+        <Blueprint id="bp-statistics" title="Statistics" note="One finding and one action lead; then Accuracy, Time and Weakest tabs." render={(device, scope) => <StatisticsPage device={device} scope={scope} />} />
         <Blueprint id="bp-skill-map" title="Skill map" note="Groups by skill and exam grade with a legend in words. Phone (Junior): one group at a time." phoneKnob="junior" render={(device, scope) => <SkillMapPage device={device} scope={scope} />} />
         <Blueprint id="bp-settings" title="Settings" note="Display, answering, MIDI, microphone, sound and practice goal; each control saves as it changes. Phone: MIDI unsupported in this browser." render={(device, scope) => <SettingsPage device={device} scope={scope} />} />
       </SubSection>
 
       <SubSection id="bp-teacher" title="Teacher blueprints" note="Compact density, side nav from lg (a start sheet below), one class at a time. No page ranks students.">
-        <Blueprint id="bp-roster" title="Class roster" note="Roster with filters and row menus beside the current assignment; the share code in the head." density="compact" render={(device, scope) => <RosterPage device={device} scope={scope} />} />
+        <Blueprint id="bp-roster" title="Class roster" note="One finding and one action lead; then the roster with filters and row menus." density="compact" render={(device, scope) => <RosterPage device={device} scope={scope} />} />
         <Blueprint id="bp-student-detail" title="Student detail" note="The student summary, then Assignments, Attempts and Statistics tabs, compared only with the student's own past." density="compact" render={(device, scope) => <StudentDetailPage device={device} scope={scope} />} />
         <Blueprint id="bp-assignment-builder" title="Assignment builder" note="The form with an example Question beside it and the summary docked below. Phone: invalid, naming the fix." density="compact" render={(device, scope) => <AssignmentBuilderPage device={device} scope={scope} />} />
         <Blueprint id="bp-results" title="Results" note="Students in name order, statuses in words, status counts per column, CSV and Print. Phone: export preparing." density="compact" render={(device, scope) => <ResultsPage device={device} scope={scope} />} />

@@ -20,6 +20,7 @@ import {
   VolumeSlider,
 } from './demos';
 import { Icon } from './Icon';
+import { Landmark } from './landmark-scope';
 import {
   Alert,
   Avatar,
@@ -61,9 +62,8 @@ export function CoreComponentsSection() {
   return (
     <Section
       id="core-components"
-      kicker="Components"
       title="Core components"
-      lead="The frame around the music: containers, actions, fields, navigation, overlays and data. Quiet ink on proof stock, so the plate stays the loudest thing on screen."
+      lead="The quiet frame around the music: the plate stays the loudest thing on screen."
     >
       <Containers />
       <Actions />
@@ -526,7 +526,7 @@ function DataDisplay() {
         </div>
         <Illustrative>Example data</Illustrative>
       </div>
-      <div className="mn-table__scroll" role="region" aria-label="Results by Interval name" tabIndex={0}>
+      <Landmark as="div" className="mn-table__scroll" role="region" name="Results by Interval name" tabIndex={0}>
         <table className="mn-table">
           <caption>Results by Interval name, last 10 Tries (example data)</caption>
           <thead>
@@ -556,7 +556,7 @@ function DataDisplay() {
             ))}
           </tbody>
         </table>
-      </div>
+      </Landmark>
       <div className="mn-preview-grid" data-cols="2">
         <div className="mn-preview-stack">
           <StateLabel>List rows</StateLabel>

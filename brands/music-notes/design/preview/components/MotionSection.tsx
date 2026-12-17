@@ -13,9 +13,8 @@ export function MotionSection() {
   return (
     <Section
       id="motion"
-      kicker="Motion"
       title="Motion"
-      lead="Colour, type and shape say what something is; motion says what just happened. Short, exact, never a bounce, and the eye never leaves the staff for longer than a glance."
+      lead="Motion says what just happened: short, exact, never a bounce."
     >
       <SubSection id={MOTION_INDEX[0].id} title={MOTION_INDEX[0].label} note="Use only these. The validator rejects literal durations and curves outside tokens/.">
         <dl className="mn-preview-token-list">

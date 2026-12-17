@@ -49,7 +49,7 @@ The only chrome during a Try: what you are doing, how far you are, how you are a
   - `.mn-try-bar__trainer`: Trainer and Level in words ("Intervals · Level 2").
   - `.mn-try-bar__count`: "Question 3 of 10" with the number in `numeral-lg`; it wraps an [`mn-try-progress`](progress-widgets.md#try-progress--mn-try-progress).
   - `.mn-try-bar__status`: the current input status (an `mn-mic-chip` or `mn-midi-status` in its compact form), or nothing for buttons.
-  - `.mn-try-bar__end`: "Stop for now" (`.mn-button--ghost`). Stopping saves the Attempt as abandoned with no penalty and no guilt copy; under Junior it is always visible.
+  - `.mn-try-bar__end`: "Stop for now" (`.mn-button--ghost`). Activating it stops the Try at once, with no confirmation dialog, and shows the stopped Try result (`mn-try-result`, `data-state="stopped"`, focus on its grade heading); the Attempt is saved as abandoned with no penalty and no guilt copy. Under Junior it is always visible.
 - Tokens: `background`, `foreground`, `border` bottom rule, `layer-sticky`. The current Question number never uses `cursor` here (the cursor belongs to the plate).
 - Stand: larger through `type-numeral-lg-size` and `type-label-size`; the trainer text drops to the Level only ("Level 2") so the row stays one line; "Stop for now" stays a button (never a pedal key).
 - Junior: the timer is not shown in the bar unless turned on.

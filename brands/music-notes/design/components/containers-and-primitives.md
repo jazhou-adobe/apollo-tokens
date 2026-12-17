@@ -87,7 +87,7 @@ Temporary tools or actions: keyboard shortcut hints, the assignment summary bar,
 | `.mn-button--destructive` | Removes something: "Delete assignment". Names the object, adds the cross icon (`destructive` / `destructive-foreground`) |
 
 - Anatomy: optional `.mn-button__icon` (an `.mn-icon`), label, optional `.mn-kbd` shortcut cap.
-- Sizes (`data-size`): `sm` → `control-size-sm`; default → `button-min-target`; `lg` → `control-size-lg`. Junior and Stand raise `button-min-target`, so every size grows with it; compact lowers it (never below 24 CSS px).
+- Sizes (`data-size`): default → `button-min-target`; `lg` → `control-size-lg`; `sm` → tighter padding, and a `control-size-sm` target only inside a `[data-density="compact"]` teacher region. On learner pages, under Junior and Stand, `sm` keeps `button-min-target`. Junior and Stand raise `button-min-target`, so every size grows with it; compact lowers it (never below 24 CSS px).
 - Corners `radius-sm`; inner padding from `space-*`; label `label` type.
 - States: default; hover (underline as well as colour); focus-visible; pressed (`press-scale` on `motion-fast`); disabled (`aria-disabled="true"` with a reason linked by `aria-describedby`); busy (`aria-busy="true"` and "Saving…" text).
 - Toggle buttons use `aria-pressed` with a fixed label and a check icon when pressed.
@@ -97,7 +97,7 @@ Temporary tools or actions: keyboard shortcut hints, the assignment summary bar,
 
 ## Icon button — `.mn-icon-button`
 
-A square button at the current target size with one `.mn-icon` and an `aria-label` naming what it acts on ("Replay the notes", "More actions for Maya"). Paired with a tooltip repeating the name. Uses the button's ghost tokens. Never used for an answer or a primary Try action.
+A square button at the current target size with one `.mn-icon` and an `aria-label` naming what it acts on ("Replay the notes", "More actions for Maya", "Close"). Paired with a tooltip repeating the name. Uses the button's ghost tokens. Never used for an answer or a primary Try action. `data-size="sm"` shrinks it to `control-size-sm` only inside a compact teacher region; everywhere else it stays at `button-min-target`.
 
 ## Icon — `.mn-icon`
 

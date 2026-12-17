@@ -291,3 +291,31 @@ All paths below are relative to `brands/music-notes/design`.
 | MN-13 | Minor | World hero | Replace literal core ink names with accurate functional/world language | Docs |
 | MN-14 | Minor | Preview kickers and framing | Remove `.mn-preview-kicker`; shorten introductions; delete non-product frames | Core CSS; docs |
 | MN-15 | Minor | Fold-up signature | Keep the fold on the Question plate; remove the progress-step fold | World |
+---
+
+## Resolution (2026-12-17)
+
+Applied by three medium-effort fixers (world, music widgets, app/progress/tokens), never the reviewer. Gates after the last change: `npm run validate`, `npm run test:validator` (56/56), `npm run typecheck`, `next build`, and `HUB_PORT=3010 npm run smoke -- music-notes` with Dark, Pop-up Score (Recital, Night, original + Stand), Stand and Junior routes: 24/24 clean. Axe after the fixes: 0 nodes for `aria-prohibited-attr`, `aria-allowed-role`, `scrollable-region-focusable`, `label-content-name-mismatch`, `landmark-unique`, `color-contrast`, `target-size` on `/design` (Light, Dark, Pop-up Score, Junior, Stand) and `/specimen` (Stand), 1440 and 390.
+
+| ID | Status | Resolution |
+|---|---|---|
+| MN-01 | Done | Saving no longer dims actions. "Review mistakes" is left out until the Attempt is saved; Try again, Choose another Level and Home stay at full contrast. Documented in `components/progress-widgets.md`. |
+| MN-02 | Done | `TempoMark`: glyph and figure `aria-hidden`, visually hidden "Tempo: 72 crotchet beats a minute" beside them. |
+| MN-03 | Done | `.mn-staff` is the only notation scroll owner; when it overflows it gets `tabIndex=0`, its figcaption name and the `ring` focus outline. `.mn-preview-plate` no longer scrolls. |
+| MN-04 | Done | Black piano keys: transparent hit target one white key wide, drawn key at 0.6 × width; touch only when the target meets `--mn-button-min-target`; Stand piano is echo-only. `data-size="sm"` controls shrink only inside `[data-density=compact]`. |
+| MN-05 | Done | Engraving `spacing` (0.75 / 0.5 / 0.35) fits short Questions before any scroll; `--mn-staff-space` untouched. Stand at 390: 340/340 (Light), 316/316 (Pop-up Score). Stand Specimen leads with MIDI status and the large staff; the keypad sits in an "Or answer with buttons" disclosure. |
+| MN-06 | Done | No window listeners: answer shortcuts live on the Question and ignore chrome, feedback and hints; Return/Space continue while the Question has focus. Rule in `foundations/accessibility.md` and `components/answer-widgets.md`. |
+| MN-07 | Done | "Stop for now" shows the stopped Try result at once (score so far, grade only after half the Questions), focus on its heading, no dialog. |
+| MN-08 | Done | Fractal-noise fibre removed from the world everywhere. |
+| MN-09 | Done | Staff `<figure>` carries no role; its `<figcaption>` names it. |
+| MN-10 | Done | Keypad and piano names start with the visible label (`C4`, `C♭ major`); graphical SMuFL glyphs `aria-hidden` with hidden words. |
+| MN-11 | Done | `LandmarkScope` names catalogue landmarks by example and device ("Main (Home · phone)"); product names unchanged. |
+| MN-12 | Done | Depth budget: full lift only on the Question plate; pressables raised; cards, tiles, panels lie flat with a cut edge; feedback, alerts and frames flat. |
+| MN-13 | Done | Hero copy is palette-independent: "The ink is the music. The cursor is where you are. The highlight is what to look at." |
+| MN-14 | Done | `.mn-preview-kicker` deleted; introductions shortened; hero example frame and knob-comparison cards removed. |
+| MN-15 | Done | Only the Question plate folds; the progress step changes quietly. |
+| MN-16 (studio gap, Dark) | Done | Dark surfaces step up in value to the score plate, now the lightest surface; all gates pass. |
+| MN-17 (colour recommendation) | Done | `original` desaturated to grey kraft with softer umber shadows; Recital programme stays the default. |
+| Editorial hierarchy (system note) | Done by subtraction | Statistics, class roster and home lead with one finding and one next action; equal-weight stat rows removed. |
+
+Open, not in the action table: at 390 px the specimen frame's prompt and status run edge to edge (wrapping in `mn-page` shrank the Stand staff and brought scrolling back); the Stand specimen omits the echo piano the MIDI blueprint lists, to keep the plate dominant on a phone. Re-review after the next large change.

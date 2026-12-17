@@ -61,6 +61,10 @@ export interface StaffProps {
 
 const LABEL_EM = 1.15;
 const noteKey = (note: NoteLayout) => `${note.bar}:${note.index}:${note.staff}`;
+/** Horizontal spacing tried, in order, when one bar is wider than the plate (staff-space never changes). */
+const TIGHT_SPACING = [0.75, 0.5, 0.35];
+/** Plate inline padding in staff spaces (music.css): default, grand, and `data-spacing="tight"`. */
+const PLATE_PADDING = { default: 3, grand: 2.5, tight: 1 };
 
 export function Staff({
   variant = 'default',
@@ -91,6 +95,7 @@ export function Staff({
   const grand = variant === 'grand';
   const cap = noWrap ? bars.length : Math.min(maxBarsPerSystem, knob === 'stand' ? 2 : 4, bars.length);
   const [perSystem, setPerSystem] = useState(cap);
+  const [spacing, setSpacing] = useState(1);
   const [overflowing, setOverflowing] = useState(false);
 
   const [timeTop, timeBottom] = time ?? [];
@@ -104,29 +109,34 @@ export function Staff({
       grand,
       uniformStems,
       showNoteNames: showNoteNames ?? knob === 'junior',
+      shortLabels: knob === 'stand',
       proportional,
     }),
     [clef, lowerClef, keySignature, timeTop, timeBottom, rhythm, grand, uniformStems, showNoteNames, knob, proportional],
   );
-  const systems = useMemo(() => engraveSystems(bars, grand ? lowerBars : undefined, Math.max(1, Math.min(perSystem, cap)), options), [bars, lowerBars, grand, perSystem, cap, options]);
+  const systems = useMemo(
+    () => engraveSystems(bars, grand ? lowerBars : undefined, Math.max(1, Math.min(perSystem, cap)), { ...options, spacing }),
+    [bars, lowerBars, grand, perSystem, cap, options, spacing],
+  );
 
-  // Fit systems to the plate: as many phrases per line as fit at the knob's staff-space; never shrink the notes.
+  // Fit systems to the plate at the knob's staff-space, never shrinking the notes: as many phrases per line as fit;
+  // when even one bar is too wide (a short Question on a Stand phone), tighten horizontal spacing; only then scroll.
   const fit = useCallback(() => {
     const figure = figureRef.current;
     const svg = figure?.querySelector('svg');
     if (!figure || !svg || noWrap) return;
-    const shown = systems[0];
-    const unit = svg.getBoundingClientRect().width / shown.width;
-    const style = getComputedStyle(figure);
-    const available = figure.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const unit = svg.getBoundingClientRect().width / systems[0].width;
+    const available = (padding: number) => figure.clientWidth - padding * unit;
+    const widest = (n: number, at: number) => Math.max(...engraveSystems(bars, grand ? lowerBars : undefined, n, { ...options, spacing: at }).map((system) => system.width)) * unit;
     const candidates: number[] = [];
     for (let n = cap - (cap % phrase || 0); n >= phrase; n -= phrase) candidates.push(n);
     if (!candidates.includes(cap)) candidates.unshift(cap);
     candidates.push(1);
-    const widest = (n: number) => Math.max(...engraveSystems(bars, grand ? lowerBars : undefined, n, options).map((system) => system.width));
-    const chosen = candidates.find((n) => widest(n) * unit <= available) ?? 1;
-    setPerSystem((current) => (current === chosen ? current : chosen));
-    setOverflowing(widest(chosen) * unit > available + 1);
+    const roomy = available(grand ? PLATE_PADDING.grand : PLATE_PADDING.default);
+    const chosen = candidates.find((n) => widest(n, 1) <= roomy);
+    const tightened = chosen === undefined ? TIGHT_SPACING.find((at) => widest(1, at) <= available(PLATE_PADDING.tight)) : undefined;
+    setPerSystem(chosen ?? 1);
+    setSpacing(tightened ?? 1);
   }, [systems, cap, phrase, bars, lowerBars, grand, options, noWrap]);
 
   useEffect(() => {
@@ -137,6 +147,19 @@ export function Staff({
     observer.observe(figure);
     return () => observer.disconnect();
   }, [fit]);
+
+  // The plate is the only scroll owner: when its systems really overflow it becomes a focusable, named scroll region.
+  useEffect(() => {
+    const figure = figureRef.current;
+    if (!figure) return;
+    const measure = () => setOverflowing(getComputedStyle(figure).overflowX !== 'visible' && figure.scrollWidth > figure.clientWidth + 1);
+    measure();
+    // The plate and its systems: a theme, world or knob can resize either without the other.
+    const observer = new ResizeObserver(measure);
+    observer.observe(figure);
+    figure.querySelectorAll('svg').forEach((svg) => observer.observe(svg));
+    return () => observer.disconnect();
+  }, [systems]);
 
   // Selectable: chosen notes and roving focus.
   const allNotes = systems.flatMap((system) => system.notes.filter((note) => !note.rest));
@@ -190,17 +213,16 @@ export function Staff({
     <figure
       ref={figureRef}
       className={classes}
-      role={selectable ? 'group' : overflowing ? 'region' : 'img'}
       aria-labelledby={descriptionId}
       tabIndex={overflowing && !selectable ? 0 : undefined}
       data-overflow={overflowing ? 'true' : undefined}
+      data-spacing={spacing < 1 ? 'tight' : undefined}
     >
       {systems.map((system, systemIndex) => (
         <System
           key={systemIndex}
           system={system}
           selectable={selectable}
-          stand={knob === 'stand'}
           cursor={cursor}
           highlight={highlight}
           selected={selected}
@@ -231,7 +253,6 @@ export function Staff({
 function System({
   system,
   selectable,
-  stand,
   cursor,
   highlight,
   selected,
@@ -244,7 +265,6 @@ function System({
 }: {
   system: SystemLayout;
   selectable: boolean;
-  stand: boolean;
   cursor?: StaffCursor;
   highlight?: StaffHighlight;
   selected: Set<string>;
@@ -397,7 +417,7 @@ function System({
                 </text>
               </g>
             ) : null}
-            {note.mark ? <Mark note={note} stand={stand} /> : null}
+            {note.mark ? <Mark note={note} /> : null}
             {note.source.masked ? (
               <g className="mn-score-scroll__mask">
                 <rect x={note.box.x0 - 0.5} y={top - 1} width={note.box.x1 - note.box.x0 + 1} height={bottom - top + 2} />
@@ -560,7 +580,7 @@ const MARK_PATHS: Record<string, string> = {
   dash: 'M-0.55 0H0.55',
 };
 
-function Mark({ note, stand }: { note: NoteLayout; stand: boolean }) {
+function Mark({ note }: { note: NoteLayout }) {
   const mark = note.mark!;
   const ring = mark.result === 'correct' || mark.result === 'incorrect' || mark.result === 'on-time';
   const glyph = mark.result === 'incorrect' ? 'cross' : mark.result === 'missed' ? 'dash' : mark.result === 'correct' || mark.result === 'on-time' ? 'check' : null;
@@ -577,8 +597,8 @@ function Mark({ note, stand }: { note: NoteLayout; stand: boolean }) {
           </text>
         ) : null}
       </g>
-      <text className="mn-note-mark__label" data-type={timing ? 'code' : undefined} x={mark.cx} y={mark.labelY} fontSize={LABEL_EM} textAnchor="middle">
-        {stand && mark.short ? mark.short : mark.label}
+      <text className="mn-note-mark__label" data-type={timing ? 'code' : undefined} x={mark.labelX} y={mark.labelY} fontSize={LABEL_EM} textAnchor="middle">
+        {mark.label}
       </text>
     </g>
   );

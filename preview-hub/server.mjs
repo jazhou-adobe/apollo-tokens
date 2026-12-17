@@ -44,6 +44,16 @@ const brands = JSON.parse(readFileSync(resolve(hubDir, 'brands.json'), 'utf8'));
 
 const hasApp = (brand) => existsSync(resolve(repoRoot, brand.dir, 'package.json'));
 const brandFor = (url = '/') => brands.find((brand) => url === `/${brand.slug}` || url.startsWith(`/${brand.slug}/`) || url.startsWith(`/${brand.slug}?`));
+// Next's dev overlay fetches its own assets from the origin root (/__nextjs_font/…), outside basePath; send them to
+// the brand whose page asked for them.
+const devAssetBrand = (req) => {
+  if (!req.url?.startsWith('/__nextjs')) return undefined;
+  try {
+    return brandFor(new URL(req.headers.referer ?? '').pathname);
+  } catch {
+    return undefined;
+  }
+};
 
 const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -204,7 +214,7 @@ ${rows}
 }
 
 const server = http.createServer((req, res) => {
-  const brand = brandFor(req.url);
+  const brand = brandFor(req.url) ?? devAssetBrand(req);
   if (!brand || !hasApp(brand)) {
     if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });

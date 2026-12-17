@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MusicIcon, type MusicIconName } from './icons';
 import { tone, useKnob } from './hooks';
 import type { KeyResult } from './keypad';
-import { isBlackKey, midiOf, noteName, parsePitch, pitchFromMidi, pitchLabel, pitchWords, type Pitch } from './theory';
+import { isBlackKey, midiOf, noteName, parsePitch, pitchFromMidi, pitchLabel, type Pitch } from './theory';
 
 export interface PianoKeyState {
   state?: 'heard' | 'hint' | 'pressed';
@@ -34,15 +34,14 @@ const MARK: Record<string, { icon: MusicIconName; word: string }> = {
   incorrect: { icon: 'cross', word: 'Played' },
   revealed: { icon: 'check-outline', word: 'Answer' },
 };
-const NAME_WORDS: Record<string, string> = { heard: 'heard', hint: 'hint', correct: 'your answer, right', incorrect: 'your answer, not right', revealed: 'the answer' };
 const LOWEST_OCTAVE = 1;
 const HIGHEST_OCTAVE = 7;
-/** Black keys take pointer input only when at least this wide (WCAG 2.5.8 target minimum, CSS px). */
-const MIN_BLACK_TARGET = 24;
 
 /** A flat engraved keyboard: answers by key, and echoes what MIDI or the mic hears. */
-export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo = false, sound = true, onKey }: PianoProps) {
+export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo: echoProp = false, sound = true, onKey }: PianoProps) {
   const knob = useKnob();
+  // Stand reads from a music stand: the piano only echoes MIDI or the mic and takes no touch.
+  const echo = echoProp || knob === 'stand';
   const labels = showLabels ?? knob === 'junior';
   const base = parsePitch(from);
   const [startOctave, setStartOctave] = useState(base.octave);
@@ -65,7 +64,15 @@ export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo = 
       if (!white) return;
       const fits = Math.max(1, Math.min(octaves, Math.floor((row.parentElement!.clientWidth + 1) / (white.offsetWidth * 7))));
       setVisible(fits);
-      if (black) setBlackTappable(black.offsetWidth >= MIN_BLACK_TARGET);
+      // A black key's hit target is one white key wide (never overlapping its neighbours); it takes pointer input only
+      // when that meets the context's button-min-target. Resolve the token by measuring it.
+      if (black) {
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:absolute;visibility:hidden;inline-size:var(--mn-button-min-target)';
+        row.append(probe);
+        setBlackTappable(black.offsetWidth >= probe.offsetWidth);
+        probe.remove();
+      }
       if (fits < octaves && Number.isFinite(firstMarked)) setStartOctave(Math.floor(firstMarked / 12) - 1);
     };
     measure();
@@ -102,19 +109,25 @@ export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo = 
     const markKey = state?.result ?? (state?.state === 'heard' || state?.state === 'hint' ? state.state : undefined);
     const mark = markKey ? MARK[markKey] : null;
     const position = black ? whiteIndex : whiteIndex++;
-    // Black keys name both spellings, one per line; C names its octave.
+    // Black keys name both spellings, one per line; C names its octave. The accessible name is this label as printed
+    // (with its octave when the print leaves it off), then the mark's word: "C4", "F♯ or G♭ 4, Answer".
+    const showLabel = labels || (!black && pitch.letter === 'C');
+    const octave = <span className={showLabel ? 'mn-visually-hidden' : undefined}>{pitch.octave}</span>;
     const label = black ? (
       <>
         <span>{noteName(pitch)}</span>
+        <span className="mn-visually-hidden"> or </span>
         <span>{noteName(flatSpelling!)}</span>
+        <span className="mn-visually-hidden"> {pitch.octave}</span>
       </>
-    ) : noteName(pitch) === 'C' ? (
+    ) : pitch.letter === 'C' ? (
       pitchLabel(pitch)
     ) : (
-      noteName(pitch)
+      <>
+        {noteName(pitch)}
+        {octave}
+      </>
     );
-    const showLabel = labels || (!black && pitch.letter === 'C');
-    const name = `${pitchWords(pitch)}${flatSpelling ? ` or ${pitchWords(flatSpelling)}` : ''}${markKey ? `, ${NAME_WORDS[markKey]}` : ''}`;
     const common = {
       className: black ? 'mn-piano__key mn-piano__key--black' : 'mn-piano__key',
       'data-color': black ? 'black' : 'white',
@@ -124,13 +137,16 @@ export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo = 
     };
     const inner = (
       <>
+        <span className={showLabel ? 'mn-piano__label' : 'mn-visually-hidden'}>{label}</span>
         {mark ? (
           <span className="mn-piano__mark">
             <MusicIcon name={mark.icon} />
-            <span>{mark.word}</span>
+            <span>
+              <span className="mn-visually-hidden">, </span>
+              {mark.word}
+            </span>
           </span>
         ) : null}
-        {showLabel ? <span className="mn-piano__label">{label}</span> : null}
       </>
     );
     if (echo) {
@@ -149,7 +165,6 @@ export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo = 
           else keyRefs.current.delete(midi);
         }}
         type="button"
-        aria-label={name}
         aria-pressed={isPressed}
         tabIndex={midi === focusable ? 0 : -1}
         onFocus={() => setFocusMidi(midi)}
@@ -173,13 +188,13 @@ export function Piano({ from = 'C4', octaves = 2, showLabels, keys = {}, echo = 
   return (
     <div className="mn-piano" role="group" aria-label={echo ? `Piano echo, ${rangeWords}${heard.length ? `: heard ${heard.join(', ')}` : ''}` : `Piano, ${rangeWords}`} data-echo={echo ? 'true' : undefined}>
       <div className="mn-piano__range">
-        <button type="button" className="mn-button mn-button--ghost" data-size="sm" aria-disabled={startOctave <= LOWEST_OCTAVE ? 'true' : undefined} onClick={() => startOctave > LOWEST_OCTAVE && setStartOctave(startOctave - 1)}>
+        <button type="button" className="mn-button mn-button--ghost" aria-disabled={startOctave <= LOWEST_OCTAVE ? 'true' : undefined} onClick={() => startOctave > LOWEST_OCTAVE && setStartOctave(startOctave - 1)}>
           Lower octave
         </button>
         <span className="mn-preview-caption" aria-live="polite">
           {pitchLabel(pitchFromMidi(low))}–{pitchLabel(pitchFromMidi(high))}
         </span>
-        <button type="button" className="mn-button mn-button--ghost" data-size="sm" aria-disabled={startOctave + visible > HIGHEST_OCTAVE ? 'true' : undefined} onClick={() => startOctave + visible <= HIGHEST_OCTAVE && setStartOctave(startOctave + 1)}>
+        <button type="button" className="mn-button mn-button--ghost" aria-disabled={startOctave + visible > HIGHEST_OCTAVE ? 'true' : undefined} onClick={() => startOctave + visible <= HIGHEST_OCTAVE && setStartOctave(startOctave + 1)}>
           Higher octave
         </button>
       </div>

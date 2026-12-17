@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { MidiStatus } from './music/audio';
 import { Feedback, ShortcutHints } from './music/feedback';
+import { useKnob } from './music/hooks';
 import { Keypad, type KeyResult } from './music/keypad';
 import { Staff, type StaffBar } from './music/staff';
-import { PRACTICE_WEEK, TRAINERS } from './progress/fixtures';
-import { PracticeWeek, TileGrid, TryProgress } from './progress/widgets';
+import { PRACTICE_WEEK, TRAINERS, type Grade as GradeLetter } from './progress/fixtures';
+import { PracticeWeek, TileGrid, TryProgress, TryResult } from './progress/widgets';
 import { Icon } from './Icon';
-import { CropMarks, Illustrative, RegisterMark } from './primitives';
+import { CropMarks, Disclosure, Illustrative, RegisterMark } from './primitives';
 
 // /specimen: a full Try Question screen (interactive) and the learner home, composed from the music and progress widgets.
 // Everything on it is illustrative.
@@ -41,11 +43,28 @@ const QUESTIONS: { notes: string[]; parts: Part[] }[] = [
 const KEY_WORDS: Record<string, string> = { semitone: 'Semitone', tone: 'Tone', 'tone-and-a-half': '1.5 tones' };
 const SHORTCUT_KEYS: Record<string, string> = { '1': 'semitone', '2': 'tone', '3': 'tone-and-a-half' };
 
+// The specimen opens at Question 3: Questions 1 and 2 (two Intervals each) were answered right before it (illustrative).
+const TOTAL = 10;
+const MIDI_DEVICE = 'P-45 (example device)';
+const EARLIER = { asked: 2, right: 2, parts: [{ name: 'minor 2nd', right: true }, { name: 'major 2nd', right: true }, { name: 'major 2nd', right: true }, { name: 'minor 3rd', right: true }] };
+const STOPPED_RULE = 'A is 9 or 10 right, B is 7 or 8, C is 5 or 6 and D is 4 or fewer. A stopped Try gets a grade only when at least half its Questions were answered.';
+
+function gradeFor(right: number): GradeLetter {
+  return right >= 9 ? 'A' : right >= 7 ? 'B' : right >= 5 ? 'C' : 'D';
+}
+
+type Answered = { right: boolean; parts: { name: string; right: boolean }[] };
+
 export function TrySpecimen() {
+  const stand = useKnob() === 'stand';
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
+  const [history, setHistory] = useState<Answered[]>([]);
+  const [stopped, setStopped] = useState(false);
+  const questionRef = useRef<HTMLDivElement>(null);
+  const gradeRef = useRef<HTMLHeadingElement>(null);
   const question = QUESTIONS[index % QUESTIONS.length];
-  const number = 3 + index;
+  const number = EARLIER.asked + 1 + index;
   const done = answers.length === question.parts.length;
   const right = question.parts.filter((part, at) => answers[at] === part.answer).length;
 
@@ -54,24 +73,101 @@ export function TrySpecimen() {
     setAnswers((current) => (current.length < question.parts.length ? [...current, id] : current));
   }
 
+  function record(): Answered[] {
+    if (!done) return history;
+    return [...history, { right: right === question.parts.length, parts: question.parts.map((part, at) => ({ name: part.name, right: answers[at] === part.answer })) }];
+  }
+
   function next() {
-    setIndex((current) => (current + 1) % 8);
+    setHistory(record());
+    setIndex((current) => (current + 1) % (TOTAL - EARLIER.asked));
     setAnswers([]);
   }
 
-  // Shortcuts while the answer area is active: 1–3 answer; Return or Space (a page-turner pedal) moves on.
+  // "Stop for now": the stopped Try, saved as it stands. No confirmation; the Attempt is kept in History.
+  function stop() {
+    setHistory(record());
+    setStopped(true);
+  }
+
+  function restart() {
+    setHistory([]);
+    setIndex(0);
+    setAnswers([]);
+    setStopped(false);
+  }
+
   useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea')) return;
-      if (!done && SHORTCUT_KEYS[event.key]) answer(SHORTCUT_KEYS[event.key]);
-      else if (done && (event.key === 'Enter' || event.key === ' ') && !(event.target instanceof HTMLButtonElement)) {
-        event.preventDefault();
-        next();
-      }
+    if (stopped) gradeRef.current?.focus();
+  }, [stopped]);
+
+  // Moving on (next Question or Try again) hands focus to the Question, so Return, Space and the pedal keep working.
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moved.current && !stopped) questionRef.current?.focus();
+    moved.current = true;
+  }, [index, stopped]);
+
+  const isControl = (target: EventTarget) => target instanceof HTMLElement && target.closest('a, button, input, select, textarea, summary') !== null;
+
+  // Shortcuts belong to the Question (components/answer-widgets.md): a key handler on the Question, never on the window.
+  // 1–3 answer only from the plate or the answer area (a keypad key included), never from the feedback panel or another
+  // control; Return or Space (a page-turner pedal) moves on while the Question owns focus, and stays native on a button.
+  function onQuestionKey(event: ReactKeyboardEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target as HTMLElement;
+    if (!done && SHORTCUT_KEYS[event.key]) {
+      const inAnswer = target === event.currentTarget || target.closest('.mn-question__plate, .mn-question__answer') !== null;
+      if (!inAnswer || target.closest('.mn-feedback') || (isControl(target) && !target.closest('.mn-keypad'))) return;
+      answer(SHORTCUT_KEYS[event.key]);
+    } else if (done && (event.key === 'Enter' || event.key === ' ') && !isControl(target)) {
+      event.preventDefault();
+      next();
     }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
+  }
+
+  // The stopped result: Return or the pedal is "Try again" while the result owns focus.
+  function onResultKey(event: ReactKeyboardEvent<HTMLElement>) {
+    if ((event.key === 'Enter' || event.key === ' ') && !isControl(event.target)) {
+      event.preventDefault();
+      restart();
+    }
+  }
+
+  if (stopped) {
+    const asked = EARLIER.asked + history.length;
+    const rightSoFar = EARLIER.right + history.filter((item) => item.right).length;
+    const names = new Map<string, { right: number; asked: number }>();
+    for (const part of [...EARLIER.parts, ...history.flatMap((item) => item.parts)]) {
+      const row = names.get(part.name) ?? { right: 0, asked: 0 };
+      names.set(part.name, { right: row.right + (part.right ? 1 : 0), asked: row.asked + 1 });
+    }
+    return (
+      <div className="mn-preview-specimen__try">
+        <div className="mn-page" id="specimen-question" ref={questionRef} tabIndex={-1} onKeyDown={onResultKey}>
+          <div className="mn-page__main">
+            <TryResult
+              state="stopped"
+              title="Intervals · Level 2"
+              grade={asked * 2 >= TOTAL ? gradeFor(rightSoFar) : undefined}
+              right={rightSoFar}
+              of={TOTAL}
+              answered={asked}
+              time="1:05"
+              best="Your best at Level 2: A"
+              rule={STOPPED_RULE}
+              breakdown={[...names].map(([name, row]) => ({ name, ...row }))}
+              breakdownOpen={false}
+              headingLevel="h2"
+              headingRef={gradeRef}
+              onTryAgain={restart}
+              links={{ level: '#specimen-home', review: '#specimen-home', home: '#specimen-home' }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const bars: StaffBar[] = [
     {
@@ -100,6 +196,19 @@ export function TrySpecimen() {
   }
   const wrong = question.parts.map((part, at) => ({ part, given: answers[at] })).filter(({ part, given }) => given !== part.answer);
   const fact = question.parts.map((part) => `${part.from}–${part.to}: ${part.name}, ${part.sizeWords}.`).join(' ');
+  const keypad = (
+    <Keypad key={index} variant="interval-size" label="Interval size" results={results} selected={done ? undefined : answers[answers.length - 1]} answered={done} onAnswer={answer} />
+  );
+  const hints = (
+    <ShortcutHints
+      items={[
+        { keys: ['1', '2', '3'], action: 'Interval size' },
+        { keys: ['↵'], action: 'Next Question', pedal: true },
+        { keys: ['Space'], action: 'Next Question (pedal)', pedal: true },
+      ]}
+    />
+  );
+  const progressText = answers.length ? `Recorded: ${KEY_WORDS[answers[0]]} for ${question.parts[0].from}–${question.parts[0].to}. Now ${question.parts[1].from}–${question.parts[1].to}.` : '';
 
   return (
     <div className="mn-preview-specimen__try">
@@ -107,18 +216,18 @@ export function TrySpecimen() {
         Skip to the Question
       </a>
       <header className="mn-try-bar" aria-label="Try">
-        <span className="mn-try-bar__trainer">Intervals · Level 2</span>
+        <span className="mn-try-bar__trainer">{stand ? 'Level 2' : 'Intervals · Level 2'}</span>
         <span className="mn-try-bar__count">
-          <TryProgress current={number} total={10} />
+          <TryProgress current={number} total={TOTAL} />
         </span>
-        <span className="mn-try-bar__status" />
+        <span className="mn-try-bar__status">{stand ? <MidiStatus state="connected" compact device={MIDI_DEVICE} /> : null}</span>
         <span className="mn-try-bar__end">
-          <button type="button" className="mn-button mn-button--ghost">
+          <button type="button" className="mn-button mn-button--ghost" onClick={stop}>
             Stop for now
           </button>
         </span>
       </header>
-      <div className="mn-question" id="specimen-question">
+      <div className="mn-question" id="specimen-question" ref={questionRef} tabIndex={-1} onKeyDown={onQuestionKey}>
         <CropMarks />
         <h2 className="mn-visually-hidden">Intervals, Question {number}</h2>
         <p className="mn-question__prompt">Name the size of each Interval, left to right.</p>
@@ -147,17 +256,21 @@ export function TrySpecimen() {
               onNext={next}
             />
           ) : null}
-          <Keypad key={index} variant="interval-size" label="Interval size" results={results} selected={done ? undefined : answers[answers.length - 1]} answered={done} onAnswer={answer} />
-          <ShortcutHints
-            items={[
-              { keys: ['1', '2', '3'], action: 'Interval size' },
-              { keys: ['↵'], action: 'Next Question', pedal: true },
-              { keys: ['Space'], action: 'Next Question (pedal)', pedal: true },
-            ]}
-          />
+          {stand ? (
+            // Stand: hands-free first. The MIDI keyboard answers (status in the Try bar); the keypad and its hints wait in one disclosure.
+            <Disclosure summary="Or answer with buttons">
+              {keypad}
+              {hints}
+            </Disclosure>
+          ) : (
+            <>
+              {keypad}
+              {hints}
+            </>
+          )}
         </div>
         <p className="mn-question__status" role="status">
-          {done ? '' : answers.length ? `Recorded: ${KEY_WORDS[answers[0]]} for ${question.parts[0].from}–${question.parts[0].to}. Now ${question.parts[1].from}–${question.parts[1].to}.` : ''}
+          {done ? '' : stand ? progressText || 'Listening. Play the first note, or answer with buttons.' : progressText}
         </p>
       </div>
     </div>
