@@ -13,6 +13,7 @@
 // The hub also serves each brand's standalone world previews as static files at `/_previews/<slug>/<path>`, from
 // `research/world-previews/` (candidates and chosen worlds) and `archive/worlds/` (options not taken), and lists them
 // on the index page. The list is read on every index request, so a new preview appears without a restart.
+// A brand whose dir has no package.json yet (Phase 2: previews only, no preview app) gets no dev server and no links.
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -41,6 +42,7 @@ const MIME = {
 /** @type {{ slug: string; label: string; summary: string; dir: string; port: number; tokenPrefix: string; defaultTheme: string }[]} */
 const brands = JSON.parse(readFileSync(resolve(hubDir, 'brands.json'), 'utf8'));
 
+const hasApp = (brand) => existsSync(resolve(repoRoot, brand.dir, 'package.json'));
 const brandFor = (url = '/') => brands.find((brand) => url === `/${brand.slug}` || url.startsWith(`/${brand.slug}/`) || url.startsWith(`/${brand.slug}?`));
 
 const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -162,10 +164,11 @@ function indexPage() {
           (p) => `<li><a href="${p.href}">${p.thumb ? `<img src="${p.thumb}" alt="" loading="lazy">` : ''}<span>${escapeHtml(p.title)}</span></a><small>${p.status}</small></li>`,
         )
         .join('');
+      const app = hasApp(brand);
       return `<section>
-  <h2><a href="/${brand.slug}/overview">${brand.label}</a></h2>
+  <h2>${app ? `<a href="/${brand.slug}/overview">${brand.label}</a>` : brand.label}</h2>
   <p>${brand.summary}</p>
-  <p class="links"><a href="/${brand.slug}/overview">Every theme</a><a href="/${brand.slug}/worlds">Worlds</a><a href="/${brand.slug}/design">Design system</a><a href="/${brand.slug}/specimen">Specimen</a></p>
+  ${app ? `<p class="links"><a href="/${brand.slug}/overview">Every theme</a><a href="/${brand.slug}/worlds">Worlds</a><a href="/${brand.slug}/design">Design system</a><a href="/${brand.slug}/specimen">Specimen</a></p>` : '<p class="links">Previews only: the design system is not built yet.</p>'}
   ${previews ? `<h3>World previews</h3><ul class="previews">${previews}</ul>` : ''}
 </section>`;
     })
@@ -202,7 +205,7 @@ ${rows}
 
 const server = http.createServer((req, res) => {
   const brand = brandFor(req.url);
-  if (!brand) {
+  if (!brand || !hasApp(brand)) {
     if (req.url === '/' || req.url === '/index.html') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       return res.end(indexPage());
@@ -232,7 +235,7 @@ const server = http.createServer((req, res) => {
 // Websocket upgrades (Next's HMR) go to the brand's server as raw sockets.
 server.on('upgrade', (req, socket, head) => {
   const brand = brandFor(req.url);
-  if (!brand) return socket.destroy();
+  if (!brand || !hasApp(brand)) return socket.destroy();
   const upstream = net.connect(brand.port, '127.0.0.1', () => {
     let request = `${req.method} ${req.url} HTTP/${req.httpVersion}\r\n`;
     for (let i = 0; i < req.rawHeaders.length; i += 2) request += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`;
@@ -260,6 +263,10 @@ if (process.argv.includes('--stop')) {
 
 mkdirSync(LOG_DIR, { recursive: true });
 for (const brand of brands) {
+  if (!hasApp(brand)) {
+    console.log(`[${brand.slug}] previews only (no package.json in ${brand.dir}); no dev server`);
+    continue;
+  }
   if (await isListening(brand.port)) console.log(`[${brand.slug}] reusing the server already on port ${brand.port}`);
   else startBrand(brand);
   console.log(`[${brand.slug}] dev-server log: ${relative(process.cwd(), logPath(brand))}`);
@@ -267,5 +274,5 @@ for (const brand of brands) {
 }
 server.listen(HUB_PORT, () => {
   console.log(`Apollo preview hub on http://localhost:${HUB_PORT}`);
-  for (const brand of brands) console.log(`  ${brand.label}: http://localhost:${HUB_PORT}/${brand.slug}/overview`);
+  for (const brand of brands.filter(hasApp)) console.log(`  ${brand.label}: http://localhost:${HUB_PORT}/${brand.slug}/overview`);
 });

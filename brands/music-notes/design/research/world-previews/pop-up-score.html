@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="en-AU" data-theme="music-notes-pop-up-score" data-palette="recital">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pop-up Score · Music Notes world preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<!--
+PAPER SPEC (papercraft SKILL.md section 3, web UI path)
+BRIEF    Music Notes trainers as a handmade pop-up music book. Learners 7-12, exam teens, adults, teachers.
+         Must: notation >= 7:1 on reading surfaces, text >= 4.5:1, boundaries >= 3:1; right/wrong never colour
+         alone; wrong never shakes; no mascot / XP / hearts. Must-not: kiddie cartoon, neon, glossy pianos.
+SUBJECT  The score is a printed page; each Question's bar is a cardstock flap hinged on a crease in that page.
+STOCK    Smooth manuscript cardstock with one quiet fibre (3-5 % swing); the stand is grained wood.
+PALETTE  From the subject: manuscript cream (page), concert-programme card, engraving ink, felt-hammer claret
+         (primary), programme green (cursor), stand walnut (surround), brass (streak / highlight), shadow tint
+         taken from the walnut, never grey. Four colour options below, each measured in-page.
+LIGHT    Key from the upper left; lit-side highlight on top/left cut edges only; contact + cast shadows lower right.
+MOTION   Bar flap: rise 1 s on --paper-up (12.4 % overshoot, quiver, settled ~0.87 s); fall 0.8 s on --paper-down;
+         the Question tab staggers 80 ms. Reduced motion: instant swap. Buttons press by their card thickness.
+SOUND    None (the app plays music).
+BANNED   #000 / #fff, grey shadows, sticker halos, gloss, pills, hand-jittered notation, colour-only status.
+-->
+<style>
+@font-face {
+  font-family: "Bravura";
+  src: url("https://cdn.jsdelivr.net/gh/steinbergmedia/bravura@bravura-1.482/redist/woff/Bravura.woff2") format("woff2");
+  font-display: block;
+}
+
+/* ---------- Colour options (data-palette) ---------- */
+html[data-theme="music-notes-pop-up-score"][data-palette="recital"] {
+  --mn-key-mark: #8a5f1c;
+  --mn-surround: #4a2e24; --mn-on-surround: #efe3cb;
+  --mn-page: #e9dfc9; --mn-card: #f2ead8; --mn-edge: #cdbb98;
+  --mn-ink: #2a1d19; --mn-muted: #5c4639; --mn-notation: #2a1d19; --mn-staff-line: #2a1d19;
+  --mn-cut: #4e3226; --mn-lit: rgb(251 245 232 / .85); --mn-shadow: 82 46 34;
+  --mn-primary: #7b2c33; --mn-primary-foreground: #f6eedd;
+  --mn-cursor: #2f5b4e; --mn-highlight: #8a5f1c; --mn-correct: #2f6a45; --mn-incorrect: #8a3b1c; --mn-listening: #1f6670;
+  --mn-milestone: #9a7330;
+  --mn-key-white: #f6efdf; --mn-key-white-foreground: #2a1d19; --mn-key-black: #2a1d19; --mn-key-black-foreground: #f2ead8;
+  --mn-fibre-ink: #5a3d26; --mn-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --mn-ornament: #9a7330; --mn-ornament-2: #2f5b4e;
+}
+html[data-theme="music-notes-pop-up-score"][data-palette="night"] {
+  --mn-key-mark: #6e4a12;
+  --mn-surround: #121420; --mn-on-surround: #e9dfca;
+  --mn-page: #24222e; --mn-card: #2e2b39; --mn-edge: #18161f;
+  --mn-ink: #f0e6d0; --mn-muted: #c4b8a4; --mn-notation: #f0e6d0; --mn-staff-line: #f0e6d0;
+  --mn-cut: #0c0b12; --mn-lit: #8c849c; --mn-shadow: 6 8 26;
+  --mn-primary: #d9a08c; --mn-primary-foreground: #22161a;
+  --mn-cursor: #8dc2b4; --mn-highlight: #e0b866; --mn-correct: #8fcb9b; --mn-incorrect: #e8a283; --mn-listening: #7fc4d6;
+  --mn-milestone: #e0b866;
+  --mn-key-white: #e8ddc6; --mn-key-white-foreground: #24222e; --mn-key-black: #14131b; --mn-key-black-foreground: #e8ddc6;
+  --mn-fibre-ink: #000000; --mn-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .02 0 0 0 0 .02 0 0 0 0 .06 .5 0 0 0 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --mn-ornament: #e0b866; --mn-ornament-2: #8dc2b4;
+}
+html[data-theme="music-notes-pop-up-score"][data-palette="conservatoire"] {
+  --mn-key-mark: #8a5e14;
+  --mn-surround: #2b3441; --mn-on-surround: #e6e9e1;
+  --mn-page: #dfe3dc; --mn-card: #e9ebe3; --mn-edge: #b6bdb3;
+  --mn-ink: #1a2130; --mn-muted: #465063; --mn-notation: #1a2130; --mn-staff-line: #1a2130;
+  --mn-cut: #2e3646; --mn-lit: rgb(244 245 239 / .9); --mn-shadow: 40 52 74;
+  --mn-primary: #2c4a73; --mn-primary-foreground: #eef0e8;
+  --mn-cursor: #2c6a6e; --mn-highlight: #8a5e14; --mn-correct: #2e6b47; --mn-incorrect: #9a3f2a; --mn-listening: #1e6478;
+  --mn-milestone: #8a5e14;
+  --mn-key-white: #f0f1ea; --mn-key-white-foreground: #1a2130; --mn-key-black: #1a2130; --mn-key-black-foreground: #e9ebe3;
+  --mn-fibre-ink: #2c3446; --mn-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .2 0 0 0 0 .27 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --mn-ornament: #8a5e14; --mn-ornament-2: #2c6a6e;
+}
+html[data-theme="music-notes-pop-up-score"][data-palette="original"] {
+  --mn-key-mark: #7f5c14;
+  --mn-surround: #5a3424; --mn-on-surround: #f3e6cc;
+  --mn-page: #e6d5b2; --mn-card: #eee1c4; --mn-edge: #c9b088;
+  --mn-ink: #33221a; --mn-muted: #5a4234; --mn-notation: #33221a; --mn-staff-line: #33221a;
+  --mn-cut: #5a3424; --mn-lit: rgb(250 241 221 / .85); --mn-shadow: 96 52 28;
+  --mn-primary: #8c3a22; --mn-primary-foreground: #f7edd8;
+  --mn-cursor: #3e5e3a; --mn-highlight: #7f5c14; --mn-correct: #36663c; --mn-incorrect: #93401e; --mn-listening: #2a5f66;
+  --mn-milestone: #8f6a1c;
+  --mn-key-white: #f3e9d3; --mn-key-white-foreground: #33221a; --mn-key-black: #2a1c16; --mn-key-black-foreground: #eee1c4;
+  --mn-fibre-ink: #5a3d26; --mn-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .36 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --mn-ornament: #8f6a1c; --mn-ornament-2: #3e5e3a;
+}
+
+/* ---------- Shared paper material ---------- */
+:root {
+  /* papercraft web-2d.md section 6: the latched paper spring sampled into linear() */
+  --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971,
+    0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011,
+    1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+  --paper-down: linear(0, -0.02, -0.017, 0.003, 0.031, 0.065, 0.105, 0.15, 0.199, 0.251, 0.306, 0.362, 0.419, 0.477,
+    0.536, 0.594, 0.652, 0.708, 0.764, 0.818, 0.871, 0.922, 0.971, 0.997, 0.989, 0.986, 0.987, 0.991, 0.998, 1, 1, 1, 1);
+  --cutline: inset 1px 1px 0 var(--mn-lit), 0 0 0 1px var(--mn-cut), 1px 1px 0 1px var(--mn-cut);
+  --thick: 2px 3px 0 1px var(--mn-edge);
+  --contact: 3px 4px 3px rgb(var(--mn-shadow) / .42);
+  --cast: 10px 14px 22px rgb(var(--mn-shadow) / .24);
+  --card-shadow: var(--cutline), var(--thick), var(--contact), var(--cast);
+  --card-shadow-low: var(--cutline), 1px 2px 0 1px var(--mn-edge), 2px 3px 2px rgb(var(--mn-shadow) / .38), 5px 7px 10px rgb(var(--mn-shadow) / .18);
+  --serif: "Alegreya", Georgia, "Times New Roman", serif;
+  --smufl: "Bravura";
+  --wood: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .09' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .04 0 0 0 0 .02 .7 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+html[data-palette="night"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-width: 0; overflow-x: hidden; color: var(--mn-on-surround);
+  background: var(--wood), var(--mn-surround); font: 17px/1.5 var(--serif); }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px dashed var(--mn-ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.label { font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
+kbd { font: italic 500 13px/1 var(--serif); letter-spacing: 0; text-transform: none; }
+
+.wrap { max-width: 1440px; margin: 0 auto; padding: 16px 24px 40px; }
+
+/* A sheet of the book: printed card with fibre, cut edge, thickness and two shadows */
+.sheet { position: relative; color: var(--mn-ink); background: var(--mn-fibre), var(--mn-card);
+  border-radius: 3px 5px 4px 6px; box-shadow: var(--card-shadow); }
+.sheet.page { background: var(--mn-fibre), var(--mn-page); }
+
+/* ---------- Header ---------- */
+.head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px 32px; padding: 14px 22px 14px; }
+.head::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgb(var(--mn-shadow) / .0);
+  outline: 1px solid color-mix(in srgb, var(--mn-ink) 40%, transparent); outline-offset: 0; pointer-events: none; border-radius: 2px; }
+.titlerow { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; }
+.head h1 { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+.theme-code { font: italic 500 15px/1.2 var(--serif); color: var(--mn-muted); }
+.illus { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px 3px; border-radius: 2px 3px 2px 4px;
+  background: var(--mn-fibre), var(--mn-page); box-shadow: var(--card-shadow-low); color: var(--mn-ink); }
+.head p { margin: 4px 0 0; font-size: 15px; line-height: 1.42; max-width: 72ch; }
+.head p b { font-weight: 700; }
+.switch { border: 0; margin: 0; padding: 0; min-width: 0; }
+.switch legend { padding: 0; margin-bottom: 6px; color: var(--mn-muted); }
+.switch .opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.opt { display: grid; gap: 4px; text-align: left; padding: 8px 9px 7px; min-height: 44px;
+  background: var(--mn-fibre), var(--mn-card); color: var(--mn-ink); border-radius: 3px 4px 3px 5px;
+  box-shadow: var(--card-shadow-low); transition: transform .08s, box-shadow .08s; }
+.opt:hover { transform: translateY(-1px); }
+.opt:active, .opt[aria-pressed="true"] { transform: translate(1px, 2px); box-shadow: var(--cutline), 1px 1px 1px rgb(var(--mn-shadow) / .45); }
+.opt[aria-pressed="true"] { background: var(--mn-fibre), var(--mn-page); }
+.opt .nm { font-weight: 700; font-size: 14px; line-height: 1.15; display: flex; gap: 6px; align-items: baseline; }
+.opt .nm .tick { visibility: hidden; font-size: 13px; }
+.opt[aria-pressed="true"] .nm .tick { visibility: visible; }
+.opt .sw { display: flex; gap: 3px; }
+.opt .sw i { width: 22px; height: 12px; border-radius: 1px; box-shadow: 0 0 0 1px var(--mn-cut); }
+.opt .ms { font-size: 11.5px; line-height: 1.25; color: var(--mn-muted); font-style: italic; }
+.measure { margin: 8px 0 0; font-size: 13px !important; color: var(--mn-muted); }
+.motion-toggle { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 6px; min-height: 32px; cursor: pointer; }
+.motion-toggle input { width: 18px; height: 18px; accent-color: var(--mn-primary); }
+
+/* ---------- Frames ---------- */
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; margin-top: 16px; align-items: start; }
+.frame { margin: 0; min-width: 0; }
+.frame figcaption { color: var(--mn-on-surround); margin: 0 0 6px 2px; display: flex; gap: 10px; align-items: baseline; }
+.frame figcaption span { font-style: italic; font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 400; }
+.screen { container: screen / inline-size; overflow: hidden; border-radius: 4px 6px 5px 7px; }
+.phone .screen { width: 390px; max-width: 100%; margin: 0 auto; border-radius: 22px; }
+.phone .device { padding: 10px; border-radius: 30px; background: var(--wood), color-mix(in srgb, var(--mn-surround) 80%, #1a0f0a);
+  box-shadow: 0 0 0 1px var(--mn-cut), 2px 3px 0 1px color-mix(in srgb, var(--mn-surround) 60%, #120a06), 8px 14px 24px rgb(var(--mn-shadow) / .45);
+  width: 410px; max-width: 100%; margin: 0 auto; }
+
+/* ---------- App ---------- */
+.app { color: var(--mn-ink); background: var(--mn-fibre), var(--mn-page); padding: 12px 14px 16px; display: grid; gap: 10px; min-height: 100%; }
+.appbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 44px; }
+.mark { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; letter-spacing: -.01em; margin-right: auto; }
+.mark svg { width: 34px; height: 34px; flex: none; }
+.crumb { font-size: 15px; color: var(--mn-muted); }
+.crumb b { color: var(--mn-ink); font-weight: 700; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 3px 10px 3px 7px; font-size: 13.5px; line-height: 1.1;
+  background: var(--mn-fibre), var(--mn-card); border-radius: 3px 4px 3px 5px; box-shadow: var(--card-shadow-low); }
+.chip svg { width: 22px; height: 22px; flex: none; }
+.chip b { font-weight: 700; }
+.chip.listening { box-shadow: inset 0 0 0 2px var(--mn-listening), var(--card-shadow-low); }
+.chip .live { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--mn-listening); position: relative; }
+.chip .live::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; background: var(--mn-listening); }
+
+.progress { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.progress .qcount { font-weight: 700; font-size: 16px; }
+.tabs { display: flex; gap: 5px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.tabs li { width: 26px; height: 26px; display: grid; place-items: center; font-size: 14px; font-weight: 700; line-height: 1;
+  border-radius: 2px 3px 2px 3px; background: var(--mn-fibre), var(--mn-card); box-shadow: var(--card-shadow-low); }
+.tabs li.right { color: var(--mn-correct); }
+.tabs li.wrong { color: var(--mn-incorrect); }
+.tabs li.now { box-shadow: inset 0 -4px 0 var(--mn-cursor), var(--card-shadow-low); color: var(--mn-ink); font-style: italic; font-weight: 500; }
+.tabs li.todo { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mn-ink) 45%, transparent); color: var(--mn-muted); font-weight: 400; font-size: 12px; }
+.prompt { margin: 0; font-size: 17px; }
+.prompt em { color: var(--mn-muted); }
+
+/* The pop-up stage: a printed page (floor) with the bar hinged on a crease */
+.pagesheet { position: relative; overflow: hidden; border-radius: 3px 5px 4px 6px; height: 250px;
+  background: var(--mn-fibre), var(--mn-page); box-shadow: var(--cutline), inset 0 12px 18px -10px rgb(var(--mn-shadow) / .25); }
+.stage { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% -120%; }
+.scene { position: absolute; inset: 0; transform-style: preserve-3d; }
+.floor { position: absolute; left: -10%; right: -10%; bottom: 0; height: 900px; transform-origin: 50% 100%; transform: rotateX(90deg);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 46px, color-mix(in srgb, var(--mn-staff-line) 12%, transparent) 46px 47px),
+    var(--mn-fibre), var(--mn-page); transform-style: preserve-3d; }
+.floor .crease { position: absolute; left: 6%; right: 6%; bottom: 58px; height: 2px;
+  background: linear-gradient(to bottom, rgb(var(--mn-shadow) / .35), rgb(var(--mn-shadow) / .1)); }
+.floor .cast { position: absolute; left: 14%; right: 10%; bottom: 60px; height: 150px; transform-origin: 50% 100%;
+  background: radial-gradient(60% 100% at 55% 100%, rgb(var(--mn-shadow) / .34), rgb(var(--mn-shadow) / 0) 70%);
+  filter: blur(6px); transform: skewX(-18deg) scaleY(1); transition: transform 1s var(--paper-up); }
+.flap { position: absolute; bottom: 0; transform-origin: 50% 100%; transform: translateZ(-58px) rotateX(0deg);
+  transition: transform 1s var(--paper-up); backface-visibility: hidden; }
+.flap.bar { left: 6%; right: 24%; height: 200px; display: grid; place-items: center; padding: 8px 10px 6px; transition-delay: 0s;
+  background: var(--mn-fibre), var(--mn-card); border-radius: 3px 5px 0 0; box-shadow: var(--cutline), var(--contact), var(--cast); }
+.flap.tag { right: 7%; width: 13%; min-width: 92px; height: 104px; transition-delay: .08s; text-align: center; padding: 10px 6px;
+  background: var(--mn-fibre), var(--mn-card); border-radius: 4px 6px 0 0; box-shadow: var(--cutline), var(--contact), var(--cast); }
+.flap.tag .n { display: block; font: italic 500 44px/1 var(--serif); }
+.flap.tag .label { font-size: 10.5px; color: var(--mn-muted); }
+/* glue tabs at the hinge feet (folds get no cut edge) */
+.flap::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -3px; height: 4px; background: rgb(var(--mn-shadow) / .35); filter: blur(1.5px); }
+.score { width: 100%; height: 100%; display: block; overflow: visible; }
+.score text { font-family: var(--smufl); fill: var(--mn-notation); }
+.score .ink { fill: var(--mn-notation); }
+.score .staff { stroke: var(--mn-staff-line); }
+.score .cursor { stroke: var(--mn-cursor); fill: none; }
+.score .mk-right { fill: var(--mn-correct); font-family: var(--serif); font-weight: 700; }
+.score .mk-wrong { fill: var(--mn-incorrect); font-family: var(--serif); font-weight: 700; }
+.score .mk-text { fill: var(--mn-ink); font-family: var(--serif); font-style: italic; }
+.closing .flap, .closing .floor .cast { transition-duration: .8s; transition-timing-function: var(--paper-down); }
+.closing .flap.bar { transition-delay: .08s; }
+.closing .flap.tag { transition-delay: 0s; }
+.closing .flap { transform: translateZ(-58px) rotateX(90deg); }
+.closing .floor .cast { transform: skewX(-18deg) scaleY(0); }
+.instant .flap, .instant .floor .cast, html[data-motion="reduce"] .flap, html[data-motion="reduce"] .floor .cast { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .flap, .floor .cast, .btn, .key, .opt { transition: none !important; } }
+
+.feedback { margin: 0; min-height: 52px; padding: 8px 12px; font-size: 17px; line-height: 1.35; display: flex; align-items: center; gap: 10px;
+  border-radius: 2px 3px 2px 4px; background: var(--mn-fibre), var(--mn-card); box-shadow: var(--card-shadow-low); }
+.feedback .m { font-weight: 700; font-size: 22px; line-height: 1; flex: none; }
+.feedback .m.right { color: var(--mn-correct); }
+.feedback .m.wrong { color: var(--mn-incorrect); }
+.feedback .hint { color: var(--mn-muted); }
+
+.keypad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.key { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 6px 12px;
+  background: var(--mn-fibre), var(--mn-card); border-radius: 3px 4px 3px 5px; box-shadow: var(--card-shadow);
+  font-size: 19px; font-weight: 700; transition: transform .08s, box-shadow .08s; text-align: left; }
+.key kbd { color: var(--mn-muted); font-size: 14px; }
+.key:hover { transform: translateY(-1px); }
+.key:active { transform: translate(1px, 2px); box-shadow: var(--cutline), 1px 1px 1px rgb(var(--mn-shadow) / .45); }
+.key .st { font: italic 500 13px/1.1 var(--serif); }
+.key.is-answer { box-shadow: inset 0 0 0 3px var(--mn-correct), var(--card-shadow); }
+.key.is-answer .st { color: var(--mn-correct); }
+.key.is-chosen { transform: translate(1px, 2px); box-shadow: inset 0 0 0 3px var(--mn-incorrect), var(--cutline), 1px 1px 1px rgb(var(--mn-shadow) / .45); }
+.key.is-chosen .st { color: var(--mn-incorrect); }
+.key.is-chosen.is-answer { box-shadow: inset 0 0 0 3px var(--mn-correct), var(--cutline), 1px 1px 1px rgb(var(--mn-shadow) / .45); }
+.key[disabled] { cursor: default; }
+.key[disabled]:not(.is-answer):not(.is-chosen) { box-shadow: var(--cutline), 1px 1px 0 1px var(--mn-edge); }
+
+/* On-screen piano: printed card keys */
+.piano { position: relative; display: flex; height: 118px; padding: 0 0 4px; }
+.pk { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 7px;
+  background: var(--mn-key-white); color: var(--mn-key-white-foreground); font-size: 13px; line-height: 1.1;
+  border-radius: 0 0 4px 4px; box-shadow: inset 1px 0 0 var(--mn-lit), 0 0 0 1px var(--mn-cut), 1px 2px 0 1px var(--mn-edge), 2px 3px 2px rgb(var(--mn-shadow) / .35); margin-right: 1px; }
+.pk:active { transform: translateY(2px); box-shadow: 0 0 0 1px var(--mn-cut); }
+.pk .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 4px; font-weight: 700; font-size: 12px;
+  border: 2px solid var(--mn-key-mark); color: var(--mn-key-white-foreground); visibility: hidden; }
+.pk.marked .dot { visibility: visible; }
+.bk { pointer-events: none; position: absolute; top: 0; width: 7.2%; height: 62%; z-index: 2; border-radius: 0 0 3px 3px; transform: translateX(-50%);
+  background: var(--mn-key-black); color: var(--mn-key-black-foreground);
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--mn-key-black-foreground) 25%, transparent), 0 0 0 1px var(--mn-cut), 2px 3px 3px rgb(var(--mn-shadow) / .45); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 18px;
+  font: 700 14px/1 var(--serif); letter-spacing: .12em; text-transform: uppercase;
+  background: var(--mn-fibre), var(--mn-card); color: var(--mn-ink); border-radius: 3px 4px 3px 5px; box-shadow: var(--card-shadow);
+  transition: transform .08s, box-shadow .08s; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translate(1px, 2px); box-shadow: var(--cutline), 1px 1px 1px rgb(var(--mn-shadow) / .45); }
+.btn.primary { background: var(--mn-fibre), var(--mn-primary); color: var(--mn-primary-foreground); }
+.btn.primary kbd { color: var(--mn-primary-foreground); opacity: 1; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.actions .plain { color: var(--mn-muted); font-size: 15px; min-height: 44px; padding: 0 6px; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
+/* Try layout: desktop when the screen container is wide */
+.try { grid-template-areas: "bar" "prog" "prompt" "stage" "fb" "keys" "piano" "act"; }
+.try .appbar { grid-area: bar; } .try .progress { grid-area: prog; } .try .prompt { grid-area: prompt; }
+.try .pagesheet { grid-area: stage; } .try .feedback { grid-area: fb; } .try .keypad { grid-area: keys; }
+.try .piano { grid-area: piano; } .try .actions { grid-area: act; }
+@container screen (min-width: 720px) {
+  .app { padding: 14px 20px 20px; gap: 12px 22px; }
+  .try { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-areas: "bar bar" "prog prog" "prompt prompt" "stage keys" "fb keys" "piano act"; align-items: start; }
+  .try .keypad { align-self: stretch; align-content: start; }
+  .try .key { min-height: 72px; font-size: 21px; padding-inline: 16px; }
+  .try .actions { align-self: end; justify-content: flex-end; }
+  .try .actions .btn.primary { flex: 1; }
+}
+@container screen (max-width: 719px) {
+  .app { padding: 10px 10px 14px; gap: 9px; }
+  .mark span { display: none; }
+  .crumb { font-size: 14px; }
+  .chip { font-size: 12.5px; padding-inline: 6px 8px; }
+  .pagesheet { height: 190px; }
+  .flap.bar { left: 3%; right: 3%; height: 150px; }
+  .flap.tag { display: none; }
+  .floor .cast { left: 8%; right: 4%; }
+  .keypad { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .key { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 58px; padding: 5px 8px; font-size: 17px; }
+  .key kbd { position: absolute; top: 5px; right: 7px; font-size: 12.5px; }
+  .key .st { font-size: 12px; }
+  .piano { height: 104px; }
+  .actions .btn.primary { flex: 1; }
+  .feedback { font-size: 16px; }
+}
+
+/* ---------- Home ---------- */
+.home { gap: 16px; }
+.home .greet { display: flex; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+.home h2 { margin: 0; font-size: 28px; line-height: 1.1; }
+.home .greet p { margin: 0; color: var(--mn-muted); }
+.homegrid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tile { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 14px 16px 14px;
+  background: var(--mn-fibre), var(--mn-card); border-radius: 3px 5px 4px 6px; box-shadow: var(--card-shadow); text-align: left; min-height: 132px;
+  transition: transform .08s, box-shadow .08s; }
+.tile:hover { transform: translateY(-1px); }
+.tile:active { transform: translate(1px, 2px); box-shadow: var(--cutline), 1px 1px 1px rgb(var(--mn-shadow) / .45); }
+.tile svg { grid-row: span 3; width: 64px; height: 64px; }
+.tile h3 { margin: 0; font-size: 20px; line-height: 1.15; }
+.tile p { margin: 0; font-size: 15px; line-height: 1.35; color: var(--mn-muted); }
+.tile .meta { font-size: 14px; color: var(--mn-ink); display: flex; gap: 12px; flex-wrap: wrap; }
+.tile .meta i { color: var(--mn-muted); }
+.week { padding: 16px 18px 16px; background: var(--mn-fibre), var(--mn-card); border-radius: 3px 5px 4px 6px; box-shadow: var(--card-shadow); }
+.week h3 { margin: 0 0 2px; font-size: 20px; }
+.week > p { margin: 0 0 12px; font-size: 15px; color: var(--mn-muted); }
+.days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.days li { display: grid; justify-items: center; gap: 2px; padding: 6px 2px 6px; font-size: 13px; line-height: 1.15; border-radius: 2px 3px 2px 3px; }
+.days li.done { background: var(--mn-fibre), var(--mn-page); box-shadow: var(--card-shadow-low); }
+.days li.rest { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mn-ink) 30%, transparent); color: var(--mn-muted); }
+.days li.today { box-shadow: inset 0 -4px 0 var(--mn-cursor), var(--card-shadow-low); background: var(--mn-fibre), var(--mn-page); }
+.days .d { font-weight: 700; }
+.days .nh { font-family: var(--smufl); font-size: 26px; line-height: 20px; height: 20px; color: var(--mn-notation); }
+.days .rest .nh { color: transparent; }
+.days .min { font-style: italic; }
+.streak { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 15px; }
+.streak svg { width: 34px; height: 34px; flex: none; }
+.week .fine { margin: 10px 0 0; font-size: 14px; color: var(--mn-muted); }
+@container screen (max-width: 1000px) { .homegrid { grid-template-columns: minmax(0, 1fr); } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container screen (max-width: 560px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tile { min-height: 0; } .days li { font-size: 12px; } }
+
+.notes { margin-top: 18px; padding: 14px 22px; font-size: 15px; }
+.notes h2 { margin: 0 0 4px; font-size: 18px; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 3px 0; }
+
+/* ---------- Narrow viewport ---------- */
+@media (max-width: 1180px) { .row { grid-template-columns: minmax(0, 1fr); } .head { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .wrap { padding: 10px 10px 28px; }
+  .head { padding: 14px 14px; }
+  .head h1 { font-size: 28px; }
+  .switch .opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phone .device { padding: 0; background: none; box-shadow: none; width: 100%; }
+  .phone .screen { border-radius: 4px 6px 5px 7px; box-shadow: var(--cutline); }
+}
+@media (max-width: 420px) { .wrap { padding-inline: 4px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- lit-side highlight filter for cut-paper icons (papercraft web-2d.md section 4) -->
+    <filter id="lit" x="-10%" y="-10%" width="120%" height="120%">
+      <feMorphology in="SourceAlpha" operator="erode" radius="1" result="in"/>
+      <feOffset in="in" dx="1.4" dy="1.8" result="away"/>
+      <feComposite in="in" in2="away" operator="out" result="strip"/>
+      <feFlood flood-color="#fbf4e4" flood-opacity=".55"/>
+      <feComposite in2="strip" operator="in" result="lit"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="lit"/></feMerge>
+    </filter>
+    <filter id="drop" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="1.2" dy="1.6" stdDeviation=".8" flood-color="rgb(60 34 24)" flood-opacity=".45"/>
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="sheet head">
+    <div>
+      <div class="titlerow">
+        <h1>Pop-up Score</h1>
+        <code class="theme-code">data-theme="music-notes-pop-up-score"</code>
+        <span class="illus label">Illustrative data</span>
+      </div>
+      <p><b>Idea.</b> The app as a handmade pop-up music book. Cards, panels, keys and the staff are printed cardstock with thin cut edges and soft coloured shadows; the score is a printed page that pieces fold up from on hinges.</p>
+      <p><b>Signature.</b> When the next Question arrives, its bar folds up from the page on a hinge with a paper spring: a fast rise, about 12% overshoot, a small quiver, settled by about 1 s; it folds down the same way before the next one. It carries no meaning of its own; under reduced motion it is an instant swap. Press <b>Next question</b> or <kbd>N</kbd>.</p>
+    </div>
+    <div>
+      <fieldset class="switch">
+        <legend class="label">Colour option</legend>
+        <div class="opts" id="opts"></div>
+      </fieldset>
+      <p class="measure" id="measure"></p>
+      <label class="motion-toggle"><input type="checkbox" id="rm"> Preview reduced motion (the bar swaps instantly)</label>
+    </div>
+  </header>
+
+  <div class="row">
+    <figure class="frame desk">
+      <figcaption class="label">Desktop <span>Try · Question screen</span></figcaption>
+      <div class="screen sheet"><div data-try></div></div>
+    </figure>
+    <figure class="frame phone">
+      <figcaption class="label">Phone <span>390 px · the same Question</span></figcaption>
+      <div class="device"><div class="screen"><div data-try></div></div></div>
+    </figure>
+  </div>
+
+  <figure class="frame" style="margin-top:22px">
+    <figcaption class="label">Desktop <span>Home · one tile per Trainer</span></figcaption>
+    <div class="screen sheet">
+      <div class="app home">
+        <div class="appbar">
+          <span class="mark"><svg viewBox="0 0 34 34" aria-hidden="true" data-emblem></svg><span>Music Notes</span></span>
+          <span class="crumb">Home</span>
+          <span class="crumb">History</span>
+          <span class="crumb">Statistics</span>
+          <span class="crumb">Settings</span>
+        </div>
+        <div class="greet"><h2>Good evening.</h2><p>Pick a Trainer. Each Try is ten Questions.</p></div>
+        <div class="homegrid">
+          <div class="tiles" id="tiles"></div>
+          <section class="week" aria-labelledby="wk">
+            <h3 id="wk">This week's practice</h3>
+            <p>Illustrative: 4 of 7 days, 52 minutes.</p>
+            <ol class="days" id="days"></ol>
+            <div class="streak">
+              <svg viewBox="0 0 34 34" aria-hidden="true">
+                <g filter="url(#drop)"><path d="M17 3 L30 10 L30 24 L17 31 L4 24 L4 10 Z" fill="var(--mn-milestone)" stroke="var(--mn-cut)" stroke-width="1.4" filter="url(#lit)"/>
+                <circle cx="17" cy="17" r="8.5" fill="var(--mn-card)" stroke="var(--mn-cut)" stroke-width="1.2"/></g>
+                <text x="17" y="21.5" text-anchor="middle" font-family="Alegreya, serif" font-weight="700" font-size="12" fill="var(--mn-ink)">3</text>
+              </svg>
+              <span><b>3-day practice streak.</b> A day off never resets your week.</span>
+            </div>
+            <p class="fine">Next milestone: Intervals Level 4, after one Try graded A at Level 3.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </figure>
+
+  <section class="sheet notes" aria-labelledby="nt">
+    <h2 id="nt">About this preview</h2>
+    <ul>
+      <li>Everything on the screens is illustrative data: Questions, grades, minutes and the streak are made up to show the layout.</li>
+      <li>Notation is engraved with Bravura (SMuFL, SIL OFL 1.1) and never hand-jittered; only ornaments and rules may look hand-cut.</li>
+      <li>Right and wrong always pair the colour with a mark (✓ or ○) and words that name the musical fact. A wrong answer never shakes.</li>
+      <li>Inputs shown: on-screen answer keys, keys 1–8 on a computer keyboard, the on-screen piano (play the second note), a MIDI keyboard and the microphone.</li>
+    </ul>
+  </section>
+</div>
+
+<template id="try-tpl">
+  <div class="app try">
+    <div class="appbar">
+      <span class="mark"><svg viewBox="0 0 34 34" aria-hidden="true" data-emblem></svg><span>Music Notes</span></span>
+      <span class="crumb"><b>Intervals</b> · Level 3</span>
+      <span class="chips">
+        <span class="chip listening"><svg viewBox="0 0 22 22" aria-hidden="true" data-mic></svg><span>Mic <b>listening</b></span><span class="live" aria-hidden="true"></span></span>
+        <span class="chip"><svg viewBox="0 0 22 22" aria-hidden="true" data-midi></svg><span>MIDI <b>connected</b></span></span>
+      </span>
+    </div>
+    <div class="progress">
+      <span class="label">Try</span>
+      <b class="qcount" data-qcount></b>
+      <ol class="tabs" data-tabs aria-label="Questions in this Try"></ol>
+    </div>
+    <p class="prompt">Name the Interval, <em>first note to second note.</em></p>
+    <div class="pagesheet" data-pagesheet>
+      <div class="stage"><div class="scene">
+        <div class="floor"><span class="cast"></span><span class="crease"></span></div>
+        <div class="flap bar"><svg class="score" data-score role="img"></svg></div>
+        <div class="flap tag" aria-hidden="true"><span class="label">Question</span><span class="n" data-qn></span></div>
+      </div></div>
+    </div>
+    <p class="feedback" data-feedback aria-live="polite"></p>
+    <div class="keypad" role="group" aria-label="Interval number" data-keypad></div>
+    <div class="piano" role="group" aria-label="Piano, white keys: play the second note" data-piano></div>
+    <div class="actions">
+      <button class="btn primary" type="button" data-next>Next question <kbd>N</kbd></button>
+      <button class="plain" type="button">End Try</button>
+    </div>
+  </div>
+</template>
+
+<script>
+'use strict';
+const PALETTES = [
+  { id: 'recital', name: 'Recital programme', note: 'Recommended', keys: ['--mn-page', '--mn-ink', '--mn-primary'] },
+  { id: 'night', name: 'Night practice', note: 'Dark paper', keys: ['--mn-page', '--mn-ink', '--mn-primary'] },
+  { id: 'conservatoire', name: 'Conservatoire', note: 'Cooler', keys: ['--mn-page', '--mn-ink', '--mn-primary'] },
+  { id: 'original', name: 'original', note: 'First version', keys: ['--mn-page', '--mn-ink', '--mn-primary'] },
+];
+const html = document.documentElement;
+const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const reduced = () => reduceMQ.matches || html.dataset.motion === 'reduce';
+
+/* ---------- Contrast measurement (WCAG 2 relative luminance) ---------- */
+function hex(c) {
+  const m = c.trim().match(/^#([0-9a-f]{6})$/i);
+  if (m) return [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  const r = c.match(/rgba?\(([^)]+)\)/); if (!r) throw new Error('colour ' + c);
+  return r[1].split(/[ ,/]+/).filter(Boolean).slice(0, 3).map(Number);
+}
+const toHex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function lum(rgb) { const c = rgb.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function ratio(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+const mix = (a, b, t) => a.map((v, i) => v * (1 - t) + b[i] * t);
+function measure(id) {
+  const prev = html.dataset.palette; html.dataset.palette = id;
+  const cs = getComputedStyle(html), v = n => hex(cs.getPropertyValue(n));
+  const fibre = v('--mn-fibre-ink');
+  const surfaces = [['page', v('--mn-page')], ['card', v('--mn-card')]];
+  surfaces.push(...surfaces.map(([n, c]) => [n + ' + fibre', mix(c, fibre, .05)]));  // worst fibre darkening
+  const rows = [];
+  for (const [sn, s] of surfaces) {
+    rows.push(['notation', sn, ratio(v('--mn-notation'), s), 7]);
+    rows.push(['text', sn, ratio(v('--mn-ink'), s), 4.5]);
+    rows.push(['muted text', sn, ratio(v('--mn-muted'), s), 4.5]);
+    for (const r of ['staff-line', 'cursor', 'highlight', 'correct', 'incorrect', 'listening']) rows.push([r, sn, ratio(v('--mn-' + r), s), 3]);
+  }
+  rows.push(['primary-foreground', 'primary', ratio(v('--mn-primary-foreground'), v('--mn-primary')), 4.5]);
+  rows.push(['key-white-foreground', 'key-white', ratio(v('--mn-key-white-foreground'), v('--mn-key-white')), 4.5]);
+  rows.push(['key-black-foreground', 'key-black', ratio(v('--mn-key-black-foreground'), v('--mn-key-black')), 4.5]);
+  rows.push(['key-mark', 'key-white', ratio(v('--mn-key-mark'), v('--mn-key-white')), 3]);
+  rows.push(['key-black', 'key-white', ratio(v('--mn-key-black'), v('--mn-key-white')), 3]);
+  rows.push(['primary', 'card', ratio(v('--mn-primary'), v('--mn-card')), 3]);
+  rows.push(['on-surround', 'surround', ratio(v('--mn-on-surround'), v('--mn-surround')), 4.5]);
+  const litRaw = cs.getPropertyValue('--mn-lit').trim();
+  const edge = id === 'night' ? hex(litRaw) : v('--mn-cut');   // the card boundary: dark cut line, or the lit edge on dark paper
+  rows.push([id === 'night' ? 'card lit edge' : 'card cut edge', 'page', ratio(edge, v('--mn-page')), 3]);
+  const swatches = PALETTES.find(p => p.id === id).keys.map(k => toHex(v(k)));
+  html.dataset.palette = prev;
+  const min = g => rows.filter(r => r[3] === g).reduce((a, r) => r[2] < a[2] ? r : a);
+  return { rows, swatches, pass: rows.every(r => r[2] >= r[3]), min7: min(7), min45: min(4.5), min3: min(3) };
+}
+const fmt = r => r[2].toFixed(2) + ':1';
+
+/* ---------- Colour switcher ---------- */
+const results = {};
+const opts = document.getElementById('opts');
+for (const p of PALETTES) {
+  const m = results[p.id] = measure(p.id);
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'opt'; b.dataset.palette = p.id;
+  b.innerHTML = `<span class="nm"><span class="tick" aria-hidden="true">✓</span>${p.name}</span>
+    <span class="sw" aria-hidden="true">${m.swatches.map(h => `<i style="background:${h}"></i>`).join('')}</span>
+    <span class="ms">${p.note} · ${m.pass ? 'all gates pass' : 'FAILS a gate'}</span>`;
+  b.setAttribute('aria-label', `${p.name}, ${p.note}`);
+  b.addEventListener('click', () => setPalette(p.id));
+  opts.append(b);
+}
+function setPalette(id) {
+  html.dataset.palette = id;
+  for (const b of opts.children) b.setAttribute('aria-pressed', String(b.dataset.palette === id));
+  const m = results[id];
+  document.getElementById('measure').textContent =
+    `Measured on ${PALETTES.find(p => p.id === id).name} (fibre worst case included): lowest notation ${fmt(m.min7)} (gate 7), ` +
+    `lowest text ${fmt(m.min45)} (${m.min45[0]} on ${m.min45[1]}, gate 4.5), lowest boundary ${fmt(m.min3)} (${m.min3[0]} on ${m.min3[1]}, gate 3). Swatches: ${m.swatches.join(' / ')}.`;
+  const u = new URL(location.href); u.searchParams.set('palette', id); history.replaceState(null, '', u);
+}
+window.__popupScore = { results, setPalette };
+
+/* ---------- Cut-paper icons (palette inks only; cut line + lit-side strip) ---------- */
+function emblem(svg) {
+  svg.innerHTML = `<g filter="url(#drop)">
+    <rect x="3" y="4" width="27" height="26" rx="2" fill="var(--mn-primary)" stroke="var(--mn-cut)" stroke-width="1.2" filter="url(#lit)"/>
+    <rect x="7" y="8" width="19" height="18" rx="1.5" fill="var(--mn-card)" stroke="var(--mn-cut)" stroke-width="1"/></g>
+    <text x="13" y="22" font-family="Bravura" font-size="16" fill="var(--mn-notation)">\uE1D7</text>`;
+}
+function micIcon(svg) {
+  svg.innerHTML = `<g filter="url(#drop)"><rect x="7" y="2" width="8" height="12" rx="4" fill="var(--mn-listening)" stroke="var(--mn-cut)" stroke-width="1" filter="url(#lit)"/></g>
+    <path d="M4.5 10.5a6.5 6.5 0 0 0 13 0M11 17v3M7.5 20.2h7" fill="none" stroke="var(--mn-ink)" stroke-width="1.6" stroke-linecap="round"/>`;
+}
+function midiIcon(svg) {
+  svg.innerHTML = `<g filter="url(#drop)"><circle cx="11" cy="11" r="9" fill="var(--mn-milestone)" stroke="var(--mn-cut)" stroke-width="1" filter="url(#lit)"/>
+    <circle cx="11" cy="11" r="6.3" fill="var(--mn-card)" stroke="var(--mn-cut)" stroke-width=".8"/></g>
+    ${[[6.6, 11], [7.9, 7.9], [11, 6.6], [14.1, 7.9], [15.4, 11]].map(([x, y]) => `<circle cx="${x}" cy="${y + 1.2}" r="1.1" fill="var(--mn-ink)"/>`).join('')}
+    <rect x="9.6" y="14.6" width="2.8" height="1.5" fill="var(--mn-ink)"/>`;
+}
+
+/* ---------- Questions (illustrative) ---------- */
+const LETTERS = 'CDEFGAB';
+const step = ([l, o]) => o * 7 + LETTERS.indexOf(l) - (4 * 7 + 2);     // 0 = E4, the bottom line of the treble staff
+const QUESTIONS = [
+  { a: ['E', 4], b: ['C', 5], name: 'minor 6th' },
+  { a: ['G', 4], b: ['D', 5], name: 'perfect 5th' },
+  { a: ['D', 5], b: ['B', 4], name: 'minor 3rd' },
+  { a: ['C', 4], b: ['C', 5], name: 'octave' },
+  { a: ['A', 4], b: ['D', 5], name: 'perfect 4th' },
+  { a: ['B', 4], b: ['A', 5], name: 'minor 7th' },
+  { a: ['F', 4], b: ['G', 4], name: 'major 2nd' },
+];
+const NUMS = ['Unison', '2nd', '3rd', '4th', '5th', '6th', '7th', 'Octave'];
+const state = { q: 4, qi: 0, answered: null, history: { 1: 'right', 2: 'right', 3: 'wrong' }, busy: false };
+const current = () => QUESTIONS[state.qi % QUESTIONS.length];
+const numOf = q => Math.abs(step(q.b) - step(q.a)) + 1;
+const dirOf = q => step(q.b) > step(q.a) ? 'up' : 'down';
+const an = w => (/^[aeio]/i.test(w) ? 'an ' : 'a ') + w;
+const fact = q => `${q.a[0]} to ${q.b[0]} is ${an(q.name)} ${dirOf(q)}.`;
+
+/* Engraved bar: SMuFL glyphs from Bravura, 1 staff space = 10 units, font size = 4 spaces */
+function scoreSVG(q, answered) {
+  const S = 10, top = 40, yOf = st => top + 40 - st * S / 2;
+  const notes = [{ n: q.a, x: 128 }, { n: q.b, x: 208 }];
+  let s = '';
+  for (let i = 0; i < 5; i++) s += `<line class="staff" x1="6" x2="286" y1="${top + i * S}" y2="${top + i * S}" stroke-width="1.3"/>`;
+  s += `<line class="staff" x1="285.2" x2="285.2" y1="${top}" y2="${top + 4 * S}" stroke-width="1.6"/>`;
+  s += `<text x="14" y="${top + 3 * S}" font-size="40">\uE050</text>`;
+  for (const { n, x } of notes) {
+    const st = step(n), y = yOf(st);
+    for (let l = -2; l >= st; l -= 2) s += `<line class="staff" x1="${x - 4}" x2="${x + 15.8}" y1="${yOf(l)}" y2="${yOf(l)}" stroke-width="1.6"/>`;
+    for (let l = 10; l <= st; l += 2) s += `<line class="staff" x1="${x - 4}" x2="${x + 15.8}" y1="${yOf(l)}" y2="${yOf(l)}" stroke-width="1.6"/>`;
+    s += `<text x="${x}" y="${y}" font-size="40">\uE0A4</text>`;
+    if (st < 4) s += `<rect class="ink" x="${x + 10.6}" y="${y - 35}" width="1.2" height="34.5"/>`;
+    else s += `<rect class="ink" x="${x + .1}" y="${y + .6}" width="1.2" height="34.5"/>`;
+  }
+  // cursor: the Interval being asked, a bracket under both notes
+  s += `<path class="cursor" d="M124 106 v6 h96 v-6" stroke-width="2.2"/>`;
+  if (answered) {
+    const ok = answered === numOf(q);
+    s += `<text class="${ok ? 'mk-right' : 'mk-wrong'}" x="228" y="117" font-size="15">${ok ? '✓' : '○'}</text>`;
+    s += `<text class="mk-text" x="244" y="117" font-size="12.5">${q.name}</text>`;
+  }
+  return s;
+}
+
+/* ---------- Render both Try screens from one state ---------- */
+const screens = [];
+for (const host of document.querySelectorAll('[data-try]')) {
+  host.append(document.getElementById('try-tpl').content.cloneNode(true));
+  const $ = s => host.querySelector(s);
+  emblem($('[data-emblem]')); micIcon($('[data-mic]')); midiIcon($('[data-midi]'));
+  const scr = { host, $, keys: [] };
+  for (let i = 0; i < 8; i++) {
+    const k = document.createElement('button');
+    k.type = 'button'; k.className = 'key';
+    k.innerHTML = `<span>${NUMS[i]}<span class="st" data-st></span></span><kbd aria-label="key ${i + 1}">${i + 1}</kbd>`;
+    k.addEventListener('click', () => answer(i + 1));
+    $('[data-keypad]').append(k); scr.keys.push(k);
+  }
+  $('[data-next]').addEventListener('click', next);
+  screens.push(scr);
+}
+document.querySelectorAll('[data-emblem]').forEach(e => e.childElementCount || emblem(e));
+
+function pianoKeys(q) {          // one octave window from the lower note: 8 card keys, each >= 44 px wide on a phone
+  const lo = step(q.a) < step(q.b) ? q.a : q.b, start = step(lo), whites = [];
+  for (let i = 0; i < 8; i++) {
+    const abs = start + (4 * 7 + 2) + i, l = LETTERS[abs % 7], o = Math.floor(abs / 7);
+    whites.push([l, o]);
+  }
+  return whites;
+}
+function renderPiano(scr, q) {
+  const el = scr.$('[data-piano]'), whites = pianoKeys(q);
+  el.innerHTML = '';
+  const marked = state.answered ? [q.a, q.b].map(step) : [];
+  whites.forEach((n, i) => {
+    const k = document.createElement('button');
+    k.type = 'button'; k.className = 'pk' + (marked.includes(step(n)) ? ' marked' : '');
+    k.setAttribute('aria-label', n[0] + n[1]);
+    k.innerHTML = `<span class="dot" aria-hidden="true">${n[0]}</span><span>${n[0] === 'C' || i === 0 ? n[0] + n[1] : n[0]}</span>`;
+    k.addEventListener('click', () => answer(Math.abs(step(n) - step(q.a)) + 1));
+    el.append(k);
+  });
+  whites.forEach((n, i) => {
+    if (i === whites.length - 1 || !'CDFGA'.includes(n[0])) return;
+    const b = document.createElement('span');            // Level 3 is naturals only: black keys are printed, not targets
+    b.className = 'bk'; b.style.left = ((i + 1) / whites.length * 100) + '%'; b.setAttribute('aria-hidden', 'true');
+    el.append(b);
+  });
+}
+function renderBar(scr) {
+  const q = current();
+  const svg = scr.$('[data-score]');
+  svg.setAttribute('viewBox', '0 0 300 124');
+  svg.setAttribute('aria-label', `Treble clef, ${q.a[0]}${q.a[1]} then ${q.b[0]}${q.b[1]}`);
+  svg.innerHTML = scoreSVG(q, state.answered);
+  scr.$('[data-qn]').textContent = state.q;
+}
+function render() {
+  const q = current(), ans = numOf(q);
+  for (const scr of screens) {
+    renderBar(scr);
+    scr.$('[data-qcount]').textContent = `Question ${state.q} of 10`;
+    const tabs = scr.$('[data-tabs]'); tabs.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+      const li = document.createElement('li'), h = state.history[i];
+      if (h) { li.className = h; li.innerHTML = `<span aria-hidden="true">${h === 'right' ? '✓' : '○'}</span><span class="sr">Question ${i}: ${h}</span>`; }
+      else if (i === state.q) { li.className = 'now'; li.innerHTML = `${i}<span class="sr"> (now)</span>`; li.setAttribute('aria-current', 'step'); }
+      else { li.className = 'todo'; li.textContent = i; }
+      tabs.append(li);
+    }
+    scr.keys.forEach((k, i) => {
+      const n = i + 1, st = k.querySelector('[data-st]');
+      k.disabled = !!state.answered;
+      k.classList.toggle('is-answer', !!state.answered && n === ans);
+      k.classList.toggle('is-chosen', state.answered === n);
+      st.textContent = !state.answered ? '' : n === ans ? (state.answered === n ? ' ✓ your answer' : ' ✓ answer') : state.answered === n ? ' ○ your answer' : '';
+      st.style.display = st.textContent ? 'block' : 'none';
+    });
+    const fb = scr.$('[data-feedback]');
+    if (!state.answered) fb.innerHTML = `<span class="hint">Answer with keys 1–8, play the second note on the piano or your instrument, or tap a number.</span>`;
+    else if (state.answered === ans) fb.innerHTML = `<span class="m right" aria-hidden="true">✓</span><span><b>Right.</b> ${fact(q)}</span>`;
+    else fb.innerHTML = `<span class="m wrong" aria-hidden="true">○</span><span><b>The answer is ${an(NUMS[ans - 1].toLowerCase())}.</b> ${fact(q)} You answered ${an(NUMS[state.answered - 1].toLowerCase())}.</span>`;
+    renderPiano(scr, q);
+  }
+}
+function answer(n) {
+  if (state.answered || state.busy) return;
+  state.answered = n;
+  state.history[state.q] = n === numOf(current()) ? 'right' : 'wrong';
+  render();
+}
+function advance() {
+  state.answered = null; state.qi++;
+  if (state.q >= 10) { state.q = 1; state.history = {}; } else state.q++;
+}
+function next() {
+  if (state.busy) return;
+  if (reduced()) { advance(); render(); return; }        // instant swap: no fold
+  state.busy = true;
+  for (const scr of screens) scr.$('[data-pagesheet]').classList.add('closing');
+  setTimeout(() => {                                     // flat on the page: swap the print, then rise
+    advance(); render();
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const scr of screens) scr.$('[data-pagesheet]').classList.remove('closing');
+      setTimeout(() => { state.busy = false; }, 1050);
+    }));
+  }, 900);
+}
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key >= '1' && e.key <= '8') answer(+e.key);
+  else if (e.key === 'n' || e.key === 'N') next();
+});
+
+/* ---------- Home: Trainer tiles and practice week (illustrative) ---------- */
+const TRAINERS = [
+  ['Intervals', 'Name the Interval between neighbouring notes.', 'Level 3 of 6', 'Last Try: B', 'iv'],
+  ['Key & time signatures', 'Read the Key signature and Time signature.', 'Level 2 of 5', 'Last Try: A', 'ks'],
+  ['Terms & signs', 'Give the Meaning of a Term or Sign.', 'Level 4 of 6', 'Last Try: C', 'ts'],
+  ['Tenor clef', 'Read a bar of notes in the tenor clef.', 'Level 1 of 4', 'No Try yet', 'tc'],
+  ['Rhythm reader', 'Tap a bar of rhythm against the metronome.', 'Level 2 of 5', 'Last Try: B', 'rr'],
+];
+const EMBLEM = {
+  iv: `<line x1="16" x2="48" y1="27" y2="27" stroke="var(--mn-staff-line)" stroke-width="1"/><line x1="16" x2="48" y1="35" y2="35" stroke="var(--mn-staff-line)" stroke-width="1"/><line x1="16" x2="48" y1="43" y2="43" stroke="var(--mn-staff-line)" stroke-width="1"/><text x="20" y="43" font-family="Bravura" font-size="32" fill="var(--mn-notation)">\uE0A4</text><text x="34" y="27" font-family="Bravura" font-size="32" fill="var(--mn-notation)">\uE0A4</text>`,
+  ks: `<text x="17" y="38" font-family="Bravura" font-size="30" fill="var(--mn-notation)">\uE262</text><text x="32" y="31" font-family="Bravura" font-size="30" fill="var(--mn-notation)">\uE084</text><text x="32" y="46" font-family="Bravura" font-size="30" fill="var(--mn-notation)">\uE084</text>`,
+  ts: `<text x="20" y="34" font-family="Bravura" font-size="30" fill="var(--mn-notation)">\uE4C0</text><text x="32" y="47" text-anchor="middle" font-family="Alegreya, serif" font-style="italic" font-weight="700" font-size="12" fill="var(--mn-notation)">rit.</text>`,
+  tc: `${[22, 28, 34, 40, 46].map(y => `<line x1="14" x2="50" y1="${y}" y2="${y}" stroke="var(--mn-staff-line)" stroke-width="1"/>`).join('')}<text x="22" y="28" font-family="Bravura" font-size="24" fill="var(--mn-notation)">\uE05C</text>`,
+  rr: `<text x="18" y="44" font-family="Bravura" font-size="30" fill="var(--mn-notation)">\uE0A4</text><text x="34" y="44" font-family="Bravura" font-size="30" fill="var(--mn-notation)">\uE0A4</text><rect x="26.3" y="21" width="1.4" height="22" fill="var(--mn-notation)"/><rect x="42.3" y="21" width="1.4" height="22" fill="var(--mn-notation)"/><rect x="26.3" y="20" width="17.4" height="4.5" fill="var(--mn-notation)"/>`,
+};
+const BACKS = ['--mn-primary', '--mn-ornament-2', '--mn-ornament', '--mn-ornament-2', '--mn-primary'];
+const tiles = document.getElementById('tiles');
+TRAINERS.forEach(([name, desc, level, last, k], i) => {
+  const t = document.createElement('button');
+  t.type = 'button'; t.className = 'tile';
+  t.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><g filter="url(#drop)">
+      <path d="M6 9 L56 5 L59 56 L8 59 Z" fill="var(${BACKS[i]})" stroke="var(--mn-cut)" stroke-width="1.4" filter="url(#lit)"/>
+      <rect x="12" y="12" width="40" height="40" rx="2" fill="var(--mn-card)" stroke="var(--mn-cut)" stroke-width="1.1"/></g>${EMBLEM[k]}</svg>
+    <h3>${name}</h3><p>${desc}</p><span class="meta"><span>${level}</span><i>${last}</i></span>`;
+  tiles.append(t);
+});
+const DAYS = [['Mon', 12], ['Tue', 0], ['Wed', 15], ['Thu', 0], ['Fri', 10], ['Sat', 0], ['Sun', 15]];
+const days = document.getElementById('days');
+DAYS.forEach(([d, m], i) => {
+  const li = document.createElement('li');
+  li.className = (m ? 'done' : 'rest') + (i === 6 ? ' today' : '');
+  li.innerHTML = `<span class="d">${d}</span><span class="nh" aria-hidden="true">\uE0A4</span><span class="min">${m ? m + ' min' : 'rest'}</span>${i === 6 ? '<span class="sr">today</span>' : ''}`;
+  days.append(li);
+});
+
+/* ---------- Boot ---------- */
+const rm = document.getElementById('rm');
+rm.addEventListener('change', () => { if (rm.checked) html.dataset.motion = 'reduce'; else delete html.dataset.motion; });
+const start = new URL(location.href).searchParams.get('palette');
+setPalette(PALETTES.some(p => p.id === start) ? start : 'recital');
+render();
+// the first Question arrives: its bar folds up once the engraving font is ready
+if (!reduced()) {
+  for (const scr of screens) {
+    const ps = scr.$('[data-pagesheet]');
+    ps.classList.add('instant', 'closing'); ps.offsetWidth; ps.classList.remove('instant');
+  }
+  Promise.all([document.fonts.load('40px Bravura', '\uE050'), document.fonts.ready]).catch(() => {}).then(() => setTimeout(() => {
+    for (const scr of screens) scr.$('[data-pagesheet]').classList.remove('closing');
+  }, 250));
+}
+</script>
+</body>
+</html>

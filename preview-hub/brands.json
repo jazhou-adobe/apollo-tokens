@@ -16,5 +16,14 @@
     "port": 3300,
     "tokenPrefix": "hh",
     "defaultTheme": "hermes-flight-director"
+  },
+  {
+    "slug": "music-notes",
+    "label": "Music Notes",
+    "summary": "Music theory and sight-reading trainers for instrument learners. Engraver's Proof core (light, dark) and the Pop-up Score world, previewed; design system not built yet.",
+    "dir": "brands/music-notes/design",
+    "port": 3400,
+    "tokenPrefix": "mn",
+    "defaultTheme": "music-notes-light"
   }
 ]

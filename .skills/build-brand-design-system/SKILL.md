@@ -56,7 +56,7 @@ flowchart LR
    - **A given design file:** a `DESIGN.md` (or similar brief) that sets the brand's tone, colours, type, and audiences. Treat it as the brief: the system must keep its rules, and Phase 6 checks coverage against it.
 2. **Optional, when starting from apps:** turn their stacks into a short tech-stack cadence (for each purpose, the framework, platform, or library to use) and wrap it in a repo-local skill under `.skills/`, so agents building later apps get the same stack. MathGo's cadence names Next.js 16, React 19, and Tailwind 4.
 3. **Frame the system** with one big ambition prompt (below). Ask for more than tokens: components, widgets, common page structures, a preview tool, and online research.
-4. **Get interviewed** in a friendly way, one multiple-choice question at a time. The answers fix the audiences, the core themes, and any age or role setting (MathGo added **Junior**, which changes target sizes, answer slots, and type size as well as colours).
+4. **Get interviewed** in a friendly way, one multiple-choice question at a time. The answers fix the audiences, the core themes, any age or role setting (MathGo added **Junior**, which changes target sizes, answer slots, and type size as well as colours), and **how many candidate worlds to preview** in Phase 2: offer 2, 5 (the default) or 8. Two suits an owner who already knows roughly what they want; eight casts the widest net.
 5. Skip the separate spec and ticket steps. Record the interview answers in the repo and go to Phase 2.
 
 **Gate:** the starting input is in the repo, the stack is chosen, and the owner has answered the interview.
@@ -80,11 +80,11 @@ Starting from a design file instead, a prompt in the same spirit: *"Read @DESIGN
 **Goal:** choose a distinctive direction, and pick worlds from what the owner can see, before building anything. MathGo's first build looked "very normal"; seeding the brainstorm up front avoids that round trip. MathGo also built 20 worlds and deleted 12; previewing first avoids that one.
 
 1. Have the agent generate a long random alphanumeric string with a shell script, read creative direction from it (colour, layout, type, sub-patterns, special numbers), and never show the string in the design.
-2. Ask for a broad list of bold directions, not a deep one. Each idea is a candidate **world**: a complete alternative skin over the same structure, which may change palette, faces, shape, depth, texture, and one signature interaction, but never spacing, density, target sizes, or motion. Plan 4 colour options per world, each held to the same contrast rules as the core themes.
-3. Pick the direction for the core themes.
-4. **Generate a quick image or preview HTML before building any world.** No world gets tokens, CSS, or components until the owner has seen it. Spawn one `world-previewer` subagent (`.omp/agents/world-previewer.md`, effort medium) per candidate, all in parallel. Each writes one standalone page and a 1440x900 screenshot to `design/research/world-previews/<slug>.{html,png}`: desktop and phone screens, the working signature, and the 4 colour options.
+2. Ask for a broad list of bold directions, not a deep one, at least twice the number of candidates the owner asked to preview. Each idea is a candidate **world**: a complete alternative skin over the same structure, which may change palette, faces, shape, depth, texture, and one signature interaction, but never spacing, density, target sizes, or motion. Plan 4 colour options per world, each held to the same contrast rules as the core themes.
+3. Pick the direction for the core themes. When the owner asked for fewer candidates than the list holds, let them choose which ideas get previewed.
+4. **Generate a quick image or preview HTML before building any world.** No world gets tokens, CSS, or components until the owner has seen it. Spawn one `world-previewer` subagent (`.omp/agents/world-previewer.md`, effort medium) per candidate, as many as the owner asked for (2, 5 or 8), all in parallel. Each writes one standalone page and a 1440x900 screenshot to `design/research/world-previews/<slug>.{html,png}`: desktop and phone screens, the working signature, and the 4 colour options.
 5. **Show the previews on the preview hub's root page.** The hub lists every `research/world-previews/*.html` and `archive/worlds/*/*.html` of each brand in `brands.json`, with its screenshot, and serves it at `/_previews/<brand>/<path>`. Nothing to register; reload `http://localhost:3000/`. Show the owner the screenshots too.
-6. **Ask the owner to pick 1-2 worlds per brand.** Move every other candidate to `design/archive/worlds/<slug>/` (the hub shows it as Archived), so nothing is lost and nothing unchosen gets built.
+6. **Ask the owner to pick 1-2 worlds per brand.** With only 2 candidates the owner may keep both. Move every other candidate to `design/archive/worlds/<slug>/` (the hub shows it as Archived), so nothing is lost and nothing unchosen gets built.
 
 **Gate:** the owner has chosen the core direction and picked 1-2 worlds from their previews.
 
@@ -245,5 +245,5 @@ Example prompts:
 
 1. Replace MathGo, NaplanGo, and the learner audience with your brand, your apps, and your audiences. Keep one age or role setting if you have distinct audiences, as Junior is for MathGo.
 2. Replace the maths widgets with your own domain widgets. Keep the core containers, primitives, overlays, and system states.
-3. Name tokens `--<brand>-*`, worlds `<brand>-<slug>`, and the handoff skill `apply-<brand>-theme`. In Apollo, each brand's design system lives at `brands/<slug>/design` in the `apollo-tokens` repo, registered in `preview-hub/brands.json`, and one `apply-apollo-theme` skill serves every brand.
+3. Name tokens `--<brand>-*`, worlds `<brand>-<slug>`, and the handoff skill `apply-<brand>-theme`. In Apollo, each brand's design system lives at `brands/<slug>/design` in the `apollo-tokens` repo, registered in `preview-hub/brands.json`, and one `apply-apollo-theme` skill serves every brand. Register the brand in Phase 2, before its preview app exists: the hub lists its world previews and starts no dev server for a brand whose `dir` has no `package.json`.
 4. Run Phases 1 to 9 in order. Repeat Phase 4 after each large change.

@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en-GB" data-theme="music-notes-piano-roll" data-palette="manila">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano Roll · Music Notes world preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Bravura (SMuFL), SIL OFL 1.1, Steinberg Media Technologies. Pinned release. */
+@font-face {
+  font-family: "Bravura";
+  src: url("https://cdn.jsdelivr.net/gh/steinbergmedia/bravura@bravura-1.482/redist/woff/Bravura.woff2") format("woff2"),
+       url("https://cdn.jsdelivr.net/gh/steinbergmedia/bravura@bravura-1.482/redist/woff/Bravura.woff") format("woff");
+  font-display: block;
+}
+
+/* ---------- Colour options: world music-notes-piano-roll ---------- */
+html[data-palette="manila"] {
+  color-scheme: light;
+  --mn-bg: #E8DCBF; --mn-surface: #F6EEDB; --mn-surface-2: #EFE3C6;
+  --mn-foreground: #1C1712; --mn-notation: #1C1712; --mn-staff-line: #1C1712;
+  --mn-muted: #5B4A35; --mn-border: #8A7353;
+  --mn-cursor: #0B6970; --mn-cursor-foreground: #FFFFFF;
+  --mn-highlight: #9A6A00; --mn-highlight-surface: #F7D774;
+  --mn-correct: #2D6A2D; --mn-incorrect: #A23A16; --mn-listening: #6B3E8C;
+  --mn-tracker: #86621A; --mn-hole: #2A2119; --mn-hole-ring: #8A7353;
+  --mn-key-white: #FCF8EE; --mn-key-white-foreground: #1C1712;
+  --mn-key-black: #1C1712; --mn-key-black-foreground: #F6EEDB;
+  --mn-paper-shade: rgba(60, 40, 10, .10);
+}
+html[data-palette="rosewood"] {
+  color-scheme: light;
+  --mn-bg: #EAD8D0; --mn-surface: #F8EEEA; --mn-surface-2: #F1E2DC;
+  --mn-foreground: #1F1416; --mn-notation: #1F1416; --mn-staff-line: #1F1416;
+  --mn-muted: #5E4446; --mn-border: #8F6E6E;
+  --mn-cursor: #1D5A8A; --mn-cursor-foreground: #FFFFFF;
+  --mn-highlight: #946300; --mn-highlight-surface: #F6D77A;
+  --mn-correct: #2C6837; --mn-incorrect: #9E2F2A; --mn-listening: #5F3F8F;
+  --mn-tracker: #7A2E2E; --mn-hole: #2B1A1C; --mn-hole-ring: #8F6E6E;
+  --mn-key-white: #FDF8F6; --mn-key-white-foreground: #1F1416;
+  --mn-key-black: #1F1416; --mn-key-black-foreground: #F8EEEA;
+  --mn-paper-shade: rgba(70, 20, 20, .10);
+}
+html[data-palette="night-roll"] {
+  color-scheme: dark;
+  --mn-bg: #13100D; --mn-surface: #1E1914; --mn-surface-2: #29221B;
+  --mn-foreground: #F3E9D6; --mn-notation: #F3E9D6; --mn-staff-line: #F3E9D6;
+  --mn-muted: #BDAE94; --mn-border: #80705A;
+  --mn-cursor: #5CC6CC; --mn-cursor-foreground: #0F1414;
+  --mn-highlight: #E5B637; --mn-highlight-surface: #4D3B0E;
+  --mn-correct: #86CF86; --mn-incorrect: #F2906F; --mn-listening: #C7A2EE;
+  --mn-tracker: #C9A04A; --mn-hole: #F1D9A2; --mn-hole-ring: #80705A;
+  --mn-key-white: #E9DEC8; --mn-key-white-foreground: #1A1510;
+  --mn-key-black: #0A0806; --mn-key-black-foreground: #F3E9D6;
+  --mn-paper-shade: rgba(0, 0, 0, .35);
+}
+html[data-palette="original"] {
+  color-scheme: light;
+  --mn-bg: #F2EFE8; --mn-surface: #FCFBF7; --mn-surface-2: #F6F3EC;
+  --mn-foreground: #111111; --mn-notation: #111111; --mn-staff-line: #111111;
+  --mn-muted: #4F4B44; --mn-border: #8A857A;
+  --mn-cursor: #00739F; --mn-cursor-foreground: #FFFFFF;
+  --mn-highlight: #8F7400; --mn-highlight-surface: #FFE45C;
+  --mn-correct: #1E6B3A; --mn-incorrect: #A8361C; --mn-listening: #6B3FA0;
+  --mn-tracker: #111111; --mn-hole: #111111; --mn-hole-ring: #8A857A;
+  --mn-key-white: #FFFFFF; --mn-key-white-foreground: #111111;
+  --mn-key-black: #111111; --mn-key-black-foreground: #FCFBF7;
+  --mn-paper-shade: rgba(0, 0, 0, .06);
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--mn-bg); color: var(--mn-foreground);
+  font: 400 16px/1.5 "Archivo", system-ui, sans-serif; font-stretch: 100%;
+  overflow-x: hidden;
+}
+h1, h2, h3 { font-family: "Old Standard TT", Georgia, serif; font-weight: 700; line-height: 1.12; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--mn-cursor); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--mn-muted); }
+.page { max-width: 1360px; margin: 0 auto; padding: 20px 24px 64px; }
+.label-cond { font-stretch: 75%; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
+
+/* Sprocket margin: a row of punched holes along an edge (ornament). */
+.sprockets-x { height: 10px; background: radial-gradient(circle at 50% 50%, var(--mn-hole) 0 2.6px, transparent 3.1px) 0 0 / 14px 10px repeat-x; }
+.sprockets-y { width: 10px; background: radial-gradient(circle at 50% 50%, var(--mn-hole) 0 2.6px, transparent 3.1px) 0 0 / 10px 14px repeat-y; }
+
+/* Tracker bar: the rule that separates regions. A brass bar with slots. */
+.tracker {
+  position: relative; height: 12px; border-radius: 3px; background: var(--mn-tracker);
+  margin: 0;
+}
+.tracker::after {
+  content: ""; position: absolute; inset: 4px 6px;
+  background: repeating-linear-gradient(90deg, var(--mn-bg) 0 4px, transparent 4px 11px);
+  border-radius: 1px;
+}
+
+/* Roll-cut paper: tapered leader at the top edge. */
+.roll-paper {
+  background: var(--mn-surface); position: relative;
+  clip-path: polygon(0 14px, 50% 0, 100% 14px, 100% 100%, 0 100%);
+  padding-top: 14px;
+}
+
+/* ---------- Header ---------- */
+.world-head {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px 32px;
+  align-items: start; padding-bottom: 14px;
+}
+.world-head h1 { font-size: 42px; letter-spacing: -.01em; }
+.theme-value { display: inline-block; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--mn-border); border-radius: 4px; background: var(--mn-surface); font-size: 13px; }
+.tag-illus { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 2px 8px; border: 1.5px dashed var(--mn-border); border-radius: 4px; font-size: 13px; font-weight: 600; vertical-align: 2px; }
+.world-copy { margin-top: 10px; display: grid; gap: 6px; max-width: 70ch; font-size: 15px; }
+.world-copy b { font-stretch: 85%; }
+.switcher { border: 0; margin: 0; padding: 0; min-width: 0; }
+.switcher legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.swatch { position: relative; }
+.swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.swatch label {
+  display: grid; gap: 6px; min-height: 76px; padding: 8px 10px; border: 1.5px solid var(--mn-border);
+  border-radius: 8px; background: var(--mn-surface); cursor: pointer; font-size: 13px; line-height: 1.25;
+}
+.swatch label .chips { display: flex; gap: 4px; }
+.swatch label .chips i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--mn-border); }
+.swatch input:checked + label { border: 3px solid var(--mn-cursor); padding: 6.5px 8.5px; }
+.swatch input:checked + label .state::before { content: "● "; }
+.swatch input:focus-visible + label { outline: 3px solid var(--mn-cursor); outline-offset: 2px; }
+.head-tools { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 14px; }
+.check { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--mn-cursor); }
+details.gates { font-size: 13px; }
+details.gates summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.gate-table { border-collapse: collapse; width: 100%; margin-top: 4px; background: var(--mn-surface); }
+.gate-table th, .gate-table td { border: 1px solid var(--mn-border); padding: 3px 6px; text-align: left; }
+.gate-table td.n { font-family: "IBM Plex Mono", monospace; }
+
+/* ---------- Sections ---------- */
+.section { margin-top: 28px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 10px; }
+.section-head h2 { font-size: 24px; }
+.frame {
+  border: 1.5px solid var(--mn-border); border-radius: 10px; overflow: hidden; background: var(--mn-bg);
+  box-shadow: 0 1px 0 var(--mn-paper-shade), 0 10px 26px var(--mn-paper-shade);
+}
+.frame-bar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--mn-border); background: var(--mn-surface-2); font-size: 12px; }
+.frame-bar .dots { display: flex; gap: 5px; }
+.frame-bar .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--mn-border); }
+
+/* ---------- App chrome (inside frames) ---------- */
+.app { background: var(--mn-bg); }
+.appbar { display: flex; align-items: center; gap: 18px; padding: 12px 22px; flex-wrap: wrap; }
+.wordmark { font-family: "Old Standard TT", serif; font-weight: 700; font-size: 22px; letter-spacing: .01em; display: flex; align-items: center; gap: 10px; }
+.wordmark .holes { display: inline-grid; grid-template-columns: repeat(3, 7px); gap: 3px; }
+.wordmark .holes i { width: 7px; height: 7px; border-radius: 50%; background: var(--mn-hole); }
+.wordmark .holes i:nth-child(2) { transform: translateY(-5px); }
+.nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.nav a { color: inherit; text-decoration: none; padding: 10px 12px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 6px; font-weight: 600; font-size: 15px; }
+.nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--mn-cursor); }
+.app-body { padding: 18px 22px 24px; }
+
+/* Home */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 22px; align-items: start; }
+.greet h3 { font-size: 30px; }
+.greet p { margin-top: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: 1fr; gap: 16px; margin-top: 16px; }
+.tile {
+  display: grid; grid-template-rows: minmax(0, 1fr); text-align: left; border: 0; padding: 0; cursor: pointer;
+  background: transparent;
+  /* the roll-cut outline follows the clipped paper, leader included */
+  --edge: var(--mn-border); --ew: 1.5px;
+  filter: drop-shadow(var(--ew) 0 0 var(--edge)) drop-shadow(calc(-1 * var(--ew)) 0 0 var(--edge)) drop-shadow(0 var(--ew) 0 var(--edge)) drop-shadow(0 calc(-1 * var(--ew)) 0 var(--edge));
+}
+.tile .roll-paper { display: grid; grid-template-columns: 10px minmax(0, 1fr) 10px; height: 100%; }
+.tile .sprockets-y { margin: 6px 0; }
+.tile .tile-in { padding: 8px 8px 12px; display: grid; gap: 6px; align-content: start; }
+.tile h4 { margin: 0; font: 700 19px/1.15 "Old Standard TT", serif; }
+.tile .desc { font-size: 14px; color: var(--mn-muted); }
+.tile .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; font-size: 13px; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 1px solid var(--mn-border); border-radius: 4px; background: var(--mn-surface-2); font-weight: 600; }
+.tile .ornament { height: 22px; margin-top: 2px; }
+.tile:hover, .tile:focus-visible { --edge: var(--mn-cursor); --ew: 3px; }
+.tile:focus-visible { outline: none; }
+
+.week { background: var(--mn-surface); border: 1.5px solid var(--mn-border); border-radius: 8px; padding: 14px 16px 16px; }
+.week h3 { font-size: 20px; }
+.week .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 14px 0 10px; text-align: center; font-size: 12px; }
+.day { display: grid; justify-items: center; gap: 4px; }
+.day .hole { width: 26px; height: 26px; border-radius: 50%; border: 1.5px dashed var(--mn-hole-ring); }
+.day.done .hole { border: 0; background: var(--mn-hole); }
+.day.today .hole { box-shadow: 0 0 0 3px var(--mn-surface), 0 0 0 5.5px var(--mn-cursor); }
+.day .min { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--mn-muted); min-height: 1.4em; }
+.week .sum { font-size: 14px; }
+.week .note { font-size: 13px; color: var(--mn-muted); margin-top: 6px; }
+.next-up { margin-top: 14px; padding: 12px 14px; background: var(--mn-surface); border: 1.5px solid var(--mn-border); border-radius: 8px; font-size: 14px; display: grid; gap: 8px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 18px;
+  border-radius: 8px; border: 1.5px solid var(--mn-foreground); background: var(--mn-surface); color: var(--mn-foreground);
+  font-weight: 700; cursor: pointer; font-size: 15px; text-decoration: none;
+}
+.btn.primary { background: var(--mn-foreground); color: var(--mn-surface); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+kbd { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 600; border: 1px solid currentColor; border-radius: 3px; padding: 0 4px; min-width: 18px; display: inline-block; text-align: center; line-height: 16px; }
+
+/* Try screen */
+.try-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.try-top h3 { font-size: 24px; }
+.progress { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.perf { display: flex; gap: 5px; }
+.perf i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--mn-hole-ring); }
+.perf i.done { background: var(--mn-hole); border: 0; }
+.perf i.now { border: 3px solid var(--mn-cursor); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 10px; border: 1.5px solid var(--mn-listening); border-radius: 18px; background: var(--mn-surface); font-size: 13px; font-weight: 600; color: var(--mn-foreground); }
+.chip .ic { color: var(--mn-listening); display: inline-flex; }
+.meter { display: inline-flex; gap: 2px; align-items: end; height: 14px; }
+.meter i { width: 3px; background: var(--mn-listening); border-radius: 1px; height: 5px; animation: lvl 1.1s ease-in-out infinite; }
+.meter i:nth-child(2) { animation-delay: .2s; } .meter i:nth-child(3) { animation-delay: .45s; } .meter i:nth-child(4) { animation-delay: .7s; }
+@keyframes lvl { 0%,100% { height: 4px; } 50% { height: 13px; } }
+.try-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; margin-top: 16px; }
+.card { background: var(--mn-surface); border: 1.5px solid var(--mn-border); border-radius: 8px; padding: 14px 16px; }
+.bar-card { display: grid; gap: 8px; }
+.bar-card .prompt { font-size: 18px; font-weight: 700; }
+.bar-svg { width: 100%; height: auto; display: block; color: var(--mn-notation); }
+.g { font-family: "Bravura"; fill: currentColor; }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.key {
+  position: relative; min-height: 56px; padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--mn-border);
+  background: var(--mn-surface); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-weight: 700; font-size: 15px; text-align: left;
+}
+.key:hover { border-color: var(--mn-foreground); }
+.key .mk { font-weight: 800; }
+.key[data-state="right"] { border: 3px solid var(--mn-correct); background: var(--mn-highlight-surface); color: var(--mn-foreground); }
+.key[data-state="wrong"] { border: 3px dashed var(--mn-incorrect); }
+.key[data-state="right"] .mk { color: var(--mn-foreground); }
+.key[data-state="wrong"] .mk { color: var(--mn-incorrect); }
+.feedback { min-height: 48px; display: flex; gap: 10px; align-items: flex-start; font-size: 15px; padding: 10px 12px; border-radius: 8px; border: 1.5px solid transparent; }
+.feedback[data-kind="right"] { border-color: var(--mn-correct); background: var(--mn-surface); }
+.feedback[data-kind="wrong"] { border-color: var(--mn-incorrect); border-style: dashed; background: var(--mn-surface); }
+.feedback .fm { font-weight: 800; font-size: 18px; line-height: 1.2; }
+.feedback[data-kind="right"] .fm { color: var(--mn-correct); }
+.feedback[data-kind="wrong"] .fm { color: var(--mn-incorrect); }
+.side { display: grid; gap: 12px; align-content: start; font-size: 14px; }
+.side h4 { margin: 0 0 4px; font: 700 16px/1.2 "Old Standard TT", serif; }
+.inputs-list { margin: 0; padding-left: 18px; }
+
+/* Piano strip */
+.piano-wrap { margin-top: 14px; }
+.piano { position: relative; display: flex; height: 112px; border: 1.5px solid var(--mn-foreground); border-radius: 0 0 6px 6px; overflow: hidden; user-select: none; background: var(--mn-key-black); }
+.piano .w {
+  flex: 1 1 0; min-width: 0; position: relative; border: 0; border-right: 1px solid var(--mn-border); background: var(--mn-key-white); color: var(--mn-key-white-foreground);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+}
+.piano .w:last-child { border-right: 0; }
+.piano .b {
+  position: absolute; top: 0; height: 62%; border: 0; border-radius: 0 0 3px 3px; background: var(--mn-key-black); color: var(--mn-key-black-foreground); cursor: pointer; z-index: 2;
+}
+.piano .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--mn-key-white-foreground); margin-bottom: 4px; visibility: hidden; }
+.piano .w[data-mark] .dot { visibility: visible; }
+.piano .w[data-mark="played"] .dot { background: transparent; border: 3px solid var(--mn-key-white-foreground); }
+.piano-read { font-size: 13px; margin-top: 6px; min-height: 1.5em; }
+
+/* ---------- Signature + phone ---------- */
+.lower { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 24px; align-items: start; }
+.rhythm { display: grid; gap: 12px; }
+.rhythm-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.rhythm-head h3 { font-size: 22px; }
+.metro { display: flex; align-items: center; gap: 10px; margin-left: auto; font-size: 14px; font-weight: 600; }
+.lamps { display: flex; gap: 6px; }
+.lamps i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px dashed var(--mn-hole-ring); display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 700; color: var(--mn-muted); }
+.lamps i.on { background: var(--mn-hole); border: 0; color: var(--mn-surface); }
+.roll-svg { width: 100%; height: auto; display: block; touch-action: manipulation; cursor: crosshair; border-radius: 4px; }
+.roll-svg .paper { transition: none; }
+.roll-svg.settle .paper { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.punch { transform-box: fill-box; transform-origin: center; animation: punch .14s ease-out; }
+@keyframes punch { from { transform: scale(.4); } to { transform: scale(1); } }
+.rhythm-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tap-btn { min-height: 64px; min-width: 180px; font-size: 18px; }
+.status { font-weight: 600; min-height: 1.5em; }
+.timing { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 15px; }
+.timing li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 6px; align-items: baseline; }
+.timing .tm { font-weight: 800; text-align: center; }
+.timing .ok .tm { color: var(--mn-correct); }
+.timing .off .tm { color: var(--mn-highlight); }
+.timing .miss .tm { color: var(--mn-incorrect); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mn-muted); align-items: center; }
+.legend svg { vertical-align: -4px; }
+
+.phone {
+  width: 100%; max-width: 390px; border: 1.5px solid var(--mn-border); border-radius: 28px; overflow: hidden; background: var(--mn-bg);
+  box-shadow: 0 10px 26px var(--mn-paper-shade); justify-self: center;
+}
+.phone .notch { height: 26px; display: flex; justify-content: center; align-items: center; }
+.phone .notch i { width: 90px; height: 6px; border-radius: 3px; background: var(--mn-border); }
+.phone .ph-body { padding: 4px 16px 18px; display: grid; gap: 10px; }
+.phone .ph-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.phone .back { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font-weight: 700; padding: 0; cursor: pointer; }
+.phone .keypad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.phone .key { min-height: 52px; font-size: 15px; }
+.phone .chips { margin-left: 0; }
+.phone .piano { height: 84px; }
+.phone .progress { font-size: 14px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .home-grid, .try-grid, .lower { grid-template-columns: minmax(0, 1fr); }
+  .world-head { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .page { padding: 14px 12px 48px; }
+  .world-head h1 { font-size: 34px; }
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .appbar, .app-body { padding-left: 12px; padding-right: 12px; }
+  .nav a { padding: 8px; font-size: 14px; }
+  .keypad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metro { margin-left: 0; }
+  .tap-btn { flex: 1 1 100%; }
+  .chips { margin-left: 0; }
+  .frame-bar span.url { display: none; }
+}
+
+/* Reduced motion: the roll stops scrolling, punches appear in place, meters hold still. */
+@media (prefers-reduced-motion: reduce) {
+  .meter i, .punch { animation: none !important; }
+  .roll-svg.settle .paper { transition: none !important; }
+}
+html[data-motion="reduce"] .meter i, html[data-motion="reduce"] .punch { animation: none !important; }
+html[data-motion="reduce"] .roll-svg.settle .paper { transition: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ================= Header ================= -->
+<header class="world-head">
+  <div>
+    <p class="label-cond muted">Music Notes · world preview</p>
+    <h1>Piano Roll</h1>
+    <span class="theme-value mono">music-notes-piano-roll</span>
+    <span class="tag-illus">Illustrative data</span>
+    <div class="world-copy">
+      <p><b>Idea.</b> Perforated player-piano paper. Punched holes are ornament and progress marks, never a stand-in for notation; roll-cut leaders and sprocket margins edge the paper; the brass tracker bar is the rule that separates regions. Notation stays engraved in Bravura at full contrast.</p>
+      <p><b>Signature.</b> On a tap-the-rhythm Question, each tap (button, <kbd>Space</kbd> or a click on the roll) punches a hole into a roll that scrolls past the tracker bar under the written rhythm, so early and late show against the beat grid. Timing is also stated in text (“2nd note 80 ms late”).</p>
+    </div>
+  </div>
+  <div>
+    <fieldset class="switcher">
+      <legend>Colour option</legend>
+      <div class="swatches" id="swatches"></div>
+    </fieldset>
+    <div class="head-tools">
+      <label class="check"><input type="checkbox" id="rm-toggle"> Preview reduced motion</label>
+      <details class="gates" id="gates"><summary>Contrast gates, measured in this page</summary><div id="gate-out"></div></details>
+    </div>
+  </div>
+</header>
+<div class="tracker" aria-hidden="true"></div>
+
+<!-- ================= Desktop home ================= -->
+<section class="section" aria-labelledby="s-home">
+  <div class="section-head"><h2 id="s-home">Desktop · Home</h2><span class="muted">Trainer tiles and a gentle practice week. Levels, grades and minutes are illustrative.</span></div>
+  <div class="frame">
+    <div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url mono">music-notes / home</span></div>
+    <div class="app">
+      <div class="appbar">
+        <span class="wordmark"><span class="holes" aria-hidden="true"><i></i><i></i><i></i></span>Music Notes</span>
+        <nav class="nav" aria-label="Main"><a href="#" aria-current="page">Home</a><a href="#">History</a><a href="#">Statistics</a><a href="#">Settings</a></nav>
+      </div>
+      <div class="tracker" aria-hidden="true" style="margin: 0 22px"></div>
+      <div class="app-body home-grid">
+        <div>
+          <div class="greet"><h3>Pick a Trainer</h3><p class="muted">Each Trainer drills one reading skill. Choose a Level, then start a Try of 10 Questions.</p></div>
+          <div class="tiles" id="tiles"></div>
+        </div>
+        <aside>
+          <div class="week" aria-labelledby="wk-h">
+            <h3 id="wk-h">Practice this week</h3>
+            <div class="days" id="days"></div>
+            <p class="sum"><b>3 days, 37 minutes</b> so far this week.</p>
+            <p class="note">A day off leaves the paper blank. The week carries on.</p>
+          </div>
+          <div class="next-up">
+            <span class="label-cond muted">Pick up where you left off</span>
+            <span><b>Intervals · Level 3</b>, Question 4 of 10</span>
+            <a class="btn primary" href="#s-try">Continue the Try <kbd>↵</kbd></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Desktop Try ================= -->
+<section class="section" aria-labelledby="s-try" id="s-try">
+  <div class="section-head"><h2>Desktop · Try, Question screen</h2><span class="muted">Answer with the keypad, keys <kbd>1</kbd>–<kbd>6</kbd>, or a click. Mic and MIDI states are illustrative.</span></div>
+  <div class="frame">
+    <div class="frame-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url mono">music-notes / intervals / try</span></div>
+    <div class="app">
+      <div class="appbar">
+        <span class="wordmark"><span class="holes" aria-hidden="true"><i></i><i></i><i></i></span>Music Notes</span>
+        <nav class="nav" aria-label="Try"><a href="#">End Try</a></nav>
+      </div>
+      <div class="tracker" aria-hidden="true" style="margin: 0 22px"></div>
+      <div class="app-body" id="iq-desktop"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Signature + phone ================= -->
+<section class="section lower" aria-label="Signature and phone">
+  <div>
+    <div class="section-head"><h2 id="s-sig">Signature · tap the rhythm</h2><span class="muted">Visual metronome only; no audio.</span></div>
+    <div class="frame"><div class="app"><div class="app-body rhythm" id="rhythm"></div></div></div>
+  </div>
+  <div>
+    <div class="section-head"><h2>Phone · 390 px</h2><span class="muted">Same Question, one hand.</span></div>
+    <div class="phone"><div class="notch" aria-hidden="true"><i></i></div><div class="ph-body" id="iq-phone"></div></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+"use strict";
+/* ================= Colour options ================= */
+const PALETTES = [
+  { id: "manila", name: "Manila", note: "Recommended default", dark: false },
+  { id: "rosewood", name: "Rosewood", note: "Alternative", dark: false },
+  { id: "night-roll", name: "Night roll", note: "Alternative · dark", dark: true },
+  { id: "original", name: "original", note: "Engraver's Proof inks", dark: false },
+];
+const root = document.documentElement;
+const sw = document.getElementById("swatches");
+for (const p of PALETTES) {
+  const wrap = document.createElement("div");
+  wrap.className = "swatch";
+  wrap.innerHTML = `<input type="radio" name="palette" id="pal-${p.id}" value="${p.id}" ${p.id === "manila" ? "checked" : ""}>
+    <label for="pal-${p.id}" data-palette="${p.id}" style="background:var(--mn-surface);color:var(--mn-foreground);border-color:var(--mn-border)">
+      <span class="chips" aria-hidden="true"><i style="background:var(--mn-surface)"></i><i style="background:var(--mn-foreground)"></i><i style="background:var(--mn-cursor)"></i><i style="background:var(--mn-highlight-surface)"></i></span>
+      <span><b>${p.name}</b><br><span class="state">${p.note}</span></span>
+    </label>`;
+  sw.appendChild(wrap);
+}
+sw.addEventListener("change", e => {
+  root.dataset.palette = e.target.value;
+  renderGates();
+});
+
+/* Swatch labels show their own colours: copy each palette's variables onto its label. */
+function paletteVars(id) {
+  // Read variables by temporarily switching the root (synchronous, no paint in between).
+  const prev = root.dataset.palette;
+  root.dataset.palette = id;
+  const cs = getComputedStyle(root);
+  const names = ["bg","surface","surface-2","foreground","notation","staff-line","muted","border","cursor","cursor-foreground","highlight","highlight-surface","correct","incorrect","listening","tracker","hole","key-white","key-white-foreground","key-black","key-black-foreground"];
+  const v = {};
+  for (const n of names) v[n] = cs.getPropertyValue("--mn-" + n).trim();
+  root.dataset.palette = prev;
+  return v;
+}
+const ALLVARS = Object.fromEntries(PALETTES.map(p => [p.id, paletteVars(p.id)]));
+for (const lab of sw.querySelectorAll("label[data-palette]")) {
+  const v = ALLVARS[lab.dataset.palette];
+  for (const [k, val] of Object.entries(v)) lab.style.setProperty("--mn-" + k, val);
+}
+
+/* ================= Contrast measurement ================= */
+function lum(hex) {
+  const h = hex.replace("#", "");
+  const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function ratio(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); }
+function gates(v) {
+  const surf = [["bg", v.bg], ["surface", v.surface], ["surface-2", v["surface-2"]]];
+  const rows = [];
+  const add = (label, min, pairs) => {
+    const vals = pairs.map(([n, a, b]) => [n, ratio(a, b)]);
+    const worst = vals.reduce((m, x) => x[1] < m[1] ? x : m);
+    rows.push({ label, min, worst: worst[1], on: worst[0], pass: worst[1] >= min });
+  };
+  add("notation on reading surfaces", 7, [...surf, ["highlight-surface", v["highlight-surface"]]].map(([n, s]) => [n, v.notation, s]));
+  add("foreground text", 4.5, surf.map(([n, s]) => [n, v.foreground, s]));
+  add("muted text", 4.5, surf.map(([n, s]) => [n, v.muted, s]));
+  for (const r of ["correct", "incorrect", "listening", "cursor"]) add(`${r} (as text, ≥ boundary 3)`, 4.5, surf.map(([n, s]) => [n, v[r], s]));
+  for (const r of ["staff-line", "highlight", "border", "hole", "tracker"]) add(`${r} boundary`, 3, surf.map(([n, s]) => [n, v[r], s]));
+  add("cursor / cursor-foreground", 4.5, [["cursor", v["cursor-foreground"], v.cursor]]);
+  add("highlight-surface / foreground", 4.5, [["highlight-surface", v.foreground, v["highlight-surface"]]]);
+  add("primary button (surface on foreground)", 4.5, [["foreground", v.surface, v.foreground]]);
+  add("key-white / foreground", 4.5, [["key-white", v["key-white-foreground"], v["key-white"]]]);
+  add("key-black / foreground", 4.5, [["key-black", v["key-black-foreground"], v["key-black"]]]);
+  return rows;
+}
+const GATES = Object.fromEntries(PALETTES.map(p => [p.id, gates(ALLVARS[p.id])]));
+window.__gates = GATES;
+function renderGates() {
+  const id = root.dataset.palette;
+  const rows = GATES[id];
+  const fails = rows.filter(r => !r.pass).length;
+  document.getElementById("gate-out").innerHTML =
+    `<p>${PALETTES.find(p => p.id === id).name}: ${fails ? fails + " gate(s) fail" : "all " + rows.length + " gates pass"} (worst surface shown).</p>
+     <table class="gate-table"><thead><tr><th>Pair</th><th>Gate</th><th>Worst</th><th>Result</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${r.label}</td><td class="n">≥ ${r.min}</td><td class="n">${r.worst.toFixed(2)} <span class="muted">(${r.on})</span></td><td>${r.pass ? "✓ pass" : "✕ fail"}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+renderGates();
+// ?palette=<id> opens one colour option directly (review links).
+document.getElementById(`pal-${new URLSearchParams(location.search).get("palette")}`)?.click();
+
+/* ================= Motion preference ================= */
+const mq = matchMedia("(prefers-reduced-motion: reduce)");
+const rmToggle = document.getElementById("rm-toggle");
+rmToggle.checked = mq.matches;
+const reduced = () => rmToggle.checked;
+const applyMotion = () => { if (reduced()) root.dataset.motion = "reduce"; else delete root.dataset.motion; };
+applyMotion();
+rmToggle.addEventListener("change", () => { applyMotion(); rhythm.reset(); });
+mq.addEventListener("change", () => { rmToggle.checked = mq.matches; applyMotion(); rhythm.reset(); });
+
+/* ================= Home ================= */
+const TRAINERS = [
+  { name: "Intervals", desc: "Name the Interval between two notes.", level: 3, last: "B", pattern: [0, 2, 4, 2, 5, 3] },
+  { name: "Key & time signatures", desc: "Read the Key signature and Time signature.", level: 2, last: "A", pattern: [1, 1, 3, 1, 4, 2] },
+  { name: "Terms & signs", desc: "Give the Meaning of a Term or Sign.", level: 4, last: "B", pattern: [2, 0, 2, 4, 2, 0] },
+  { name: "Tenor clef", desc: "Read a bar of notes in the tenor clef.", level: 1, last: null, pattern: [3, 2, 1, 0, 1, 2] },
+  { name: "Rhythm reader", desc: "Tap the written rhythm against a steady beat.", level: 2, last: "C", pattern: [0, 0, 0, 0, 0, 0] },
+];
+function rollOrnament(pat) {
+  // decorative punched holes, like a strip of roll; aria-hidden
+  const xs = pat.map((p, i) => `<circle cx="${10 + i * 16}" cy="${18 - p * 3}" r="3.4" fill="var(--mn-hole)"/>`).join("");
+  return `<svg class="ornament" viewBox="0 0 100 22" width="100" height="22" aria-hidden="true">${xs}</svg>`;
+}
+document.getElementById("tiles").innerHTML = TRAINERS.map(t => `
+  <button class="tile" type="button" aria-label="${t.name}, Level ${t.level}${t.last ? ", last Try graded " + t.last : ", not started"}">
+    <span class="roll-paper"><span class="sprockets-y" aria-hidden="true"></span>
+      <span class="tile-in">
+        ${rollOrnament(t.pattern)}
+        <h4>${t.name}</h4>
+        <span class="desc">${t.desc}</span>
+        <span class="meta"><span class="pill">Level ${t.level}</span><span class="pill">${t.last ? "Last Try: " + t.last : "Not started"}</span></span>
+      </span><span class="sprockets-y" aria-hidden="true"></span></span>
+  </button>`).join("");
+const WEEK = [["Mon", 12], ["Tue", 0], ["Wed", 15], ["Thu", 10, "today"], ["Fri", null], ["Sat", null], ["Sun", null]];
+document.getElementById("days").innerHTML = WEEK.map(([d, m, t]) => {
+  const said = m === null ? "still to come" : m ? `${m} minutes practised` : "no practice";
+  return `<div class="day ${m ? "done" : ""} ${t || ""}"><span aria-hidden="true">${d}</span><span class="hole" aria-hidden="true"></span><span class="min" aria-hidden="true">${m ? m + "′" : m === 0 ? "–" : ""}</span><span class="sr">${d}${t ? " (today)" : ""}: ${said}</span></div>`;
+}).join("");
+
+/* ================= Notation helpers (Bravura, SMuFL) ================= */
+const G = { gClef: 0xE050, percClef: 0xE069, whole: 0xE0A2, black: 0xE0A4, ts: d => 0xE080 + d };
+const ch = cp => String.fromCodePoint(cp);
+const glyph = (cp, x, y, sp, extra = "") => `<text class="g" x="${x}" y="${y}" font-size="${4 * sp}" ${extra}>${ch(cp)}</text>`;
+
+/* Five-line staff with treble clef and whole notes; positions in staff steps (E4 = 0). */
+function intervalBar(notes, { sp = 12, width = 560, cursorFrom = 0, cursorTo = 1, label = "" } = {}) {
+  const top = 3.5 * sp, bottom = top + 4 * sp, h = bottom + 3.5 * sp;
+  const y = step => bottom - step * sp / 2;
+  let s = `<svg class="bar-svg" viewBox="0 0 ${width} ${h}" role="img" aria-label="${label}">`;
+  for (let i = 0; i < 5; i++) s += `<line x1="6" x2="${width - 6}" y1="${top + i * sp}" y2="${top + i * sp}" stroke="var(--mn-staff-line)" stroke-width="${0.13 * sp}"/>`;
+  s += glyph(G.gClef, 14, y(2), sp);
+  const xs = notes.map((_, i) => 0.36 * width + i * 0.3 * width);
+  // cursor: a cyan bracket under the Interval being asked
+  const cx0 = xs[cursorFrom] - 6, cx1 = xs[cursorTo] + 1.68 * sp + 6, cy = h - 0.9 * sp;
+  s += `<path d="M${cx0} ${cy - 8}V${cy}H${cx1}V${cy - 8}" fill="none" stroke="var(--mn-cursor)" stroke-width="3" stroke-linejoin="round"/>`;
+  notes.forEach((st, i) => {
+    const x = xs[i];
+    // ledger lines
+    for (let l = -2; l >= st; l -= 2) s += `<line x1="${x - 0.4 * sp}" x2="${x + 2.08 * sp}" y1="${y(l)}" y2="${y(l)}" stroke="var(--mn-staff-line)" stroke-width="${0.16 * sp}"/>`;
+    for (let l = 10; l <= st; l += 2) s += `<line x1="${x - 0.4 * sp}" x2="${x + 2.08 * sp}" y1="${y(l)}" y2="${y(l)}" stroke="var(--mn-staff-line)" stroke-width="${0.16 * sp}"/>`;
+    s += glyph(G.whole, x, y(st), sp);
+  });
+  s += `<rect x="${width - 6 - 0.16 * sp}" y="${top}" width="${0.16 * sp}" height="${4 * sp}" fill="var(--mn-staff-line)"/>`;
+  return s + `</svg>`;
+}
+
+/* ================= Interval Question (desktop + phone share logic) ================= */
+const NAMES = ["major 3rd", "perfect 4th", "perfect 5th", "minor 6th", "major 6th", "minor 7th"];
+const LETTERS = ["E", "F", "G", "A", "B", "C", "D"]; // from step 0 = E4
+const pitchName = st => LETTERS[((st % 7) + 7) % 7] + (4 + Math.floor((st + 5) / 7));
+const QUESTIONS = [
+  { notes: [0, 5], answer: "minor 6th", fact: "E to C is a minor 6th up: 8 semitones." },
+  { notes: [2, 6], answer: "perfect 5th", fact: "G to D is a perfect 5th up: 7 semitones." },
+  { notes: [3, 1], answer: "major 3rd", fact: "A to F is a major 3rd down: 4 semitones." },
+];
+// white-key steps for the piano strip: E4 = 0 → C4 = -2
+function pianoHTML(fromStep, toStep) {
+  const whites = []; for (let s = fromStep; s <= toStep; s++) whites.push(s);
+  const hasBlackAfter = st => !["E", "B"].includes(LETTERS[((st % 7) + 7) % 7]);
+  let html = `<div class="piano" role="group" aria-label="On-screen piano">`;
+  whites.forEach(st => { const n = pitchName(st); html += `<button type="button" class="w" data-step="${st}" aria-label="${n}"><span class="dot" aria-hidden="true"></span><span aria-hidden="true">${n.startsWith("C") ? n : ""}</span></button>`; });
+  const wpc = 100 / whites.length;
+  whites.forEach((st, i) => {
+    if (i < whites.length - 1 && hasBlackAfter(st)) {
+      const name = LETTERS[((st % 7) + 7) % 7] + "♯";
+      html += `<button type="button" class="b" tabindex="-1" aria-label="${name}" style="left:calc(${(i + 1) * wpc}% - ${wpc * 0.3}%);width:${wpc * 0.6}%"></button>`;
+    }
+  });
+  return html + `</div>`;
+}
+
+function mountInterval(el, compact) {
+  let qi = 0, answered = false;
+  const id = compact ? "ph" : "dt";
+  el.innerHTML = compact ? `
+    <div class="ph-top"><button class="back" type="button" aria-label="End Try">‹ Intervals</button><span class="pill">Level 3</span></div>
+    <div class="progress"><span class="q-prog">Question 4 of 10</span><span class="perf" aria-hidden="true"></span></div>
+    <div class="chips"><span class="chip"><span class="ic">${micIcon()}</span>Mic listening<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="chip"><span class="ic">${midiIcon()}</span>MIDI connected</span></div>
+    <div class="card bar-card"><p class="prompt">Name the Interval</p><div class="bar"></div></div>
+    <div class="keypad" role="group" aria-label="Interval name"></div>
+    <div class="feedback" role="status" aria-live="polite"></div>
+    <div class="piano-slot"></div>
+    <button class="btn primary next" type="button" hidden>Next Question</button>
+  ` : `
+    <div class="try-top">
+      <h3>Intervals · Level 3</h3>
+      <div class="progress"><span class="q-prog">Question 4 of 10</span><span class="perf" aria-hidden="true"></span></div>
+      <div class="chips"><span class="chip"><span class="ic">${micIcon()}</span>Mic listening<span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="chip"><span class="ic">${midiIcon()}</span>MIDI connected</span></div>
+    </div>
+    <div class="try-grid">
+      <div>
+        <div class="card bar-card"><p class="prompt">Name the Interval</p><div class="bar"></div></div>
+        <div class="keypad" role="group" aria-label="Interval name" style="margin-top:12px"></div>
+        <div class="feedback" role="status" aria-live="polite" style="margin-top:10px"></div>
+        <div class="piano-wrap"><div class="piano-slot"></div><p class="piano-read muted" aria-live="polite">Play either note to hear it; the piano does not answer for you.</p></div>
+      </div>
+      <aside class="side">
+        <div class="card"><h4>This Question accepts</h4><ul class="inputs-list"><li>Keypad buttons</li><li>Keys <kbd>1</kbd>–<kbd>6</kbd>, <kbd>↵</kbd> for next</li><li>MIDI or mic: play both notes, then the name is asked</li></ul></div>
+        <div class="card"><h4>Try so far</h4><p>3 Questions answered, 3 right. Time is shown at the end of the Try.</p></div>
+        <button class="btn primary next" type="button" hidden>Next Question <kbd>↵</kbd></button>
+      </aside>
+    </div>`;
+  const $ = s => el.querySelector(s);
+  $(".piano-slot").innerHTML = compact ? pianoHTML(-2, 7) : pianoHTML(-2, 12);
+  const pad = $(".keypad"), fb = $(".feedback"), next = $(".next"), piano = $(".piano"), read = $(".piano-read");
+  function render() {
+    const q = QUESTIONS[qi];
+    answered = false;
+    const n = 4 + qi;
+    $(".q-prog").textContent = `Question ${n} of 10`;
+    $(".perf").innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < n - 1 ? "done" : i === n - 1 ? "now" : ""}"></i>`).join("");
+    $(".bar").innerHTML = intervalBar(q.notes, { sp: compact ? 11 : 13, width: compact ? 330 : 620, label: `Treble clef, ${q.notes.map(pitchName).join(" then ")}` });
+    pad.innerHTML = NAMES.map((nm, i) => `<button type="button" class="key" data-name="${nm}">${nm}<span class="mk" aria-hidden="true"></span>${compact ? "" : `<kbd aria-hidden="true">${i + 1}</kbd>`}</button>`).join("");
+    fb.removeAttribute("data-kind"); fb.innerHTML = "";
+    next.hidden = true;
+    piano.querySelectorAll(".w").forEach(k => k.removeAttribute("data-mark"));
+    if (read) read.textContent = "Play either note to hear it; the piano does not answer for you.";
+  }
+  function answer(nm) {
+    if (answered) return;
+    answered = true;
+    const q = QUESTIONS[qi];
+    const right = nm === q.answer;
+    pad.querySelectorAll(".key").forEach(k => {
+      if (k.dataset.name === q.answer) { k.dataset.state = "right"; k.querySelector(".mk").textContent = "✓"; k.setAttribute("aria-label", `${k.dataset.name}, the answer`); }
+      else if (k.dataset.name === nm) { k.dataset.state = "wrong"; k.querySelector(".mk").textContent = "✕"; k.setAttribute("aria-label", `${k.dataset.name}, your answer`); }
+      k.disabled = false;
+    });
+    fb.dataset.kind = right ? "right" : "wrong";
+    fb.innerHTML = right
+      ? `<span class="fm" aria-hidden="true">✓</span><span><b>Right.</b> ${q.fact}</span>`
+      : `<span class="fm" aria-hidden="true">✕</span><span><b>Not this one: you chose ${nm}; the answer is ${q.answer}.</b> ${q.fact}</span>`;
+    // mark both notes on the piano with punched holes
+    q.notes.forEach(st => { const k = piano.querySelector(`.w[data-step="${st}"]`); if (k) k.dataset.mark = "answer"; });
+    if (read) read.textContent = `Marked on the piano: ${q.notes.map(pitchName).join(" and ")}.`;
+    next.hidden = false;
+  }
+  pad.addEventListener("click", e => { const k = e.target.closest(".key"); if (k) answer(k.dataset.name); });
+  next.addEventListener("click", () => { qi = (qi + 1) % QUESTIONS.length; render(); pad.querySelector(".key").focus({ preventScroll: true }); });
+  piano.addEventListener("click", e => {
+    const k = e.target.closest(".w, .b"); if (!k) return;
+    if (k.classList.contains("w") && !answered) {
+      piano.querySelectorAll('.w[data-mark="played"]').forEach(x => x.removeAttribute("data-mark"));
+      k.dataset.mark = "played";
+    }
+    if (read) read.textContent = `You played ${k.getAttribute("aria-label")}.`;
+  });
+  render();
+  return { answerIndex: i => answer(NAMES[i]), next: () => { if (answered) next.click(); }, el };
+}
+function micIcon() { return `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="4" y="1" width="6" height="9" rx="3" fill="currentColor"/><path d="M2 7.5a5 5 0 0 0 10 0M7 12.5V15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`; }
+function midiIcon() { return `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="4.8" cy="7" r="1.1" fill="currentColor"/><circle cx="8" cy="4.8" r="1.1" fill="currentColor"/><circle cx="11.2" cy="7" r="1.1" fill="currentColor"/><circle cx="6" cy="10.4" r="1.1" fill="currentColor"/><circle cx="10" cy="10.4" r="1.1" fill="currentColor"/></svg>`; }
+
+const iqDesktop = mountInterval(document.getElementById("iq-desktop"), false);
+mountInterval(document.getElementById("iq-phone"), true);
+
+/* ================= Signature: tap the rhythm ================= */
+const rhythm = (() => {
+  const el = document.getElementById("rhythm");
+  const BPM = 80, BEAT = 60000 / BPM, COUNT_IN = 4;
+  const ONSETS = [0, 1, 1.5, 2, 3];          // ♩ ♫ ♩ ♩ in 4/4, in beats
+  const SP = 14;                                // staff space in viewBox units
+  // viewBox width, units per beat, first beat x, fixed tracker bar x, label size: a tighter layout keeps notation readable on phones
+  let VW, BW, G0, TRACKER_X, FS, narrow = null;
+  const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+  const EXAMPLE = [12, 80, -35, 4, 140];       // illustrative tap offsets in ms
+  el.innerHTML = `
+    <div class="rhythm-head">
+      <h3>Rhythm reader · Level 2</h3><span class="pill">Question 2 of 8</span>
+      <div class="metro" aria-label="Visual metronome"><span>♩ = ${BPM}</span><span class="lamps" aria-hidden="true">${[1, 2, 3, 4].map(n => `<i>${n}</i>`).join("")}</span></div>
+    </div>
+    <p class="prompt" style="font-weight:700;font-size:17px">Tap the written rhythm. One bar of count-in first.</p>
+    <svg class="bar-svg" id="rh-bar" role="img" aria-label="One-line rhythm staff in 4/4: crotchet, two quavers, crotchet, crotchet"></svg>
+    <svg class="roll-svg" id="rh-roll" role="img" aria-label="Roll strip: your taps punched against the beat grid"></svg>
+    <div class="legend" aria-hidden="true">
+      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--mn-hole-ring)" stroke-width="1.6" stroke-dasharray="3 2.5"/></svg> written note</span>
+      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--mn-hole)"/></svg> your tap</span>
+      <span><svg width="18" height="18"><rect x="7" y="1" width="4" height="16" fill="var(--mn-tracker)"/></svg> tracker bar</span>
+      <span>✓ within 50 ms · ▸ late · ◂ early · ○ missed</span>
+    </div>
+    <div class="rhythm-controls">
+      <button type="button" class="btn primary" id="rh-start">Start Question <kbd>↵</kbd></button>
+      <button type="button" class="btn tap-btn" id="rh-tap" disabled>Tap <kbd>Space</kbd></button>
+      <button type="button" class="btn" id="rh-example">Watch an example Attempt</button>
+    </div>
+    <p class="status" id="rh-status" role="status" aria-live="polite">Ready. Start, wait four count-in beats, then tap each note.</p>
+    <ol class="timing" id="rh-timing" aria-label="Timing per note"></ol>`;
+  const bar = el.querySelector("#rh-bar"), roll = el.querySelector("#rh-roll");
+  const lamps = [...el.querySelectorAll(".lamps i")];
+  const btnStart = el.querySelector("#rh-start"), btnTap = el.querySelector("#rh-tap"), btnEx = el.querySelector("#rh-example");
+  const status = el.querySelector("#rh-status"), timing = el.querySelector("#rh-timing");
+  const gx = beat => G0 + beat * BW;
+
+  /* written bar: one-line staff, percussion clef, 4/4, proportional spacing so notes sit on the grid */
+  function drawBar() {
+    bar.setAttribute("viewBox", `0 0 ${VW} 118`);
+    const ly = 66, head = 1.18 * SP, st = 0.12 * SP, stemLen = 3.4 * SP;
+    let s = `<line x1="8" x2="${gx(4) - 10}" y1="${ly}" y2="${ly}" stroke="var(--mn-staff-line)" stroke-width="${0.13 * SP}"/>`;
+    s += glyph(G.percClef, 22, ly, SP);
+    s += glyph(G.ts(4), narrow ? 70 : 92, ly - SP, SP) + glyph(G.ts(4), narrow ? 70 : 92, ly + SP, SP);
+    const stems = ONSETS.map(b => {
+      const left = gx(b) - head / 2;
+      s += glyph(G.black, left, ly, SP);
+      const x = left + head - st;
+      return x;
+    });
+    // stems; quavers (beats 1 and 1.5) beamed
+    ONSETS.forEach((b, i) => {
+      const x = stems[i];
+      s += `<rect x="${x}" y="${ly - stemLen}" width="${st}" height="${stemLen - 0.15 * SP}" fill="var(--mn-notation)"/>`;
+    });
+    s += `<rect x="${stems[1]}" y="${ly - stemLen}" width="${stems[2] - stems[1] + st}" height="${0.5 * SP}" fill="var(--mn-notation)"/>`;
+    // barlines: final
+    s += `<rect x="${gx(4) - 22}" y="${ly - SP}" width="${0.16 * SP}" height="${2 * SP}" fill="var(--mn-staff-line)"/><rect x="${gx(4) - 16}" y="${ly - SP}" width="${0.5 * SP}" height="${2 * SP}" fill="var(--mn-staff-line)"/>`;
+    // cursor: moves along the bar during the Question
+    s += `<rect id="rh-cursor" x="${gx(0) - 2}" y="${ly - 4.2 * SP}" width="4" height="${5.4 * SP}" fill="var(--mn-cursor)" opacity="0"/>`;
+    bar.innerHTML = s;
+  }
+
+  /* roll strip */
+  const PY0 = 20, PY1 = 130, LANE = 62;
+  function drawRoll() {
+    roll.setAttribute("viewBox", `0 0 ${VW} 150`);
+    const start = gx(-COUNT_IN) - G0 - 70, end = gx(4.6) - G0 + 400;
+    let p = `<defs><clipPath id="rh-clip"><rect x="0" y="0" width="${VW}" height="150"/></clipPath></defs>`;
+    p += `<rect x="0" y="0" width="${VW}" height="150" fill="var(--mn-surface-2)"/>`;
+    p += `<g clip-path="url(#rh-clip)"><g class="paper" id="rh-paper">`;
+    // paper with a roll-cut leader at its start
+    p += `<path d="M${start + 40} ${PY0}H${end}V${PY1}H${start + 40}L${start} ${(PY0 + PY1) / 2}Z" fill="var(--mn-surface)" stroke="var(--mn-border)" stroke-width="1.5"/>`;
+    // sprocket margins
+    for (let x = start + 50; x < end; x += 16) p += `<circle cx="${x}" cy="${PY0 + 8}" r="2.6" fill="var(--mn-hole)"/><circle cx="${x}" cy="${PY1 - 8}" r="2.6" fill="var(--mn-hole)"/>`;
+    // beat grid (count-in dashed, bar solid)
+    for (let b = -COUNT_IN; b <= 4; b++) {
+      const x = (b) * BW, inBar = b >= 0;
+      p += `<line x1="${x}" x2="${x}" y1="${PY0 + 16}" y2="${PY1 - 16}" stroke="var(--mn-border)" stroke-width="${inBar ? 1.5 : 1}" ${inBar ? "" : 'stroke-dasharray="3 4"'}/>`;
+      if (b < 4) p += `<text x="${x + 5}" y="${PY0 + 30}" font-size="${FS}" font-family="IBM Plex Mono, monospace" fill="var(--mn-muted)">${narrow ? (inBar ? b + 1 : "(" + (b + COUNT_IN + 1) + ")") : inBar ? "beat " + (b + 1) : "count " + (b + COUNT_IN + 1)}</text>`;
+    }
+    // half-beat ticks in the bar
+    for (let b = 0.5; b < 4; b += 1) p += `<line x1="${b * BW}" x2="${b * BW}" y1="${LANE - 6}" y2="${LANE + 6}" stroke="var(--mn-border)" stroke-width="1"/>`;
+    // written notes as dashed rings: where the holes belong
+    for (const b of ONSETS) p += `<circle cx="${b * BW}" cy="${LANE}" r="10" fill="none" stroke="var(--mn-hole-ring)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    p += `<g id="rh-holes"></g><g id="rh-marks"></g></g></g>`;
+    // tracker bar (fixed)
+    p += `<g id="rh-tracker"><rect x="${TRACKER_X - 3}" y="4" width="6" height="142" rx="2" fill="var(--mn-tracker)"/><rect x="${TRACKER_X - 1}" y="${LANE - 12}" width="2" height="24" fill="var(--mn-surface)"/></g>`;
+    roll.innerHTML = p;
+  }
+  let cursor, paper, holes, marks, tracker;
+  function build() {
+    const n = el.clientWidth < 620;
+    if (n === narrow) return false;
+    narrow = n;
+    [VW, BW, G0, TRACKER_X, FS] = narrow ? [520, 84, 140, 200, 17] : [900, 150, 190, 330, 12];
+    drawBar(); drawRoll();
+    cursor = bar.querySelector("#rh-cursor");
+    [paper, holes, marks, tracker] = ["#rh-paper", "#rh-holes", "#rh-marks", "#rh-tracker"].map(q => roll.querySelector(q));
+    return true;
+  }
+  build();
+  addEventListener("resize", () => { if (state !== "running" && build()) reset(); });
+
+  let state = "idle", t0 = 0, raf = 0, taps = [], timers = [], lastBeat = null;
+  const setPaper = x => paper.setAttribute("transform", `translate(${x} 0)`);
+  function reset() {
+    cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [];
+    state = "idle"; taps = []; lastBeat = null; holes.innerHTML = ""; marks.innerHTML = ""; timing.innerHTML = "";
+    roll.classList.remove("settle");
+    setPaper(G0); tracker.style.display = reduced() ? "none" : "";
+    cursor.setAttribute("opacity", "0");
+    lamps.forEach(l => l.classList.remove("on"));
+    btnStart.disabled = false; btnEx.disabled = false; btnTap.disabled = true;
+    status.textContent = "Ready. Start, wait four count-in beats, then tap each note.";
+  }
+  function start(example) {
+    reset();
+    state = "running";
+    btnStart.disabled = true; btnEx.disabled = true; btnTap.disabled = !!example;
+    t0 = performance.now() + COUNT_IN * BEAT; // bar starts after the count-in
+    status.textContent = example ? "Example Attempt (illustrative): count-in, then the taps punch the roll." : "Count-in: four beats. Tap from beat 1 of the bar.";
+    cursor.setAttribute("opacity", "1");
+    if (example) EXAMPLE.forEach((d, i) => timers.push(setTimeout(() => punch(t0 + ONSETS[i] * BEAT + d), COUNT_IN * BEAT + ONSETS[i] * BEAT + d)));
+    if (!example) btnTap.focus({ preventScroll: true });
+    loop();
+  }
+  function loop() {
+    const now = performance.now(), el_ms = now - t0, beatF = el_ms / BEAT;
+    if (!reduced()) setPaper(TRACKER_X - beatF * BW);
+    const beatIdx = Math.floor(beatF + COUNT_IN);
+    if (beatIdx !== lastBeat) {
+      lastBeat = beatIdx;
+      lamps.forEach((l, i) => l.classList.toggle("on", beatIdx >= 0 && beatIdx < COUNT_IN * 2 && i === beatIdx % 4));
+      if (beatIdx === COUNT_IN && state === "running") status.textContent = status.textContent.startsWith("Example") ? status.textContent : "Bar: tap each note.";
+    }
+    // cursor on the written bar: glides, or steps per beat under reduced motion
+    const cb = Math.max(0, Math.min(4, reduced() ? Math.floor(Math.max(0, beatF)) : beatF));
+    cursor.setAttribute("x", gx(cb) - 2);
+    if (beatF >= 4.5) return finish();
+    raf = requestAnimationFrame(loop);
+  }
+  function punch(when) {
+    if (state !== "running") return;
+    const ms = when - t0;
+    if (ms < -BEAT * 0.5) { status.textContent = "Still counting in: tap from beat 1."; return; }
+    taps.push(ms);
+    const x = ms / BEAT * BW;
+    holes.insertAdjacentHTML("beforeend", `<circle class="${reduced() ? "" : "punch"}" cx="${x}" cy="${LANE}" r="8" fill="var(--mn-hole)"/>`);
+  }
+  function grade() {
+    const used = new Set();
+    const res = ONSETS.map((b, i) => {
+      const target = b * BEAT;
+      let best = -1, bd = Infinity;
+      taps.forEach((t, j) => { if (!used.has(j) && Math.abs(t - target) < Math.min(bd, BEAT * 0.33)) { best = j; bd = Math.abs(t - target); } });
+      if (best < 0) return { i, kind: "miss" };
+      used.add(best);
+      const d = Math.round(taps[best] - target);
+      return { i, d, kind: Math.abs(d) <= 50 ? "ok" : d > 0 ? "late" : "early" };
+    });
+    const extra = taps.filter((_, j) => !used.has(j));
+    return { res, extra };
+  }
+  function finish() {
+    state = "done";
+    cancelAnimationFrame(raf);
+    lamps.forEach(l => l.classList.remove("on"));
+    cursor.setAttribute("opacity", "0");
+    btnTap.disabled = true; btnStart.disabled = false; btnEx.disabled = false;
+    btnStart.innerHTML = `Try this Question again <kbd>↵</kbd>`;
+    // the roll rewinds so the bar lines up under the written rhythm
+    if (!reduced()) { roll.classList.add("settle"); void roll.getBoundingClientRect(); }
+    setPaper(G0);
+    tracker.style.display = "none";
+    const { res, extra } = grade();
+    const sym = { ok: "✓", late: "▸", early: "◂", miss: "○" };
+    marks.innerHTML = res.map(r => {
+      const x = ONSETS[r.i] * BW;
+      const txt = r.kind === "miss" ? "missed" : (r.d > 0 ? "+" : "") + r.d + " ms";
+      return `<text x="${x}" y="${LANE + 30 + (r.i % 2) * (narrow ? 22 : 18)}" text-anchor="middle" font-size="${narrow ? 18 : 14}" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--mn-foreground)">${sym[r.kind]} ${txt}</text>`;
+    }).join("");
+    const line = r => {
+      const o = ORD[r.i] + " note";
+      if (r.kind === "miss") return `${o} missed: no tap near beat ${ONSETS[r.i] + 1}`;
+      if (r.kind === "ok") return `${o} on time (${r.d > 0 ? "+" : ""}${r.d} ms)`;
+      return `${o} ${Math.abs(r.d)} ms ${r.kind}`;
+    };
+    timing.innerHTML = res.map(r => `<li class="${r.kind === "ok" ? "ok" : r.kind === "miss" ? "miss" : "off"}"><span class="tm" aria-hidden="true">${sym[r.kind]}</span><span>${line(r)}</span></li>`).join("")
+      + extra.map(t => `<li class="off"><span class="tm" aria-hidden="true">＋</span><span>Extra tap at beat ${(t / BEAT + 1).toFixed(1)}</span></li>`).join("");
+    const ok = res.filter(r => r.kind === "ok").length;
+    const off = res.filter(r => r.kind === "early" || r.kind === "late").map(line);
+    status.textContent = `${ok} of ${ONSETS.length} notes within 50 ms of the beat.` + (off.length ? " " + off.join("; ") + "." : "");
+  }
+  btnStart.addEventListener("click", () => start(false));
+  btnEx.addEventListener("click", () => start(true));
+  btnTap.addEventListener("pointerdown", e => { if (e.button === 0) { e.preventDefault(); punch(performance.now()); } });
+  btnTap.addEventListener("click", e => { if (e.detail === 0 && lastKey === "Enter") punch(performance.now()); });
+  roll.addEventListener("pointerdown", e => { if (state === "running") { e.preventDefault(); punch(performance.now()); } });
+  let lastKey = "";
+  document.addEventListener("keydown", e => {
+    lastKey = e.key;
+    if (e.key === " " && state === "running") { e.preventDefault(); if (!e.repeat) punch(performance.now()); return; }
+    if (e.target.closest && e.target.closest("input, details, summary")) return;
+    if (e.key === "Enter" && el.contains(document.activeElement) && state !== "running" && document.activeElement !== btnEx) { e.preventDefault(); start(false); return; }
+    if (/^[1-6]$/.test(e.key) && !el.contains(document.activeElement) && !document.getElementById("iq-phone").contains(document.activeElement)) { iqDesktop.answerIndex(+e.key - 1); return; }
+    if (e.key === "Enter" && iqDesktop.el.contains(document.activeElement) && !e.target.closest(".key, .next, .w, .b")) iqDesktop.next();
+  });
+  document.addEventListener("keyup", e => { if (e.key === " " && state === "running") e.preventDefault(); });
+  reset();
+  return { reset, start, state: () => state, taps: () => taps };
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@
 // an uncaught page error, a request that fails or returns >= 400, or a document wider than the viewport.
 // Default routes per brand: /overview, /worlds, /design, /specimen, plus /design and /specimen in its defaultTheme.
 // Needs the hub (`npm run preview`); dev-server errors are in preview-hub/logs/<slug>.log.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -32,7 +32,9 @@ if (unknown.length) {
   console.error(`Unknown brand: ${unknown.join(', ')}. Brands: ${brands.map((b) => b.slug).join(', ')}.`);
   process.exit(2);
 }
-const selected = named.length ? brands.filter((b) => named.includes(b.slug)) : brands;
+// A brand with no preview app yet (Phase 2, world previews only) has no routes to check.
+const hasApp = (brand) => existsSync(join(hubDir, '..', brand.dir, 'package.json'));
+const selected = (named.length ? brands.filter((b) => named.includes(b.slug)) : brands).filter(hasApp);
 
 try {
   await fetch(`${HUB}/`);
