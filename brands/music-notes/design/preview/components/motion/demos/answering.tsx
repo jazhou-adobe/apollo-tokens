@@ -6,7 +6,8 @@ import { Icon } from '../../Icon';
 import { Feedback } from '../../music/feedback';
 import { Keypad, type KeyResult } from '../../music/keypad';
 import { Piano } from '../../music/piano';
-import { Staff, type StaffBar } from '../../music/staff';
+import { Hint } from '../../music/hint';
+import { Staff, type StaffBar, type StaffSpan } from '../../music/staff';
 import { pitchLabel } from '../../music/theory';
 
 // Live demos for the Answering group (components/motion.json). Each wraps the real widget in its recipe class.
@@ -180,6 +181,70 @@ export function FeedbackRevealDemo() {
           />
         </div>
       )}
+    </div>
+  );
+}
+
+const RUN: StaffBar[] = [
+  { notes: [{ pitch: 'C4' }, { pitch: 'E4' }, { pitch: 'G4' }, { pitch: 'E4' }] },
+  { notes: [{ pitch: 'D4' }, { pitch: 'E4' }, { pitch: 'F4' }, { pitch: 'G4' }] },
+  { notes: [{ pitch: 'A4', duration: 'half' }, { pitch: 'G4', duration: 'half' }], barline: 'final' },
+];
+
+/** span-mark: the real span-marking staff; the bracket fades in on every start or change and never travels. */
+export function SpanMarkDemo() {
+  const [round, setRound] = useState(0);
+  const [span, setSpan] = useState<StaffSpan | null>(null);
+  return (
+    <div className="mn-preview-stack">
+      <div className="mn-motion-span-mark">
+        <Staff key={round} variant="selectable" selectMode="span" time={[4, 4]} bars={RUN} onSpan={setSpan} description="Three bars in C major, 4/4. Mark a run of notes." />
+      </div>
+      <div className="mn-mdemo-toolbar">
+        <button
+          type="button"
+          className="mn-button mn-button--ghost"
+          onClick={() => {
+            setRound(round + 1);
+            setSpan(null);
+          }}
+        >
+          <Icon name="undo" className="mn-button__icon" />
+          <span>Clear the span</span>
+        </button>
+      </div>
+      <p className="mn-mdemo-readout" role="status">
+        {span ? `Marked: ${span.words}.` : 'Nothing marked yet.'}
+      </p>
+    </div>
+  );
+}
+
+const HINT_PLATE: StaffBar[] = [{ notes: [{ pitch: 'D3', duration: 'whole' }], barline: 'final' }];
+
+/** hint-reveal: the real Hint control; the hint text and the plate's highlight fade in together, once per Question. */
+export function HintRevealDemo() {
+  const [round, setRound] = useState(0);
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="mn-preview-stack">
+      <div key={round} className="mn-motion-hint-reveal mn-preview-stack">
+        <Staff clef="bass" bars={HINT_PLATE} highlight={shown ? { bar: 0, note: 0, label: 'Hint' } : undefined} description="One note in the bass clef." />
+        <Hint state={shown ? 'shown' : 'available'} grade="none" hint="The bass clef's dots sit either side of F, the 4th line. Count down from there." onShow={() => setShown(true)} />
+      </div>
+      <div className="mn-mdemo-toolbar">
+        <button
+          type="button"
+          className="mn-button mn-button--ghost"
+          onClick={() => {
+            setRound(round + 1);
+            setShown(false);
+          }}
+        >
+          <Icon name="undo" className="mn-button__icon" />
+          <span>Next Question</span>
+        </button>
+      </div>
     </div>
   );
 }

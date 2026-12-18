@@ -3012,7 +3012,7 @@
       "id": "practice-log",
       "name": "Practice log",
       "category": "progress",
-      "summary": "The learner's own record of instrument practice outside Trainers: date, minutes and what was practised. Per the brief it never adds to practice minutes or the practice week, and it says so in words beside the form (G-22).",
+      "summary": "The learner's own record of instrument practice outside Trainers: date, minutes, what was practised and an optional note, each kept in the entry; Edit updates an entry in place. Per the brief it never adds to practice minutes or the practice week, and it says so in words beside the form (G-22). No surface of its own: it sits in its page section or tab panel.",
       "element": "section",
       "className": "mn-practice-log",
       "doc": "components/progress-widgets.md",
@@ -3021,7 +3021,7 @@
           "part": "root",
           "selector": ".mn-practice-log",
           "required": true,
-          "description": "Named section; data-state empty | ready | adding | invalid | saved | saved-offline."
+          "description": "Named section without a surface of its own; data-state empty | ready | editing | adding | invalid | saved | saved-offline."
         },
         {
           "part": "title",
@@ -3039,25 +3039,25 @@
           "part": "form",
           "selector": ".mn-practice-log__form",
           "required": true,
-          "description": "Date, minutes (number stepper; Junior: chips 10/15/20/30), what you practised, optional note, \"Add to log\"."
+          "description": "At the reading measure: date, minutes (number stepper with its error linked; Junior: chips 10/15/20/30), what you practised, optional note, \"Add to log\". Editing: named \"Edit practice entry\", a line naming the entry's date, \"Save entry\" and Cancel."
         },
         {
           "part": "status",
           "selector": ".mn-practice-log [data-part='status']",
           "required": true,
-          "description": "role=status line: \"Added to your log.\", \"Saved on this device…\", \"Entry deleted.\" with Undo."
+          "description": "role=status line: \"Added to your log.\", \"Entry updated.\", \"Saved on this device…\", \"Entry deleted.\" with Undo, \"Entry restored.\"."
         },
         {
           "part": "entries",
           "selector": ".mn-practice-log__entries",
           "required": false,
-          "description": "List of entries, newest first."
+          "description": "Ruled list of entries, newest first by date."
         },
         {
           "part": "entry",
           "selector": ".mn-practice-log__entry",
           "required": false,
-          "description": "Date, minutes in numerals with \"min\", what was practised, Edit and Delete icon buttons."
+          "description": "Date in words (time datetime), minutes in numerals with \"min\", what was practised with the note under it, Edit and Delete icon buttons naming the date; while edited, an \"Editing\" badge and Edit pressed."
         },
         {
           "part": "total",
@@ -3072,7 +3072,7 @@
           "type": "list",
           "required": true,
           "dom": ".mn-practice-log__entry items",
-          "description": "Logged entries: date, minutes, what, optional note."
+          "description": "Logged entries: ISO date (shown in words), minutes, what, optional note."
         },
         {
           "name": "state",
@@ -3080,6 +3080,7 @@
           "values": [
             "empty",
             "ready",
+            "editing",
             "adding",
             "invalid",
             "saved",
@@ -3102,38 +3103,13 @@
       "design": [
         {
           "part": "root",
-          "property": "background",
-          "token": "surface-panel"
-        },
-        {
-          "part": "root",
-          "property": "color",
-          "token": "surface-panel-foreground"
-        },
-        {
-          "part": "root",
-          "property": "border-color",
-          "token": "border"
-        },
-        {
-          "part": "root",
-          "property": "border-width",
-          "token": "border-width-thin"
-        },
-        {
-          "part": "root",
-          "property": "border-radius",
-          "token": "radius-md"
-        },
-        {
-          "part": "root",
-          "property": "padding",
-          "token": "density-inset"
-        },
-        {
-          "part": "root",
           "property": "gap",
-          "token": "density-gap"
+          "token": "space-6"
+        },
+        {
+          "part": "form",
+          "property": "max-inline-size",
+          "token": "layout-measure"
         },
         {
           "part": "title",
@@ -3223,6 +3199,12 @@
           "visual": "Entries newest first and the logged total."
         },
         {
+          "id": "editing",
+          "trigger": "Edit entry, <date>",
+          "visual": "The entry's date, minutes, what and note in the form; \"Editing the entry for Fri 16 Oct.\"; \"Save entry\" beside Cancel; the entry carries an \"Editing\" badge.",
+          "aria": "Form named \"Edit practice entry\"; aria-pressed on the entry's Edit button; focus on minutes."
+        },
+        {
           "id": "adding",
           "trigger": "\"Add to log\"",
           "visual": "Spinner in the button; the label stays.",
@@ -3232,12 +3214,12 @@
           "id": "invalid",
           "trigger": "Minutes outside 1–300 or nothing in \"What you practised\"",
           "visual": "Field errors naming the fix.",
-          "aria": "aria-invalid; errors linked by aria-describedby."
+          "aria": "aria-invalid on each failing field; each error linked by aria-describedby (the minutes error to the stepper value)."
         },
         {
           "id": "saved",
           "trigger": "Saved",
-          "visual": "The new entry first; status \"Added to your log.\"",
+          "visual": "The new entry in date order (\"Added to your log.\"), or the edited entry replaced in place (\"Entry updated.\").",
           "aria": "role=\"status\"."
         },
         {
@@ -3258,12 +3240,15 @@
       "a11y": [
         "The note is visible text, never a tooltip.",
         "Every state is words; the note has an icon.",
-        "Edit and Delete buttons name the entry's date."
+        "Edit and Delete buttons name the entry's date.",
+        "The minutes error is linked to the stepper value by aria-describedby and marks it aria-invalid.",
+        "Edit moves focus to minutes; Cancel or Escape returns it to the entry's Edit button."
       ],
       "usage": {
         "do": [
           "Say beside the form that the log never changes practice minutes or the practice week.",
-          "Offer Undo after Delete."
+          "Offer Undo after Delete.",
+          "Keep every field the learner entered (date, note) in the saved entry; Edit replaces the entry, never adds a second one."
         ],
         "dont": [
           "Add logged minutes to practice minutes, the practice week, milestones or the skill map.",

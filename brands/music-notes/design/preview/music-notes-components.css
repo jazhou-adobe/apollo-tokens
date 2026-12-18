@@ -2158,17 +2158,18 @@
 }
 
 /* ======================================================================================================================
-   Print (foundations/print.md): white page, ink at full contrast, no chrome. Colour roles are remapped to the system
-   Canvas and CanvasText under a light colour scheme; !important lets this layered rule win over the unlayered themes.
+   Print (foundations/print.md): white page, ink at full contrast, no chrome. Every colour role is remapped to the system
+   colours under a light colour scheme, in every theme, world and colour option: planes to Canvas, ink and tones to
+   CanvasText (their -foreground to Canvas), the highlighter to Mark. !important lets this layered rule win over the
+   unlayered themes and worlds; print-color-adjust keeps the few ink fills (meters, black keys, title bands) on paper
+   exactly as the print preview shows them.
    ==================================================================================================================== */
 @media print {
   html {
     color-scheme: light !important;
+    print-color-adjust: exact;
     --mn-background: Canvas !important;
     --mn-foreground: CanvasText !important;
-    --mn-score: Canvas !important;
-    --mn-score-foreground: CanvasText !important;
-    --mn-staff-line: CanvasText !important;
     --mn-surface-card: Canvas !important;
     --mn-surface-card-foreground: CanvasText !important;
     --mn-surface-panel: Canvas !important;
@@ -2177,8 +2178,49 @@
     --mn-surface-shelf-foreground: CanvasText !important;
     --mn-surface-tray: Canvas !important;
     --mn-surface-tray-foreground: CanvasText !important;
+    --mn-secondary: Canvas !important;
+    --mn-secondary-foreground: CanvasText !important;
+    --mn-muted: Canvas !important;
     --mn-muted-foreground: CanvasText !important;
+    --mn-accent: Canvas !important;
+    --mn-accent-foreground: CanvasText !important;
+    --mn-input: Canvas !important;
     --mn-border: CanvasText !important;
+    --mn-ring: CanvasText !important;
+    --mn-score: Canvas !important;
+    --mn-score-foreground: CanvasText !important;
+    --mn-staff-line: CanvasText !important;
+    --mn-key-white: Canvas !important;
+    --mn-key-white-foreground: CanvasText !important;
+    --mn-key-black: CanvasText !important;
+    --mn-key-black-foreground: Canvas !important;
+    --mn-highlight: Mark !important;
+    --mn-highlight-foreground: MarkText !important;
+    --mn-primary: CanvasText !important;
+    --mn-primary-foreground: Canvas !important;
+    --mn-destructive: CanvasText !important;
+    --mn-destructive-foreground: Canvas !important;
+    --mn-success: CanvasText !important;
+    --mn-success-foreground: Canvas !important;
+    --mn-warning: CanvasText !important;
+    --mn-warning-foreground: Canvas !important;
+    --mn-info: CanvasText !important;
+    --mn-info-foreground: Canvas !important;
+    --mn-cursor: CanvasText !important;
+    --mn-cursor-foreground: Canvas !important;
+    --mn-correct: CanvasText !important;
+    --mn-correct-foreground: Canvas !important;
+    --mn-incorrect: CanvasText !important;
+    --mn-incorrect-foreground: Canvas !important;
+    --mn-listening: CanvasText !important;
+    --mn-listening-foreground: Canvas !important;
+    --mn-milestone: CanvasText !important;
+    --mn-milestone-foreground: Canvas !important;
+    --mn-chart-1: CanvasText !important;
+    --mn-chart-2: CanvasText !important;
+    --mn-chart-3: CanvasText !important;
+    --mn-chart-4: CanvasText !important;
+    --mn-chart-5: CanvasText !important;
     --mn-elevation-raised: none !important;
     --mn-elevation-overlay: none !important;
   }
@@ -2203,8 +2245,18 @@
   .mn-search__clear,
   .mn-combobox__toggle,
   .mn-table__select,
+  .mn-crop-marks,
+  .mn-register-mark,
+  .mn-kbd,
   [data-print='hide'] {
     display: none !important;
+  }
+  /* Disclosures print open: the summary stays as the heading of what it holds; its chevron is screen-only. */
+  .mn-disclosure::details-content {
+    content-visibility: visible !important;
+  }
+  .mn-disclosure > summary .mn-icon {
+    display: none;
   }
   .mn-print-header {
     display: grid;
@@ -2248,7 +2300,8 @@
     overflow-wrap: anywhere;
   }
   /* Tone and state keep their shape and words; fills drop to ink outlines. */
-  .mn-badge {
+  .mn-badge,
+  .mn-button {
     border-color: CanvasText;
     background: Canvas;
     color: CanvasText;

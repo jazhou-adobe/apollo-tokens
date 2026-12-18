@@ -41,7 +41,7 @@ type Demo = { intro: string; node: ReactNode };
 const HOOK_DEMOS: Record<string, Demo> = {
   'try-question': {
     intro:
-      'Three Questions on useTryQuestion. Answer with the keys, open a Hint, take Next, or Stop for now. Simulate the microphone going away to see paused.',
+      'Three Questions on useTryQuestion. Start a Try, then answer with the keys, open a Hint, take Next, or Stop for now. Simulate the microphone going away to see paused.',
     node: <TryQuestionDemo />,
   },
   'answer-shortcuts': {
@@ -63,7 +63,7 @@ const HOOK_DEMOS: Record<string, Demo> = {
     node: <MidiConnectionDemo />,
   },
   'try-result': {
-    intro: 'useTryResult: the result arrives while the Attempt saves. Pick how the save goes, then finish a Try again.',
+    intro: 'useTryResult: the result arrives while the Attempt saves. Pick how the save goes, then finish a Try.',
     node: <TryResultDemo />,
   },
   'async-action': { intro: 'useAsyncAction: pick how the server answers, then Save. Pressing again while busy does nothing.', node: <AsyncActionDemo /> },

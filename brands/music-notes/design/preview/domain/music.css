@@ -1931,6 +1931,11 @@ button.mn-fingerboard__stop[aria-disabled='true'] {
   .mn-staff [data-part='beam'] {
     fill: CanvasText;
   }
+  /* Paper cannot scroll: a system wider than the sheet scales down to fit (its viewBox keeps the proportions). */
+  .mn-staff__system {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
   .mn-staff__lines line,
   .mn-staff__ledger,
   .mn-staff__note [data-part='stem'],

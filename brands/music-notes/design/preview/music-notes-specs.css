@@ -73,8 +73,7 @@
   margin: 0;
   padding-inline-start: var(--mn-space-5);
 }
-.mn-spec-inline,
-.mn-spec-index {
+.mn-spec-inline {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mn-space-2);
@@ -82,18 +81,28 @@
   padding: 0;
   list-style: none;
 }
-.mn-spec-index a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--mn-button-min-target);
-  padding-inline: var(--mn-space-3);
-  border: var(--mn-border-width-thin) solid var(--mn-border);
-  border-radius: var(--mn-radius-pill);
-  color: inherit;
-  text-decoration: none;
+
+/* ---------- Folded blocks ---------- */
+/* An item's heavy tables and diagrams fold into .mn-disclosure blocks; a run of them shares its rules like an accordion. */
+.mn-spec-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-.mn-spec-index a:hover {
-  border-color: var(--mn-ring);
+.mn-spec-details > .mn-disclosure + .mn-disclosure {
+  border-block-start: 0;
+}
+.mn-spec-disclosure {
+  min-inline-size: 0;
+  scroll-margin-block-start: var(--mn-space-6);
+}
+.mn-spec-disclosure > div {
+  min-inline-size: 0;
+}
+.mn-spec-disclosure__count {
+  color: var(--mn-muted-foreground);
+  font-family: var(--mn-type-body-sm-family);
+  font-size: var(--mn-type-body-sm-size);
+  font-weight: var(--mn-font-weight-regular);
 }
 
 .mn-spec-columns {

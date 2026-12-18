@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Icon } from '../Icon';
+import { Landmark } from '../landmark-scope';
 import { quaversOf, type StaffBar } from './engrave';
 import { playSteps, useKnob, type SoundStep } from './hooks';
 import { Staff } from './staff';
@@ -213,7 +214,7 @@ export function Playback({
   const cursorBar = phase === 'playing' ? bar : undefined;
 
   return (
-    <section className="mn-playback" data-state={phase} data-content={content} aria-label={label} aria-busy={phase === 'loading' ? true : undefined} onKeyDown={onKeyDown}>
+    <Landmark as="section" className="mn-playback" data-state={phase} data-content={content} name={label} aria-busy={phase === 'loading' ? true : undefined} onKeyDown={onKeyDown}>
       {bars ? (
         <Staff
           clef={clef}
@@ -260,6 +261,6 @@ export function Playback({
           </span>
         ) : null}
       </div>
-    </section>
+    </Landmark>
   );
 }

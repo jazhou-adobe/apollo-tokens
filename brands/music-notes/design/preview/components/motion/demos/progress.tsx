@@ -3,6 +3,7 @@
 import { useRef, useState, type MouseEvent } from 'react';
 import { exitThen, scrollIntoViewCalm, useReplay } from '../../../controllers/useMotion';
 import { Icon } from '../../Icon';
+import { PracticeLog } from '../../progress/coverage';
 import { PRACTICE_WEEK, SKILL_GROUPS } from '../../progress/fixtures';
 import { SkillMap } from '../../progress/skill-map';
 import { Milestone, PracticeWeek, TryProgress } from '../../progress/widgets';
@@ -112,6 +113,22 @@ export function MilestoneDemo() {
       ) : (
         <p className="mn-mdemo-readout">Back to the Try result. Press Earn it again to replay.</p>
       )}
+    </div>
+  );
+}
+
+/** practice-log-entry: the real practice log; the entry just saved or restored fades in, and nothing else in the list moves. */
+export function PracticeLogDemo() {
+  const { run, replay } = useReplay();
+  return (
+    <div className="mn-preview-stack">
+      <div className="mn-mdemo-toolbar">
+        <button type="button" className="mn-button mn-button--ghost" onClick={replay}>
+          <Icon name="undo" className="mn-button__icon" />
+          <span>Reset the log</span>
+        </button>
+      </div>
+      <PracticeLog key={run} headingLevel="h4" />
     </div>
   );
 }

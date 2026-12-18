@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { exitThen, usePresence } from '../../../controllers/useMotion';
+import { useTableSelection } from '../../../controllers/useTableSelection';
+import { Banner } from '../../demos';
 import { Icon } from '../../Icon';
 
 // Live demos for the Enter and leave group (components/motion.json). Overlays are contained in their demo stage.
@@ -23,17 +25,34 @@ function useExitingDialog() {
   return { ref, open, close };
 }
 
-/** dialog-enter: rises from the centre with its scrim; Close, Escape or an action sends it away faster. */
+/**
+ * dialog-enter: rises from the centre with its scrim; Close, Escape or an action sends it away faster.
+ * A task dialog (rename an assignment), never a Try action: "Stop for now" never confirms (components/overlays.md).
+ */
 export function DialogDemo() {
   const { ref, open, close } = useExitingDialog();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
+  const fieldId = useId();
+  const [name, setName] = useState('Week 3: Intervals, Level 2');
+  // A task dialog focuses its first field on open (modal-dialog); the motion never delays it.
+  const openDialog = () => {
+    if (inputRef.current) inputRef.current.value = name;
+    open();
+    inputRef.current?.focus();
+    inputRef.current?.select();
+  };
   return (
     <>
       <div className="mn-mdemo-toolbar">
-        <button ref={triggerRef} type="button" className="mn-button mn-button--secondary" onClick={open}>
-          Stop this Try…
+        <button ref={triggerRef} type="button" className="mn-button mn-button--secondary" onClick={openDialog}>
+          <Icon name="edit" className="mn-button__icon" />
+          <span>Rename assignment…</span>
         </button>
+        <p className="mn-preview-caption">
+          Assignment: <strong>{name}</strong>
+        </p>
       </div>
       <dialog
         ref={ref}
@@ -45,25 +64,43 @@ export function DialogDemo() {
         }}
         onClose={() => triggerRef.current?.focus()}
       >
-        <div className="mn-dialog__head">
-          <h2 id={titleId} className="mn-preview-heading-md">
-            Stop for now?
-          </h2>
-          <button type="button" className="mn-icon-button" aria-label="Close" onClick={close}>
-            <Icon name="close" />
-          </button>
-        </div>
-        <div className="mn-dialog__body">
-          <p>Your 6 answers so far are saved in History. You can start this Level again from Home.</p>
-        </div>
-        <div className="mn-dialog__actions">
-          <button type="button" className="mn-button mn-button--secondary" onClick={close} autoFocus>
-            Keep going
-          </button>
-          <button type="button" className="mn-button" onClick={close}>
-            Stop for now
-          </button>
-        </div>
+        <form
+          className="mn-preview-contents"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const next = inputRef.current?.value.trim();
+            if (next) setName(next);
+            close();
+          }}
+        >
+          <div className="mn-dialog__head">
+            <h2 id={titleId} className="mn-preview-heading-md">
+              Rename assignment
+            </h2>
+            <button type="button" className="mn-icon-button" aria-label="Close" onClick={close}>
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="mn-dialog__body">
+            <div className="mn-field">
+              <label htmlFor={fieldId} className="mn-field__label">
+                Name
+              </label>
+              <p id={`${fieldId}-hint`} className="mn-field__hint">
+                Students see this on their home screen.
+              </p>
+              <input ref={inputRef} id={fieldId} className="mn-input" defaultValue={name} aria-describedby={`${fieldId}-hint`} />
+            </div>
+          </div>
+          <div className="mn-dialog__actions">
+            <button type="button" className="mn-button mn-button--secondary" onClick={close}>
+              Cancel
+            </button>
+            <button type="submit" className="mn-button">
+              Save name
+            </button>
+          </div>
+        </form>
       </dialog>
     </>
   );
@@ -390,6 +427,107 @@ export function SkeletonDemo() {
       <ul className="mn-mdemo-loading mn-motion-skeleton" aria-busy={busy} aria-label="History">
         {HISTORY.map((row) => (busy ? <li key={row} className="mn-skeleton" data-shape="row" /> : <li key={row}>{row}</li>))}
       </ul>
+    </div>
+  );
+}
+
+const NOTICES = [
+  { tone: 'warning', title: 'You are offline', body: 'Tries still work. Your Attempts save on this device and sync when you are back online.' },
+  { tone: 'info', title: 'Back online', body: 'Saving the Attempts kept on this device.' },
+] as const;
+
+/** banner-enter: the real Banner fades in place above the page; a newer notice changes the text without replaying. */
+export function BannerDemo() {
+  const [notice, setNotice] = useState<number | null>(null);
+  const shown = notice === null ? null : NOTICES[notice];
+  return (
+    <div className="mn-preview-stack">
+      <div className="mn-mdemo-toolbar">
+        <button type="button" className="mn-button mn-button--secondary" onClick={() => setNotice(notice === null ? 0 : (notice + 1) % NOTICES.length)}>
+          {notice === null ? 'Lose the connection' : 'Send a newer notice'}
+        </button>
+        {notice !== null ? (
+          <button type="button" className="mn-button mn-button--ghost" onClick={() => setNotice(null)}>
+            <Icon name="undo" className="mn-button__icon" />
+            <span>Clear the notice</span>
+          </button>
+        ) : null}
+      </div>
+      {/* One Banner instance for every notice: a newer one replaces its text without replaying the fade. */}
+      {shown ? (
+        <Banner className="mn-motion-banner" tone={shown.tone} title={shown.title} live>
+          {shown.body}
+        </Banner>
+      ) : null}
+    </div>
+  );
+}
+
+const STUDENTS = [
+  { id: 'ava', name: 'Ava Chen', level: 'Intervals, Level 2' },
+  { id: 'sam', name: 'Sam Okafor', level: 'Note names, Level 3' },
+  { id: 'lior', name: 'Lior Ben-David', level: 'Rhythm, Level 1' },
+];
+const STUDENT_IDS = STUDENTS.map((student) => student.id);
+
+/** bulk-tray-enter: ticking the first row lifts the tray in; clearing the selection sinks it away; a tick while it leaves keeps it. */
+export function BulkTrayDemo() {
+  const selection = useTableSelection(STUDENT_IDS);
+  const presence = usePresence<HTMLDivElement>(!selection.trayHidden);
+  // While the tray sinks away it keeps the last count it showed, so "0 selected" never flashes.
+  const shownCount = useRef(0);
+  if (selection.selected.length) shownCount.current = selection.selected.length;
+  return (
+    <div className="mn-preview-stack">
+      <div className="mn-table__scroll" role="region" aria-label="Students in Class 4B" tabIndex={0}>
+        <table className="mn-table">
+          <caption>Students in Class 4B (example data)</caption>
+          <thead>
+            <tr>
+              <th scope="col" className="mn-table__select">
+                <label className="mn-checkbox">
+                  <input {...selection.selectAllProps} />
+                  <span className="mn-visually-hidden">Select all {STUDENTS.length} students</span>
+                </label>
+              </th>
+              <th scope="col">Student</th>
+              <th scope="col">Working on</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STUDENTS.map((student) => (
+              <tr key={student.id} {...selection.rowProps(student.id)}>
+                <td className="mn-table__select">
+                  <label className="mn-checkbox">
+                    <input type="checkbox" checked={selection.isSelected(student.id)} onChange={() => selection.toggleRow(student.id)} />
+                    <span className="mn-visually-hidden">Select {student.name}</span>
+                  </label>
+                </td>
+                <th scope="row">{student.name}</th>
+                <td>{student.level}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {presence.mounted ? (
+        <div ref={presence.ref} className="mn-tray mn-motion-bulk-tray" data-sticky="true" data-presence={presence.state}>
+          <span className="mn-tray__label">
+            <strong>{shownCount.current} selected</strong>
+          </span>
+          <div className="mn-tray__actions">
+            <button type="button" className="mn-button mn-button--secondary" data-size="sm">
+              Assign…
+            </button>
+            <button type="button" className="mn-button mn-button--ghost" data-size="sm" onClick={selection.clear}>
+              Clear selection
+            </button>
+          </div>
+        </div>
+      ) : null}
+      <p className="mn-visually-hidden" role="status">
+        {selection.announcement}
+      </p>
     </div>
   );
 }

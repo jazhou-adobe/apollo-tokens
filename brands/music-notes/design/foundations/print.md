@@ -15,14 +15,15 @@ The rules live in the `@media print` block at the end of [`preview/music-notes-c
 
 ## The page
 
-- **White page, ink at full contrast.** Under `@media print` the colour roles map to the system colours `Canvas` and `CanvasText` under `color-scheme: light`, in every theme and world, Dark included. The rule uses `!important` so it wins from the components layer over the unlayered themes and world skins.
-- **Notation at full contrast.** `score`, `score-foreground` and `staff-line` print as `Canvas` and `CanvasText`: the plate loses its tint, the staff lines and noteheads are ink. Bravura stays the music font; staff size stays the learner's.
+- **White page, ink at full contrast.** Under `@media print` every colour role maps to a system colour under `color-scheme: light`, in every theme, world and colour option (Dark and Pop-up Score's Night practice included): planes (`background`, the surfaces, `secondary`, `muted`, `accent`, `input`, `score`, `key-white`) to `Canvas`; ink and tones (`foreground` and every `-foreground` of a plane, `border`, `ring`, `staff-line`, `primary`, `destructive`, `success`, `warning`, `info`, `cursor`, `correct`, `incorrect`, `listening`, `milestone`, `key-black`, `chart-1` … `chart-5`) to `CanvasText`, with the tones' own `-foreground` to `Canvas`; `highlight` to the system highlighter `Mark` / `MarkText`. The rule uses `!important` so it wins from the components layer over the unlayered themes and world skins, and `print-color-adjust: exact` so the few ink fills that remain (meters, black keys, a milestone's title band) print as the print preview shows them, never as white words on no fill.
+- **Notation at full contrast.** `score`, `score-foreground` and `staff-line` print as `Canvas` and `CanvasText`: the plate loses its tint, the staff lines and noteheads are ink; a marked bar keeps its ink mark and label over the `Mark` highlighter. Bravura stays the music font; staff size stays the learner's unless a system is wider than the sheet, when it scales down to fit (paper cannot scroll, so notation never clips).
+- **Disclosures print open.** A closed `.mn-disclosure` prints its content under the summary words ("How the grade is worked out", "Breakdown by Interval name"); the chevron is dropped.
 - **State keeps its shape.** Result marks keep their ✓/✗ icons and words, selected rows their tick, badges their icon and word; fills drop to an ink outline. A printed page in greyscale reads the same as on screen.
-- **No depth, motion or texture.** Shadows, animations, transitions and background images are off; a world's card grain and the crop marks stay on screen.
+- **No depth, motion or texture.** Shadows, animations, transitions and background images are off; a world's card shadows, crop marks and register marks stay on screen.
 
 ## What never prints
 
-Skip link, app bar, side nav, bottom nav, Try bar, breadcrumbs, footer, banner, trays (including the bulk tray), toasts, tooltips, popovers, menus, the search clear button, combobox toggles, the table select column, and anything marked `data-print="hide"` (the Print button itself).
+Skip link, app bar, side nav, bottom nav, Try bar, breadcrumbs, footer, banner, trays (including the bulk tray), toasts, tooltips, popovers, menus, the search clear button, combobox toggles, the table select column, crop and register marks, keyboard-shortcut keys (`.mn-kbd`), the Try result's action group and a milestone's Continue, the practice log's form and entry actions, the teacher comment's editing bar and actions, and anything marked `data-print="hide"` (the Print button itself). A button that is part of the content prints as an ink outline with its words. On the reference site the preview's own sidebar never prints either.
 
 ## Markup hooks
 

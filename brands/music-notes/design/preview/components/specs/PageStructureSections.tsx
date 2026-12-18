@@ -3,7 +3,7 @@ import type { ArchetypeRegion, PageArchetype, PageVariant } from '../../spec-typ
 import { BLUEPRINT_INDEX } from '../BlueprintSections';
 import { Section } from '../primitives';
 import { PAGE_STRUCTURES } from './data';
-import { CodeList, Facts, SpecList, SpecTable } from './scaffold';
+import { CodeList, Facts, plural, SpecDisclosure, SpecList, SpecTable } from './scaffold';
 
 // /design/pages renders patterns/page-structures.json as-is: edit the JSON, not this file, to change a structure.
 
@@ -211,54 +211,58 @@ export function LayoutsSection() {
   );
 }
 
-function StructureBody({ structure, name }: { structure: Structure; name: string }) {
+function StructureFacts({ structure }: { structure: Structure }) {
+  return (
+    <Facts
+      items={[
+        { term: 'Actors', value: structure.actors.join(', ') },
+        {
+          term: 'Layout',
+          value: (
+            <a className="mn-link" href={`#layout-${structure.layout}`}>
+              {layoutName(structure.layout)}
+            </a>
+          ),
+        },
+        { term: 'Density', value: DENSITY[structure.density] },
+        ...(structure.knob ? [{ term: 'Knob', value: structure.knob === 'junior' ? 'Junior' : 'Stand' }] : []),
+        { term: 'Primary action', value: structure.primaryAction },
+        { term: 'States', value: <CodeList items={structure.states} /> },
+        { term: 'Controllers', value: <CodeList items={structure.controllers} href={(id) => withBase(`/design/behavior#${id}`)} /> },
+        {
+          term: 'Blueprints',
+          value: structure.blueprints.length ? (
+            <ul className="mn-spec-inline">
+              {structure.blueprints.map((blueprint) => (
+                <li key={blueprint}>
+                  <a className="mn-link" href={blueprintHref(blueprint)}>
+                    {blueprint}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            'None'
+          ),
+        },
+      ]}
+    />
+  );
+}
+
+/** The structure's regions table beside its wireframe. */
+function StructureRegions({ structure, name }: { structure: Structure; name: string }) {
   return (
     <div className="mn-spec-example">
-      <div className="mn-preview-stack">
-        <Facts
-          items={[
-            { term: 'Actors', value: structure.actors.join(', ') },
-            {
-              term: 'Layout',
-              value: (
-                <a className="mn-link" href={`#layout-${structure.layout}`}>
-                  {layoutName(structure.layout)}
-                </a>
-              ),
-            },
-            { term: 'Density', value: DENSITY[structure.density] },
-            ...(structure.knob ? [{ term: 'Knob', value: structure.knob === 'junior' ? 'Junior' : 'Stand' }] : []),
-            { term: 'Primary action', value: structure.primaryAction },
-            { term: 'States', value: <CodeList items={structure.states} /> },
-            { term: 'Controllers', value: <CodeList items={structure.controllers} href={(id) => withBase(`/design/behavior#${id}`)} /> },
-            {
-              term: 'Blueprints',
-              value: structure.blueprints.length ? (
-                <ul className="mn-spec-inline">
-                  {structure.blueprints.map((blueprint) => (
-                    <li key={blueprint}>
-                      <a className="mn-link" href={blueprintHref(blueprint)}>
-                        {blueprint}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                'None'
-              ),
-            },
-          ]}
-        />
-        <SpecTable
-          caption={`Regions of ${name}`}
-          head={['Region', 'Contents', 'Components']}
-          rows={structure.regions.map((region) => [
-            regionName(region.region),
-            region.contents,
-            <CodeList key="components" items={region.components} href={(id) => withBase(`/design/specs#${id}`)} />,
-          ])}
-        />
-      </div>
+      <SpecTable
+        caption={`Regions of ${name}`}
+        head={['Region', 'Contents', 'Components']}
+        rows={structure.regions.map((region) => [
+          regionName(region.region),
+          region.contents,
+          <CodeList key="components" items={region.components} href={(id) => withBase(`/design/specs#${id}`)} />,
+        ])}
+      />
       <Wireframe
         layout={structure.layout}
         regions={structure.regions}
@@ -271,8 +275,10 @@ function StructureBody({ structure, name }: { structure: Structure; name: string
 function VariantSection({ archetype, variant }: { archetype: PageArchetype; variant: PageVariant }) {
   const id = variantAnchor(archetype, variant);
   const name = `${archetype.name}: ${variant.name}`;
+  const structure = resolveVariant(archetype, variant);
+  // Variant names repeat across archetypes ("MIDI", "Junior"), so the landmark is named by the archetype and the variant.
   return (
-    <section id={id} className="mn-spec-variant" aria-labelledby={`${id}-title`}>
+    <section id={id} className="mn-spec-variant" aria-labelledby={`${archetypeAnchor(archetype)}-title ${id}-title`}>
       <h4 id={`${id}-title`} className="mn-preview-heading-md">
         Variant: {variant.name}
       </h4>
@@ -283,7 +289,10 @@ function VariantSection({ archetype, variant }: { archetype: PageArchetype; vari
         <span className="mn-preview-label">Changes from {archetype.name}</span>
         <SpecList items={variant.changes} />
       </div>
-      <StructureBody structure={resolveVariant(archetype, variant)} name={name} />
+      <SpecDisclosure id={`${id}-resolved`} label="Resolved structure" count={`${layoutName(structure.layout)} layout · ${plural(structure.regions.length, 'region')}`}>
+        <StructureFacts structure={structure} />
+        <StructureRegions structure={structure} name={name} />
+      </SpecDisclosure>
     </section>
   );
 }
@@ -298,7 +307,10 @@ function ArchetypeArticle({ archetype }: { archetype: PageArchetype }) {
         </h3>
         <p className="mn-preview-measure">{archetype.purpose}</p>
       </header>
-      <StructureBody structure={archetype} name={archetype.name} />
+      <StructureFacts structure={archetype} />
+      <SpecDisclosure id={`${id}-regions`} label="Regions and wireframe" count={plural(archetype.regions.length, 'region')}>
+        <StructureRegions structure={archetype} name={archetype.name} />
+      </SpecDisclosure>
       {archetype.variants?.map((variant) => (
         <VariantSection key={variant.id} archetype={archetype} variant={variant} />
       ))}
@@ -311,7 +323,7 @@ export function ArchetypesSection() {
     <Section
       id="archetypes"
       title="Archetypes at a glance"
-      lead="Pick the archetype that matches the page's job, then a variant when one fits: a variant changes the layout, regions, primary action, input route or states and inherits the rest. Each variant below is shown already resolved."
+      lead="The index: one line per archetype. Pick the archetype that matches the page's job, then a variant when one fits: a variant changes the layout, regions, primary action, input route or states and inherits the rest. Each variant below lists its changes and folds its resolved structure."
     >
       <SpecTable
         caption={`${archetypes.length} archetypes`}

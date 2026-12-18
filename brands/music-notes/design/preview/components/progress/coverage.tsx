@@ -3,10 +3,10 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from '../Icon';
 import { Alert, Badge, Button, CropMarks, Field, Skeleton, Spinner, describedBy } from '../primitives';
-import { Landmark } from '../landmark-scope';
+import { Landmark, useLandmarkLabel, useLandmarkName } from '../landmark-scope';
 import { Staff, type StaffBar } from '../music/staff';
 import { CountStepper } from './teacher';
-import { DateField, SearchField, SelectableTable } from '../demos';
+import { DateField, SearchField, SelectableTable, dateInWords } from '../demos';
 import { STATUS_WORDS, STUDENTS } from './fixtures';
 
 // Coverage additions to the progress and teacher widgets: the theory card (G-07), the practice log (G-22) and the
@@ -90,10 +90,11 @@ function TheoryBody({ title, grade, explain, plate, caption, terms, listen, acti
 export function TheoryCard(props: TheoryCardProps) {
   const { variant = 'inline', state = 'open', summary, title } = props;
   const headingId = useId();
+  const label = useLandmarkLabel(headingId, title);
   const [open, setOpen] = useState(state !== 'collapsed');
   if (variant === 'sheet') {
     return (
-      <section className="mn-theory-card mn-theory-card--sheet" data-state={state === 'collapsed' ? 'open' : state} aria-labelledby={headingId}>
+      <section className="mn-theory-card mn-theory-card--sheet" data-state={state === 'collapsed' ? 'open' : state} {...label}>
         <TheoryBody {...props} headingId={headingId} />
       </section>
     );
@@ -105,7 +106,7 @@ export function TheoryCard(props: TheoryCardProps) {
         {summary ?? `About ${title}`}
       </summary>
       <div>
-        <section className="mn-theory-card mn-theory-card--inline" data-state={open ? (state === 'collapsed' ? 'open' : state) : 'collapsed'} aria-labelledby={headingId}>
+        <section className="mn-theory-card mn-theory-card--inline" data-state={open ? (state === 'collapsed' ? 'open' : state) : 'collapsed'} {...label}>
           <TheoryBody {...props} headingId={headingId} />
         </section>
       </div>
@@ -157,15 +158,21 @@ export function IntervalsTheoryCard({ variant, state, headingLevel, listen }: { 
 
 // ---------- Practice log ----------
 
+/** One logged practice. `date` is ISO (yyyy-mm-dd) and shown in words ("Fri 16 Oct"). */
 export type LogEntry = { id: string; date: string; minutes: number; what: string; note?: string };
 
 export const LOG_ENTRIES: LogEntry[] = [
-  { id: 'l3', date: 'Thu 16 Oct', minutes: 30, what: 'D major scale, Minuet in G', note: 'Slow bow on bar 12.' },
-  { id: 'l2', date: 'Tue 14 Oct', minutes: 40, what: 'Studies book, page 9' },
-  { id: 'l1', date: 'Mon 13 Oct', minutes: 25, what: 'Open-string warm-up, Minuet in G' },
+  { id: 'l3', date: '2026-10-16', minutes: 30, what: 'D major scale, Minuet in G', note: 'Slow bow on bar 12.' },
+  { id: 'l2', date: '2026-10-14', minutes: 40, what: 'Studies book, page 9' },
+  { id: 'l1', date: '2026-10-13', minutes: 25, what: 'Open-string warm-up, Minuet in G' },
 ];
 
-type LogState = 'empty' | 'ready' | 'adding' | 'invalid' | 'saved' | 'saved-offline';
+type LogState = 'empty' | 'ready' | 'editing' | 'adding' | 'invalid' | 'saved' | 'saved-offline';
+type LogDraft = { date: string; minutes: number; what: string; note: string };
+
+const LOG_TODAY = '2026-10-17';
+/** The visible minutes control: the stepper, or the chosen chip under Junior. */
+const MINUTES_FIELD = '.mn-number-stepper__value, [data-part="minutes-chips"] [aria-checked="true"]';
 
 const NOTE_TEXT = "For your own record. Logged practice doesn't change your practice minutes or this week's practice days; those count time in Trainers.";
 const NOTE_JUNIOR = "This is just for you. It doesn't change your practice days.";
@@ -177,38 +184,98 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
   const id = useId();
   const [state, setState] = useState<LogState>(initial);
   const [entries, setEntries] = useState<LogEntry[]>(initial === 'empty' ? [] : initialEntries);
+  const [date, setDate] = useState(LOG_TODAY);
   const [minutes, setMinutes] = useState(initial === 'invalid' ? 0 : 20);
   const [what, setWhat] = useState(initial === 'invalid' ? '' : 'Minuet in G, bars 9–16');
+  const [note, setNote] = useState('');
+  // Edit loads an entry into the same form; Cancel puts back what the form held before (the draft).
+  const [editing, setEditing] = useState<{ id: string; draft: LogDraft } | null>(null);
+  // Remounts the date field and the stepper, which keep their own value, when Edit or Cancel loads new values.
+  const [formKey, setFormKey] = useState(0);
   const [removed, setRemoved] = useState<{ entry: LogEntry; index: number } | null>(null);
+  const [done, setDone] = useState<'added' | 'updated' | 'restored' | null>(null);
   // The entry just saved or restored: the practice-log-entry motion pattern (components/motion.json) enters it alone.
   const [newId, setNewId] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  const formName = useLandmarkName(editing ? 'Edit practice entry' : 'Add practice to your log');
 
   const total = entries.reduce((sum, entry) => sum + entry.minutes, 0);
   const minutesError = state === 'invalid' && (minutes < 1 || minutes > 300) ? 'Enter minutes from 1 to 300.' : undefined;
   const whatError = state === 'invalid' && !what.trim() ? 'Say what you practised, for example "D major scale".' : undefined;
+  const editedEntry = editing ? entries.find((entry) => entry.id === editing.id) : undefined;
 
-  function add(event: FormEvent) {
+  /** Focus after the next paint, once the DOM shows the new state. */
+  function focusLater(selector: string) {
+    requestAnimationFrame(() => {
+      const root = document.getElementById(`${id}-log`);
+      const target = [...(root?.querySelectorAll<HTMLElement>(selector) ?? [])].find((element) => element.offsetParent !== null);
+      target?.focus();
+    });
+  }
+
+  function load(values: LogDraft) {
+    setDate(values.date);
+    setMinutes(values.minutes);
+    setWhat(values.what);
+    setNote(values.note);
+    setFormKey((key) => key + 1);
+  }
+
+  function submit(event: FormEvent) {
     event.preventDefault();
+    if (state === 'adding') return;
     setRemoved(null);
+    setDone(null);
     if (minutes < 1 || minutes > 300 || !what.trim()) {
       setState('invalid');
+      focusLater(minutes < 1 || minutes > 300 ? MINUTES_FIELD : `#${CSS.escape(`${id}-what`)}`);
       return;
     }
     setState('adding');
+    const entry: LogEntry = { id: editing?.id ?? `l${Date.now()}`, date, minutes, what: what.trim(), note: note.trim() || undefined };
+    const edited = !!editing;
     timer.current = window.setTimeout(() => {
-      const entryId = `l${Date.now()}`;
-      setEntries((list) => [{ id: entryId, date: 'Today', minutes, what: what.trim() }, ...list]);
-      setNewId(entryId);
+      // Newest first by date; a new entry goes ahead of others on the same day.
+      setEntries((list) => [entry, ...list.filter((item) => item.id !== entry.id)].sort((a, b) => b.date.localeCompare(a.date)));
+      setNewId(entry.id);
+      setDone(edited ? 'updated' : 'added');
+      setEditing(null);
+      setWhat('');
+      setNote('');
       setState('saved');
     }, 700);
   }
 
+  function edit(entry: LogEntry) {
+    setRemoved(null);
+    setDone(null);
+    setEditing({ id: entry.id, draft: editing?.draft ?? { date, minutes, what, note } });
+    load({ date: entry.date, minutes: entry.minutes, what: entry.what, note: entry.note ?? '' });
+    setState('editing');
+    focusLater(MINUTES_FIELD);
+  }
+
+  function cancel() {
+    if (!editing) return;
+    load(editing.draft);
+    setEditing(null);
+    setState(entries.length === 0 ? 'empty' : 'ready');
+    focusLater(`[data-entry="${editing.id}"] [data-action="edit"]`);
+  }
+
   function remove(index: number) {
-    setRemoved({ entry: entries[index], index });
+    const entry = entries[index];
+    if (editing?.id === entry.id) {
+      load(editing.draft);
+      setEditing(null);
+    }
+    setDone(null);
+    setRemoved({ entry, index });
     setEntries((list) => list.filter((_, i) => i !== index));
     setState(entries.length === 1 ? 'empty' : 'ready');
+    const next = entries[index + 1] ?? entries[index - 1];
+    focusLater(next ? `[data-entry="${next.id}"] [data-action="delete"]` : MINUTES_FIELD);
   }
 
   function undo() {
@@ -216,7 +283,9 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
     setEntries((list) => [...list.slice(0, removed.index), removed.entry, ...list.slice(removed.index)]);
     setNewId(removed.entry.id);
     setRemoved(null);
+    setDone('restored');
     setState('ready');
+    focusLater(`[data-entry="${removed.entry.id}"] [data-action="delete"]`);
   }
 
   const status = removed ? (
@@ -227,14 +296,25 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
         <span>Undo</span>
       </button>
     </>
-  ) : state === 'saved' ? (
+  ) : done === 'added' ? (
     'Added to your log.'
+  ) : done === 'updated' ? (
+    'Entry updated.'
+  ) : done === 'restored' ? (
+    'Entry restored.'
   ) : state === 'saved-offline' ? (
     'Saved on this device. It will sync later.'
   ) : null;
 
   return (
-    <Landmark as="section" className="mn-practice-log" name={title} headingId={`${id}-title`} data-state={entries.length === 0 && state !== 'invalid' && state !== 'adding' ? 'empty' : state}>
+    <Landmark
+      as="section"
+      id={`${id}-log`}
+      className="mn-practice-log"
+      name={title}
+      headingId={`${id}-title`}
+      data-state={entries.length === 0 && (state === 'ready' || state === 'saved') ? 'empty' : state}
+    >
       <H id={`${id}-title`} className="mn-practice-log__title">
         {title}
       </H>
@@ -243,15 +323,27 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
         <span data-part="full">{NOTE_TEXT}</span>
         <span data-part="junior">{NOTE_JUNIOR}</span>
       </p>
-      <form className="mn-practice-log__form" aria-busy={state === 'adding' ? 'true' : undefined} onSubmit={add} noValidate aria-label="Add practice to your log">
-        <DateField id={`${id}-date`} label="Date" defaultValue="2026-10-17" />
+      <form
+        className="mn-practice-log__form"
+        aria-busy={state === 'adding' ? 'true' : undefined}
+        onSubmit={submit}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && editing) {
+            event.preventDefault();
+            cancel();
+          }
+        }}
+        noValidate
+        aria-label={formName}
+      >
+        {editedEntry ? (
+          <p data-part="editing">
+            <Icon name="edit" /> Editing the entry for {dateInWords(editedEntry.date)}. Save it, or Cancel to leave it as it was.
+          </p>
+        ) : null}
+        <DateField key={`date-${formKey}`} id={`${id}-date`} label="Date" defaultValue={date} onChange={setDate} />
         <div data-part="minutes-stepper">
-          <CountStepper label="Minutes" unit={['minute', 'minutes']} min={0} max={300} initial={minutes} onChange={setMinutes} />
-          {minutesError ? (
-            <p className="mn-field__error">
-              <Icon name="close" /> {minutesError}
-            </p>
-          ) : null}
+          <CountStepper key={`minutes-${formKey}`} label="Minutes" unit={['minute', 'minutes']} min={0} max={300} initial={minutes} onChange={setMinutes} error={minutesError} />
         </div>
         <fieldset data-part="minutes-chips" className="mn-preview-stack" data-gap="tight">
           <legend className="mn-field__label">Minutes</legend>
@@ -275,12 +367,17 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
           />
         </Field>
         <Field id={`${id}-note`} label="Note" optional>
-          <input id={`${id}-note`} className="mn-input" />
+          <input id={`${id}-note`} className="mn-input" value={note} onChange={(event) => setNote(event.target.value)} />
         </Field>
         <div data-part="submit">
-          <Button type="submit" icon="plus" busy={state === 'adding'}>
-            Add to log
+          <Button type="submit" icon={editing ? 'check' : 'plus'} busy={state === 'adding'}>
+            {editing ? 'Save entry' : 'Add to log'}
           </Button>
+          {editing ? (
+            <button type="button" className="mn-button mn-button--ghost" onClick={cancel}>
+              <span>Cancel</span>
+            </button>
+          ) : null}
         </div>
       </form>
       <p data-part="status" role="status">
@@ -292,8 +389,10 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
         <>
           <ul className="mn-practice-log__entries mn-motion-practice-log-entry" aria-label="Logged practice, newest first">
             {entries.map((entry, index) => (
-              <li key={entry.id} className="mn-practice-log__entry" data-new={entry.id === newId ? 'true' : undefined}>
-                <time data-part="date">{entry.date}</time>
+              <li key={entry.id} className="mn-practice-log__entry" data-entry={entry.id} data-new={entry.id === newId ? 'true' : undefined} data-editing={entry.id === editing?.id ? 'true' : undefined}>
+                <time data-part="date" dateTime={entry.date}>
+                  {dateInWords(entry.date)}
+                </time>
                 <span data-part="minutes">
                   <span data-part="number">{entry.minutes}</span> min
                 </span>
@@ -302,10 +401,15 @@ export function PracticeLog({ state: initial = 'ready', entries: initialEntries 
                   {entry.note ? <span data-part="detail">{entry.note}</span> : null}
                 </span>
                 <span data-part="actions">
-                  <button type="button" className="mn-icon-button" data-size="sm" aria-label={`Edit entry, ${entry.date}`}>
+                  {entry.id === editing?.id ? (
+                    <Badge tone="info" icon="edit">
+                      Editing
+                    </Badge>
+                  ) : null}
+                  <button type="button" className="mn-icon-button" data-size="sm" data-action="edit" aria-label={`Edit entry, ${dateInWords(entry.date)}`} aria-pressed={entry.id === editing?.id ? 'true' : undefined} onClick={() => edit(entry)}>
                     <Icon name="edit" />
                   </button>
-                  <button type="button" className="mn-icon-button" data-size="sm" aria-label={`Delete entry, ${entry.date}`} onClick={() => remove(index)}>
+                  <button type="button" className="mn-icon-button" data-size="sm" data-action="delete" aria-label={`Delete entry, ${dateInWords(entry.date)}`} onClick={() => remove(index)}>
                     <Icon name="trash" />
                   </button>
                 </span>
@@ -361,6 +465,7 @@ export function AttemptComment({
   const H = headingLevel;
   const id = useId();
   const [state, setState] = useState<CommentState>(initial);
+  const label = useLandmarkLabel(`${id}-title`, mode === 'view' ? 'Your teacher\u2019s comment' : `Comment for ${student}`);
   const [bar, setBar] = useState<number | null>(initial === 'empty' ? null : initialBar);
   const [text, setText] = useState(initial === 'empty' ? '' : initial === 'invalid' ? '' : initialText);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -396,7 +501,7 @@ export function AttemptComment({
 
   if (view) {
     return (
-      <section className="mn-attempt-comment" data-mode="view" data-state={mode === 'view' ? 'read' : 'saved'} aria-labelledby={`${id}-title`}>
+      <section className="mn-attempt-comment" data-mode="view" data-state={mode === 'view' ? 'read' : 'saved'} {...label}>
         <H id={`${id}-title`} data-part="title">
           {mode === 'view' ? 'Your teacher\u2019s comment' : `Comment for ${student}`}
         </H>
@@ -425,7 +530,7 @@ export function AttemptComment({
   }
 
   return (
-    <section className="mn-attempt-comment" data-mode="edit" data-state={state} aria-labelledby={`${id}-title`} aria-busy={state === 'saving' ? 'true' : undefined}>
+    <section className="mn-attempt-comment" data-mode="edit" data-state={state} {...label} aria-busy={state === 'saving' ? 'true' : undefined}>
       <H id={`${id}-title`} data-part="title">
         Comment for {student}
       </H>

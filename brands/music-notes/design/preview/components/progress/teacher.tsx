@@ -404,7 +404,8 @@ export function AssignmentList({ assignments = ASSIGNMENTS, audience = 'teacher'
 
 // ---------- Count stepper: the core number stepper for whole counts (Tries required, practice days a week) ----------
 
-export function CountStepper({ label, unit, min, max, initial, onChange }: { label: string; unit: [string, string]; min: number; max: number; initial: number; onChange?: (value: number) => void }) {
+/** A whole-number stepper. `error` names the fix under the control and is linked to the value by aria-describedby. */
+export function CountStepper({ label, unit, min, max, initial, onChange, error }: { label: string; unit: [string, string]; min: number; max: number; initial: number; onChange?: (value: number) => void; error?: string }) {
   const id = useId();
   const [value, setValue] = useState(initial);
   const words = (count: number) => `${count} ${count === 1 ? unit[0] : unit[1]}`;
@@ -432,6 +433,8 @@ export function CountStepper({ label, unit, min, max, initial, onChange }: { lab
           aria-valuemax={max}
           aria-valuenow={value}
           aria-valuetext={words(value)}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           value={value}
           onChange={(event) => set(Number(event.target.value.replace(/\D/g, '')) || min)}
           onKeyDown={(event) => {
@@ -444,6 +447,11 @@ export function CountStepper({ label, unit, min, max, initial, onChange }: { lab
           <Icon name="plus" />
         </button>
       </div>
+      {error ? (
+        <p id={`${id}-error`} className="mn-field__error">
+          <Icon name="close" /> {error}
+        </p>
+      ) : null}
     </div>
   );
 }

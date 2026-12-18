@@ -1,8 +1,8 @@
 import { withBase } from '../../paths';
 import type { AnswerInput, AttributeSpec, ComponentCategory, ComponentSpec } from '../../spec-types';
 import { Section } from '../primitives';
-import { COLOUR_ROLES, SPEC_FAMILIES, type SpecFamily } from './data';
-import { CodeList, Facts, SpecList, SpecTable } from './scaffold';
+import { ALL_SPECS, COLOUR_ROLES, SPEC_FAMILIES, type SpecFamily } from './data';
+import { CodeList, Facts, plural, SpecDetails, SpecDisclosure, SpecList, SpecTable } from './scaffold';
 
 // /design/specs renders components/specs/*.json as-is: edit the JSON, not this file, to change a spec.
 
@@ -34,9 +34,12 @@ const INPUT_LABEL: Record<AnswerInput, string> = {
 
 export const familyAnchor = (family: SpecFamily) => `family-${family.slug}`;
 
+const FAMILY_OF = new Map(SPEC_FAMILIES.flatMap((family) => family.components.map((spec) => [spec.id, family] as const)));
+
 /** The sidebar index: every family file, then every component in it. */
 export const SPEC_SECTIONS = [
   { id: 'reading', label: 'Reading a spec' },
+  { id: 'index', label: 'Index' },
   ...SPEC_FAMILIES.map((family) => ({
     id: familyAnchor(family),
     label: family.label,
@@ -79,94 +82,86 @@ function SpecArticle({ spec }: { spec: ComponentSpec }) {
               term: 'Controllers',
               value: spec.controllers.length ? <CodeList items={spec.controllers} href={(id) => withBase(`/design/behavior#${id}`)} /> : 'None: presentational',
             },
+            { term: 'States', value: <CodeList items={spec.states.map((state) => state.id)} /> },
+            ...(spec.inputs?.length ? [{ term: 'Answer routes', value: spec.inputs.map((input) => `${INPUT_LABEL[input]} (${input})`).join(', ') }] : []),
           ]}
         />
       </header>
 
       <div className="mn-preview-stack">
-        <h4 className="mn-preview-label">Anatomy</h4>
-        <SpecTable
-          caption={`${spec.name} anatomy (${spec.anatomy.length} parts)`}
-          head={['Part', 'Selector', 'Required', 'Description']}
-          rows={spec.anatomy.map((part) => [part.part, <code key="selector">{part.selector}</code>, part.required ? 'Yes' : 'No', part.description])}
+        <h4 className="mn-preview-label">Knobs</h4>
+        <Facts
+          items={[
+            { term: 'Junior', value: spec.knobs.junior },
+            { term: 'Stand', value: spec.knobs.stand },
+          ]}
         />
       </div>
 
-      <div className="mn-preview-stack">
-        <h4 className="mn-preview-label">Attributes</h4>
-        <SpecTable
-          caption={`${spec.name} attributes (${spec.attributes.length})`}
-          wide
-          head={['Attribute', 'Type', 'Values', 'Default', 'Required', 'DOM', 'Notes']}
-          rows={spec.attributes.map((attribute) => [
-            <code key="name">{attribute.name}</code>,
-            attribute.type,
-            attribute.values?.length ? <code key="values">{attribute.values.join(' | ')}</code> : '—',
-            <code key="default">{formatDefault(attribute.default)}</code>,
-            attribute.required ? 'Yes' : 'No',
-            attribute.dom,
-            <div key="notes" className="mn-spec-cell">
-              <p>{attribute.description}</p>
-              {attribute.rules?.length ? <SpecList items={attribute.rules} /> : null}
-            </div>,
-          ])}
-        />
-      </div>
-
-      <div className="mn-preview-stack">
-        <h4 className="mn-preview-label">Design bindings</h4>
-        <SpecTable
-          caption={`${spec.name} token bindings (${spec.design.length})`}
-          wide
-          head={['Part', 'Property', 'Token', 'Value now', 'When']}
-          rows={spec.design.map((binding) => [
-            binding.part,
-            <code key="property">{binding.property}</code>,
-            <TokenCell key="token" token={binding.token} />,
-            <code key="value" className="mn-spec-value" data-live-token={binding.token} />,
-            binding.when ?? 'always',
-          ])}
-        />
-      </div>
-
-      <div className="mn-preview-stack">
-        <h4 className="mn-preview-label">States</h4>
-        <SpecTable
-          caption={`${spec.name} states (${spec.states.length})`}
-          head={['State', 'Trigger', 'Visual (with the non-colour cue)', 'ARIA']}
-          rows={spec.states.map((state) => [<code key="id">{state.id}</code>, state.trigger, state.visual, state.aria ?? '—'])}
-        />
-      </div>
-
-      <div className="mn-spec-columns">
-        <div className="mn-preview-stack">
-          <h4 className="mn-preview-label">Knobs</h4>
-          <Facts
-            items={[
-              { term: 'Junior', value: spec.knobs.junior },
-              { term: 'Stand', value: spec.knobs.stand },
-            ]}
+      <SpecDetails>
+        <SpecDisclosure id={`${spec.id}-anatomy`} label="Anatomy" count={plural(spec.anatomy.length, 'part')}>
+          <SpecTable
+            caption={`${spec.name} anatomy (${spec.anatomy.length} parts)`}
+            head={['Part', 'Selector', 'Required', 'Description']}
+            rows={spec.anatomy.map((part) => [part.part, <code key="selector">{part.selector}</code>, part.required ? 'Yes' : 'No', part.description])}
           />
-        </div>
-        {spec.inputs?.length ? (
-          <div className="mn-preview-stack">
-            <h4 className="mn-preview-label">Answer routes</h4>
-            <SpecList items={spec.inputs.map((input) => `${INPUT_LABEL[input]} (${input})`)} />
-          </div>
-        ) : null}
-        <div className="mn-preview-stack">
-          <h4 className="mn-preview-label">Accessibility</h4>
+        </SpecDisclosure>
+        <SpecDisclosure id={`${spec.id}-attributes`} label="Attributes" count={plural(spec.attributes.length, 'attribute')}>
+          <SpecTable
+            caption={`${spec.name} attributes (${spec.attributes.length})`}
+            wide
+            head={['Attribute', 'Type', 'Values', 'Default', 'Required', 'DOM', 'Notes']}
+            rows={spec.attributes.map((attribute) => [
+              <code key="name">{attribute.name}</code>,
+              attribute.type,
+              attribute.values?.length ? <code key="values">{attribute.values.join(' | ')}</code> : '—',
+              <code key="default">{formatDefault(attribute.default)}</code>,
+              attribute.required ? 'Yes' : 'No',
+              attribute.dom,
+              <div key="notes" className="mn-spec-cell">
+                <p>{attribute.description}</p>
+                {attribute.rules?.length ? <SpecList items={attribute.rules} /> : null}
+              </div>,
+            ])}
+          />
+        </SpecDisclosure>
+        <SpecDisclosure id={`${spec.id}-bindings`} label="Design bindings" count={plural(spec.design.length, 'token binding')}>
+          <SpecTable
+            caption={`${spec.name} token bindings (${spec.design.length})`}
+            wide
+            head={['Part', 'Property', 'Token', 'Value now', 'When']}
+            rows={spec.design.map((binding) => [
+              binding.part,
+              <code key="property">{binding.property}</code>,
+              <TokenCell key="token" token={binding.token} />,
+              <code key="value" className="mn-spec-value" data-live-token={binding.token} />,
+              binding.when ?? 'always',
+            ])}
+          />
+        </SpecDisclosure>
+        <SpecDisclosure id={`${spec.id}-states`} label="States" count={plural(spec.states.length, 'state')}>
+          <SpecTable
+            caption={`${spec.name} states (${spec.states.length})`}
+            head={['State', 'Trigger', 'Visual (with the non-colour cue)', 'ARIA']}
+            rows={spec.states.map((state) => [<code key="id">{state.id}</code>, state.trigger, state.visual, state.aria ?? '—'])}
+          />
+        </SpecDisclosure>
+        <SpecDisclosure id={`${spec.id}-a11y`} label="Accessibility" count={plural(spec.a11y.length, 'rule')}>
           <SpecList items={spec.a11y} />
-        </div>
-        <div className="mn-preview-stack">
-          <h4 className="mn-preview-label">Do</h4>
-          <SpecList items={spec.usage.do} />
-        </div>
-        <div className="mn-preview-stack">
-          <h4 className="mn-preview-label">Don&apos;t</h4>
-          <SpecList items={spec.usage.dont} />
-        </div>
-      </div>
+        </SpecDisclosure>
+        <SpecDisclosure id={`${spec.id}-usage`} label="Do and don’t" count={`${spec.usage.do.length} do · ${spec.usage.dont.length} don’t`}>
+          <div className="mn-spec-columns">
+            <div className="mn-preview-stack">
+              <h4 className="mn-preview-label">Do</h4>
+              <SpecList items={spec.usage.do} />
+            </div>
+            <div className="mn-preview-stack">
+              <h4 className="mn-preview-label">Don&apos;t</h4>
+              <SpecList items={spec.usage.dont} />
+            </div>
+          </div>
+        </SpecDisclosure>
+      </SpecDetails>
     </article>
   );
 }
@@ -183,15 +178,6 @@ export function SpecFamilySection({ family }: { family: SpecFamily }) {
         </>
       }
     >
-      <nav aria-label={`${family.label} components`}>
-        <ul className="mn-spec-index">
-          {family.components.map((spec) => (
-            <li key={spec.id}>
-              <a href={`#${spec.id}`}>{spec.name}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
       {family.components.map((spec) => (
         <SpecArticle key={spec.id} spec={spec} />
       ))}
@@ -199,9 +185,45 @@ export function SpecFamilySection({ family }: { family: SpecFamily }) {
   );
 }
 
+/** One line per component with its key facts; names link to the full spec. */
+export function SpecIndexSection() {
+  return (
+    <Section
+      id="index"
+      title="Index"
+      lead={`All ${ALL_SPECS.length} components, one line each. A name opens the full spec; its anatomy, attributes, design bindings, states, accessibility and usage are folded and open on demand or by link (#<id>-anatomy, -attributes, -bindings, -states, -a11y, -usage).`}
+    >
+      <SpecTable
+        caption={`All ${ALL_SPECS.length} components`}
+        wide
+        head={['Component', 'Family', 'Category', 'Element', 'Controllers', 'Size']}
+        rows={ALL_SPECS.map((spec) => {
+          const family = FAMILY_OF.get(spec.id);
+          return [
+            <a key="name" className="mn-link" href={`#${spec.id}`}>
+              {spec.name}
+            </a>,
+            family ? (
+              <a key="family" className="mn-link" href={`#${familyAnchor(family)}`}>
+                {family.label}
+              </a>
+            ) : (
+              '—'
+            ),
+            CATEGORY_LABEL[spec.category],
+            <code key="element">{spec.element}</code>,
+            spec.controllers.length ? <CodeList key="controllers" items={spec.controllers} href={(id) => withBase(`/design/behavior#${id}`)} /> : '—',
+            `${plural(spec.anatomy.length, 'part')} · ${plural(spec.attributes.length, 'attribute')} · ${plural(spec.design.length, 'binding')} · ${plural(spec.states.length, 'state')}`,
+          ];
+        })}
+      />
+    </Section>
+  );
+}
+
 export function ReadingSection() {
   return (
-    <Section id="reading" title="Reading a spec" lead="Every spec has the same blocks, in the same order.">
+    <Section id="reading" title="Reading a spec" lead="Every spec has the same blocks, in the same order. The summary, facts (with its states and answer routes) and knobs are always shown; the tables, accessibility notes and usage rules are folded below them.">
       <dl className="mn-spec-facts mn-preview-measure" data-stacked="true">
         <div>
           <dt>Anatomy</dt>

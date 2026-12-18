@@ -52,7 +52,7 @@ flowchart TB
 | Bottom nav | `.mn-bottom-nav` | no | The page foot for learners below `lg`; only the optional footer may follow it |
 | Footer | `.mn-footer` | no | Help, Privacy, Accessibility statement, Licences, and the Bravura licence line (G-09). Never on a Try screen, Review mistakes, the full-page permission prompt or in print |
 
-The layout classes `.mn-question`, `.mn-tile-grid`, `.mn-workspace`, `.mn-system-state` and `.mn-onboarding-steps` are defined in the blueprint files, not in `components/*.md`, so they have no component spec. Region `contents` name them; region `components` lists only spec ids.
+The layout classes `.mn-question`, `.mn-tile-grid`, `.mn-workspace`, `.mn-system-state`, `.mn-onboarding-steps` and `.mn-page-section` (parts `.mn-page-section__head`, `.mn-page-section__title`, `.mn-page-section__lead`, `.mn-page-section__list`, `.mn-page-section__consequences`; kinds `data-kind="form"`, `"facts"`, `"consequence"`) are defined in the blueprint files, not in `components/*.md`, so they have no component spec. Region `contents` name them; region `components` lists only spec ids.
 
 Markup skeleton (learner page; the Try screen swaps the app bar for the Try bar and drops the bottom nav):
 
@@ -77,7 +77,7 @@ Markup skeleton (learner page; the Try screen swaps the app bar for the Try bar 
 
 | Layout | Arrangement | Use when |
 |---|---|---|
-| `single-column` | Stacked sections centred inside `content-max`; prose at `measure`; shelves and `.mn-tile-grid` (1 column below `md`, 2 from `md`, 3 from `lg`; Junior at most 2) inside | One story top to bottom: home, Trainer start, Try result, Statistics, skill map, settings, student detail |
+| `single-column` | Stacked sections centred inside `content-max`; prose at `measure`; headed parts as `.mn-page-section` without a box, told apart by composition: a form or short facts at `measure` (`data-kind="form"` / `"facts"`), a list as ruled rows (`.mn-page-section__list`), a consequential section such as deleting data set apart by space and a rule with its consequences in words (`data-kind="consequence"`); shelves and `.mn-tile-grid` (1 column below `md`, 2 from `md`, 3 from `lg`; Junior at most 2) inside | One story top to bottom: home, Trainer start, Try result, Statistics, skill map, settings, student detail |
 | `collection` | Filter row (a bottom sheet below `md` for learners) above a list or table at content width; "Show earlier" or counts below | Many records of one kind: History, class roster, results table |
 | `try` | One column at `try-max` under the Try bar holding `.mn-question`: prompt → plate → answer → status; feedback replaces the answer below `md`, follows it from `md` | Every Try, every input route, placement, and Review mistakes |
 | `centred-panel` | One panel or card centred at `measure`; the primary action ends the panel | Sign-in, onboarding steps, the full-page permission prompt, system states |
@@ -106,7 +106,7 @@ A **variant** differs from its archetype in layout, regions, primary action, sta
 | `onboarding` Onboarding | learner, teacher | `centred-panel` | either | Next | Placement, Junior |
 | `permission` Permission prompt | learner | `centred-panel` | learner | Allow, then Continue | MIDI keyboard |
 | `system-state` System state | learner, teacher | `centred-panel` | either | The one recovery step | Offline-only page |
-| `account` Account and privacy (P-06) | learner, teacher | `single-column` | either | Save profile (per panel) | Junior |
+| `account` Account and privacy (P-06) | learner, teacher | `single-column` | either | Save profile (per section) | Junior |
 | `about` About, licences and accessibility (P-07) | learner, teacher | `single-column` | either | None: a reading page | — |
 | `print-report` Print report (P-08) | learner, teacher | `single-column` | either | Print | — |
 

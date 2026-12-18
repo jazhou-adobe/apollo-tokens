@@ -111,7 +111,7 @@ export function TryProgress({ current, total, elapsed, timedLeft }: { current: n
 export function Milestone({ emblem, title, fact, headingLevel = 'h3' }: { emblem: keyof typeof EMBLEMS; title: string; fact: string; headingLevel?: Heading }) {
   const H = headingLevel;
   return (
-    <section className="mn-milestone" role="status" aria-label={title}>
+    <Landmark as="section" className="mn-milestone" role="status" name={title}>
       <CropMarks />
       <span className="mn-milestone__emblem" aria-hidden="true">
         {EMBLEMS[emblem]}
@@ -121,7 +121,7 @@ export function Milestone({ emblem, title, fact, headingLevel = 'h3' }: { emblem
       <button type="button" className="mn-button mn-button--secondary mn-milestone__dismiss">
         Continue
       </button>
-    </section>
+    </Landmark>
   );
 }
 

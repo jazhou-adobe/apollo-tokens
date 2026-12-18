@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Icon } from '../../Icon';
+import { Playback } from '../../music/playback';
+import { ScorePages } from '../../music/score-pages';
 import { ScoreScroll } from '../../music/score-scroll';
 import { Staff, type StaffBar } from '../../music/staff';
 
@@ -103,6 +105,48 @@ export function PlayCursorDemo() {
   return (
     <div className="mn-motion-play-cursor">
       <ScoreScroll live tempo={72} label="Sight-reading line, motion demo" />
+    </div>
+  );
+}
+
+const PAGED: StaffBar[] = [
+  { notes: [{ pitch: 'G4' }, { pitch: 'B4' }, { pitch: 'D5' }, { pitch: 'B4' }] },
+  { notes: [{ pitch: 'C5', duration: 'half' }, { pitch: 'A4', duration: 'half' }], barline: 'double' },
+  { notes: [{ pitch: 'D5' }, { pitch: 'C5' }, { pitch: 'B4' }, { pitch: 'A4' }] },
+  { notes: [{ pitch: 'B4', duration: 'half' }, { pitch: 'G4', duration: 'half' }], barline: 'double' },
+  { notes: [{ pitch: 'G4' }, { pitch: 'A4' }, { pitch: 'B4' }, { pitch: 'C5' }] },
+  { notes: [{ pitch: 'D5', duration: 'half' }, { pitch: 'G4', duration: 'half' }], barline: 'final' },
+];
+
+/** page-turn: the real paged score; each turn slides the new page in from the side it was turned towards. */
+export function PageTurnDemo() {
+  return (
+    <div className="mn-motion-page-turn">
+      <ScorePages label="Scan drill, motion demo" keySignature={1} time={[4, 4]} phrase={2} barsPerPage={2} bars={PAGED} />
+    </div>
+  );
+}
+
+const SOUNDING: StaffBar[] = [
+  { notes: [{ pitch: 'D4' }, { pitch: 'F#4' }, { pitch: 'A4' }, { pitch: 'F#4' }] },
+  { notes: [{ pitch: 'G4' }, { pitch: 'B4' }, { pitch: 'A4', duration: 'half' }] },
+  { notes: [{ pitch: 'F#4' }, { pitch: 'E4' }, { pitch: 'D4', duration: 'half' }], barline: 'final' },
+];
+
+/** playback-bar: the real Question playback; while it sounds, the bar cursor moves with the sound from bar to bar. */
+export function PlaybackBarDemo() {
+  const [round, setRound] = useState(0);
+  return (
+    <div className="mn-preview-stack">
+      <div className="mn-motion-playback-bar">
+        <Playback key={round} label="Play the passage" content="plate" bars={SOUNDING} keySignature={2} time={[4, 4]} tempo={96} replays={2} description="Three bars in D major, 4/4." />
+      </div>
+      <div className="mn-mdemo-toolbar">
+        <button type="button" className="mn-button mn-button--ghost" onClick={() => setRound(round + 1)}>
+          <Icon name="undo" className="mn-button__icon" />
+          <span>New Question (replays reset)</span>
+        </button>
+      </div>
     </div>
   );
 }

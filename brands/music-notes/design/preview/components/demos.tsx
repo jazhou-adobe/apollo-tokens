@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Icon } from './Icon';
+import { useLandmarkName } from './landmark-scope';
 import { MidiStatus } from './music/audio';
 import { Piano } from './music/piano';
 import { Staff } from './music/staff';
@@ -592,6 +593,7 @@ export function SheetDemo({ side }: { side: keyof typeof SHEETS }) {
   const { ref, triggerRef, open, close } = useDialog();
   const titleId = useId();
   const sheet = SHEETS[side];
+  const navName = useLandmarkName('Teacher');
   return (
     <>
       <button ref={triggerRef} type="button" className="mn-button mn-button--secondary" onClick={open}>
@@ -608,7 +610,7 @@ export function SheetDemo({ side }: { side: keyof typeof SHEETS }) {
         </div>
         <div className="mn-dialog__body">
           {side === 'start' ? (
-            <nav className="mn-side-nav" aria-label="Teacher">
+            <nav className="mn-side-nav" aria-label={navName}>
               {['Classes', 'Students', 'Assignments', 'Results'].map((item, index) => (
                 <a key={item} className="mn-side-nav__item" href="#cc-overlays" aria-current={index === 2 ? 'page' : undefined} onClick={close}>
                   {item}
@@ -793,7 +795,7 @@ export function dateInWords(value: string): string | null {
 }
 
 /** One date: a native date input with the date in words under it ("Due Fri 12 Mar"). */
-export function DateField({ id, label, hint, defaultValue, error, prefix }: { id: string; label: string; hint?: string; defaultValue: string; error?: string; prefix?: string }) {
+export function DateField({ id, label, hint, defaultValue, error, prefix, onChange }: { id: string; label: string; hint?: string; defaultValue: string; error?: string; prefix?: string; onChange?: (value: string) => void }) {
   const [value, setValue] = useState(defaultValue);
   const words = dateInWords(value);
   const describedBy = [hint ? `${id}-hint` : '', `${id}-words`, error ? `${id}-error` : ''].filter(Boolean).join(' ');
@@ -807,7 +809,18 @@ export function DateField({ id, label, hint, defaultValue, error, prefix }: { id
           {hint}
         </p>
       ) : null}
-      <input id={id} type="date" className="mn-input mn-date-field__input" value={value} aria-invalid={error ? 'true' : undefined} aria-describedby={describedBy} onChange={(event) => setValue(event.target.value)} />
+      <input
+        id={id}
+        type="date"
+        className="mn-input mn-date-field__input"
+        value={value}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        onChange={(event) => {
+          setValue(event.target.value);
+          onChange?.(event.target.value);
+        }}
+      />
       <p id={`${id}-words`} className="mn-date-field__words">
         <Icon name="calendar" />
         {words ? `${prefix ? `${prefix} ` : ''}${words}` : 'No date chosen yet'}
@@ -1256,9 +1269,10 @@ export function SelectableTable({ caption, columns, rows, actions = ['Assign…'
   }, [some]);
   const toggle = (rowId: string) => setSelected(selected.includes(rowId) ? selected.filter((item) => item !== rowId) : [...selected, rowId]);
   const names = rows.filter((row) => selected.includes(row.id)).map((row) => row.name);
+  const regionName = useLandmarkName(caption);
   return (
     <div className="mn-preview-stack">
-      <div className="mn-table__scroll" role="region" aria-label={caption} tabIndex={0}>
+      <div className="mn-table__scroll" role="region" aria-label={regionName} tabIndex={0}>
         <table className="mn-table">
           <caption>{caption}</caption>
           <thead>
@@ -1318,7 +1332,7 @@ export function SelectableTable({ caption, columns, rows, actions = ['Assign…'
 }
 
 /** Page-wide notice: stays until the person dismisses it; never timed, never shown during a Try. */
-export function Banner({ tone = 'info', title, children, action, live = false }: { tone?: 'info' | 'warning' | 'destructive'; title: string; children?: ReactNode; action?: ReactNode; live?: boolean }) {
+export function Banner({ tone = 'info', title, children, action, live = false, className }: { tone?: 'info' | 'warning' | 'destructive'; title: string; children?: ReactNode; action?: ReactNode; live?: boolean; className?: string }) {
   const [shown, setShown] = useState(true);
   const againRef = useRef<HTMLButtonElement>(null);
   if (!shown) {
@@ -1335,7 +1349,7 @@ export function Banner({ tone = 'info', title, children, action, live = false }:
     );
   }
   return (
-    <div className="mn-banner" data-tone={tone === 'info' ? undefined : tone} role={live ? 'status' : undefined}>
+    <div className={className ? `mn-banner ${className}` : 'mn-banner'} data-tone={tone === 'info' ? undefined : tone} role={live ? 'status' : undefined}>
       <span className="mn-banner__mark">
         <Icon name={tone === 'info' ? 'info' : tone === 'warning' ? 'warning' : 'close'} />
       </span>

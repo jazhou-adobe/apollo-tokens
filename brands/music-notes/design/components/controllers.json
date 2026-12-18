@@ -11094,6 +11094,12 @@
           "ui": "The note, the form, the entries and \"Logged this week: 95 minutes. Not counted in practice minutes.\""
         },
         {
+          "id": "editing",
+          "description": "An entry is loaded in the form.",
+          "ui": "The form says \"Editing the entry for Fri 16 Oct. Save it, or Cancel to leave it as it was.\"; the button reads \"Save entry\" beside Cancel; the entry in the list carries an \"Editing\" badge and its Edit button is pressed.",
+          "aria": "The form is named \"Edit practice entry\"; aria-pressed=\"true\" on the entry's Edit button."
+        },
+        {
           "id": "invalid",
           "description": "The form has an error.",
           "ui": "Field errors naming the fix beside minutes or what was practised; nothing saved.",
@@ -11178,6 +11184,11 @@
           "id": "retry",
           "trigger": "Try again in the alert",
           "description": "Load or save again."
+        },
+        {
+          "id": "cancel-edit",
+          "trigger": "Cancel beside \"Save entry\", or Escape in the form",
+          "description": "Leave the entry as it was and put back what the form held before Edit."
         }
       ],
       "transitions": [
@@ -11218,9 +11229,9 @@
           "event": "save-ok",
           "to": "saved",
           "effects": [
-            "Insert the entry first",
+            "Insert the entry in date order, newest first",
             "Update the logged total",
-            "Clear the form except the date",
+            "Clear what was practised and the note; keep the date and minutes",
             "Practice minutes and the practice week are not changed"
           ],
           "announce": "status: \"Added to your log.\"",
@@ -11439,10 +11450,11 @@
         {
           "from": "ready",
           "event": "edit",
-          "to": "ready",
+          "to": "editing",
           "effects": [
-            "Fill the form with the entry",
-            "The button reads \"Save entry\""
+            "Fill the form with the entry (date, minutes, what, note)",
+            "Keep what the form held before, for Cancel",
+            "The button reads \"Save entry\"; Cancel appears"
           ],
           "announce": "none",
           "focus": "The minutes field"
@@ -11450,10 +11462,11 @@
         {
           "from": "saved",
           "event": "edit",
-          "to": "ready",
+          "to": "editing",
           "effects": [
-            "Fill the form with the entry",
-            "The button reads \"Save entry\""
+            "Fill the form with the entry (date, minutes, what, note)",
+            "Keep what the form held before, for Cancel",
+            "The button reads \"Save entry\"; Cancel appears"
           ],
           "announce": "none",
           "focus": "The minutes field"
@@ -11461,10 +11474,11 @@
         {
           "from": "saved-offline",
           "event": "edit",
-          "to": "ready",
+          "to": "editing",
           "effects": [
-            "Fill the form with the entry",
-            "The button reads \"Save entry\""
+            "Fill the form with the entry (date, minutes, what, note)",
+            "Keep what the form held before, for Cancel",
+            "The button reads \"Save entry\"; Cancel appears"
           ],
           "announce": "none",
           "focus": "The minutes field"
@@ -11472,10 +11486,11 @@
         {
           "from": "deleted",
           "event": "edit",
-          "to": "ready",
+          "to": "editing",
           "effects": [
-            "Fill the form with the entry",
-            "The button reads \"Save entry\""
+            "Fill the form with the entry (date, minutes, what, note)",
+            "Keep what the form held before, for Cancel",
+            "The button reads \"Save entry\"; Cancel appears"
           ],
           "announce": "none",
           "focus": "The minutes field"
@@ -11560,11 +11575,98 @@
           "guard": "An edited entry",
           "to": "saved",
           "effects": [
-            "Replace the edited entry in place; update the logged total; the button reads \"Add to log\" again",
+            "Replace the edited entry in place (re-sorted by date if its date changed); update the logged total; the button reads \"Add to log\" again",
+            "Clear what was practised and the note",
             "Practice minutes and the practice week are not changed"
           ],
           "announce": "status: \"Entry updated.\"",
           "focus": "Stays in the form"
+        },
+        {
+          "from": "editing",
+          "event": "edit",
+          "to": "editing",
+          "effects": [
+            "Fill the form with the entry (date, minutes, what, note)",
+            "Keep what the form held before, for Cancel",
+            "The button reads \"Save entry\"; Cancel appears",
+            "Switching entries keeps the first draft for Cancel"
+          ],
+          "announce": "none",
+          "focus": "The minutes field"
+        },
+        {
+          "from": "invalid",
+          "event": "edit",
+          "to": "editing",
+          "effects": [
+            "Fill the form with the entry (date, minutes, what, note)",
+            "Keep what the form held before, for Cancel",
+            "The button reads \"Save entry\"; Cancel appears",
+            "Switching entries keeps the first draft for Cancel"
+          ],
+          "announce": "none",
+          "focus": "The minutes field"
+        },
+        {
+          "from": "editing",
+          "event": "submit",
+          "guard": "Minutes not 1–300 or nothing in \"What you practised\"",
+          "to": "invalid",
+          "effects": [
+            "aria-invalid on each failing field",
+            "Show each field's message"
+          ],
+          "announce": "none",
+          "focus": "The first invalid field"
+        },
+        {
+          "from": "editing",
+          "event": "submit",
+          "guard": "Valid",
+          "to": "adding",
+          "effects": [
+            "aria-busy on the form",
+            "Spinner in the button"
+          ],
+          "announce": "none",
+          "focus": "Does not move"
+        },
+        {
+          "from": "editing",
+          "event": "cancel-edit",
+          "to": "ready",
+          "effects": [
+            "Put back the form's earlier values",
+            "The button reads \"Add to log\" again"
+          ],
+          "announce": "none",
+          "focus": "The entry's Edit button"
+        },
+        {
+          "from": "invalid",
+          "event": "cancel-edit",
+          "guard": "Editing an entry",
+          "to": "ready",
+          "effects": [
+            "Put back the form's earlier values",
+            "The button reads \"Add to log\" again"
+          ],
+          "announce": "none",
+          "focus": "The entry's Edit button"
+        },
+        {
+          "from": "editing",
+          "event": "delete",
+          "to": "deleted",
+          "effects": [
+            "Remove the entry",
+            "Update the logged total",
+            "Show Undo",
+            "If it was the entry being edited, put back the form's earlier values"
+          ],
+          "announce": "status: \"Entry deleted.\"",
+          "focus": "The next entry's Delete button, or the form when the list is empty"
         }
       ],
       "validation": [
@@ -11593,6 +11695,10 @@
         {
           "key": "ArrowLeft / ArrowRight",
           "action": "Junior: move between the minutes chips."
+        },
+        {
+          "key": "Escape",
+          "action": "While editing an entry, cancel the edit."
         }
       ],
       "invariants": [

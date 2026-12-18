@@ -191,7 +191,7 @@
     {
       "id": "single-column",
       "name": "Single column",
-      "description": "One column of stacked sections centred inside content-max; prose keeps to the reading measure. Shelves (.mn-shelf) and tile grids (.mn-tile-grid: one column below md, two from md, three from lg; Junior never more than two) live inside it.",
+      "description": "One column of stacked sections centred inside content-max; prose keeps to the reading measure. Headed parts are .mn-page-section without a box, told apart by composition: a form or short list of facts at the reading measure (data-kind=\"form\" / \"facts\"), a list as ruled rows (.mn-page-section__list), and a consequential section such as deleting data set apart by space and a rule, its consequences in words before each button (data-kind=\"consequence\"). Shelves (.mn-shelf) and tile grids (.mn-tile-grid: one column below md, two from md, three from lg; Junior never more than two) live inside it.",
       "useWhen": "A learner page tells one story top to bottom: home, Trainer start, Try result, Statistics, skill map, settings; and a teacher detail page with tabs."
     },
     {
@@ -3031,10 +3031,9 @@
         },
         {
           "region": "main",
-          "contents": "Lead: one sentence (\"You've done 2 of 3 Tries. Your best is B; the pass mark is at least B.\") and the primary \"Start Try 3\"; a \"What to do\" panel: due date in words with \"You can still practise after that\", Tries done as a progress bar, pass mark as a grade, allowed answer routes, whether timing counts; \"Your Tries\" shelf of attempt rows; the teacher's comment (attempt-comment, read-only) when there is one.",
+          "contents": "Lead: one sentence (\"You've done 2 of 3 Tries. Your best is B; the pass mark is at least B.\") and the primary \"Start Try 3\"; \"What to do\", a page section (.mn-page-section data-kind=\"facts\", at the reading measure, no panel): due date in words with \"You can still practise after that\", Tries done as a progress bar, pass mark as a grade, allowed answer routes, whether timing counts; \"Your Tries\" shelf of attempt rows (the one grouped surface); the teacher's comment (attempt-comment, read-only) when there is one.",
           "components": [
             "button",
-            "panel",
             "progress",
             "shelf",
             "attempt-row",
@@ -3088,7 +3087,7 @@
           "useWhen": "A younger learner.",
           "knob": "junior",
           "changes": [
-            "The lead and Start only, with the due day and Tries left in one sentence; the panel and list collapse behind \"More about this\"."
+            "The lead and Start only, with the due day and Tries left in one sentence; What to do and Your Tries collapse behind \"More about this\"."
           ]
         }
       ]
@@ -3139,9 +3138,8 @@
         },
         {
           "region": "main",
-          "contents": "Panels with deep-link ids: Profile (#profile: name, email, password link; Save, the error summary on an invalid save); Learners on this account (#learners: list rows with avatar, name and a Junior badge; Add a learner; Rename, Remove learner…); Your data (#data: what is kept and what is not, \"Nothing the microphone hears is recorded or uploaded. There are no analytics or advertising cookies, so there is no cookie banner.\"; Download my data; Delete my History… and Delete account… as destructive buttons that open an alertdialog naming what goes).",
+          "contents": "Page sections (.mn-page-section, no enclosing panels) with deep-link ids: Profile (#profile, data-kind=\"form\" at the reading measure: name, email, password link; Save, the error summary on an invalid save); Learners on this account (#learners: a ruled list of list rows with avatar, name and a Junior badge; Add a learner in the section head; Rename, Remove learner…); Your data (#data: what is kept and what is not, \"Nothing the microphone hears is recorded or uploaded. There are no analytics or advertising cookies, so there is no cookie banner.\"; Download my data); Delete your data (#delete, data-kind=\"consequence\": set apart by space and a rule; \"Deleting can't be undone. Download your data first if you want a copy.\"; each action's consequence in words before its destructive button, Delete my History… and Delete account…, each opening an alertdialog naming what goes).",
           "components": [
-            "panel",
             "field",
             "input",
             "error-summary",
@@ -3170,7 +3168,7 @@
           ]
         }
       ],
-      "primaryAction": "Save profile (per panel); none page-wide",
+      "primaryAction": "Save profile (per section); none page-wide",
       "states": [
         "loading",
         "saving",
@@ -3206,7 +3204,7 @@
           "knob": "junior",
           "changes": [
             "Profile shows the name only; Learners is hidden.",
-            "Delete History… opens only through the grown-up check (coverage G-24)."
+            "Delete your data holds only \"Delete Sam's History…\", with its consequence line, and opens only through the grown-up check (coverage G-24)."
           ],
           "controllers": [
             "navigation",

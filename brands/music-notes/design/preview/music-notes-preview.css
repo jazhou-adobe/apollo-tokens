@@ -971,3 +971,16 @@
   display: grid;
   gap: var(--mn-space-10);
 }
+
+/* Print (foundations/print.md): the preview's own chrome never prints; the reference content runs the full page width. */
+@media print {
+  .mn-preview-sidebar {
+    display: none;
+  }
+  .mn-preview-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mn-preview-main {
+    padding-inline: 0;
+  }
+}

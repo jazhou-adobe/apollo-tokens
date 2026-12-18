@@ -84,6 +84,7 @@ Names the series of a chart: each `.mn-legend__key` shows the series' marker sha
 
 - A `<details>`/`<summary>` or a button with `aria-expanded` and `aria-controls`; the summary has a chevron icon and words that say what opens.
 - Tokens: `foreground` text, `border` rule, focus `ring`.
+- Print: always printed open, the summary words heading the content, no chevron ([print.md](../foundations/print.md)).
 
 ## Avatar — `.mn-avatar`
 

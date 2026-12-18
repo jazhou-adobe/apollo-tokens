@@ -47,20 +47,22 @@ const SHORTCUT_KEYS: Record<string, string> = { '1': 'semitone', '2': 'tone', '3
 const TOTAL = 10;
 const MIDI_DEVICE = 'P-45 (example device)';
 const EARLIER = { asked: 2, right: 2, parts: [{ name: 'minor 2nd', right: true }, { name: 'major 2nd', right: true }, { name: 'major 2nd', right: true }, { name: 'minor 3rd', right: true }] };
-const STOPPED_RULE = 'A is 9 or 10 right, B is 7 or 8, C is 5 or 6 and D is 4 or fewer. A stopped Try gets a grade only when at least half its Questions were answered.';
+const GRADE_RULE = 'A is 9 or 10 right, B is 7 or 8, C is 5 or 6 and D is 4 or fewer. A stopped Try gets a grade only when at least half its Questions were answered.';
 
 function gradeFor(right: number): GradeLetter {
   return right >= 9 ? 'A' : right >= 7 ? 'B' : right >= 5 ? 'C' : 'D';
 }
 
 type Answered = { right: boolean; parts: { name: string; right: boolean }[] };
+// try-question's two ends (components/controllers.json): the last Question's Next finishes the Try; "Stop for now" stops it.
+type Outcome = 'finished' | 'stopped';
 
 export function TrySpecimen() {
   const stand = useKnob() === 'stand';
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
   const [history, setHistory] = useState<Answered[]>([]);
-  const [stopped, setStopped] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
   const questionRef = useRef<HTMLDivElement>(null);
   const gradeRef = useRef<HTMLHeadingElement>(null);
   const question = QUESTIONS[index % QUESTIONS.length];
@@ -78,35 +80,41 @@ export function TrySpecimen() {
     return [...history, { right: right === question.parts.length, parts: question.parts.map((part, at) => ({ name: part.name, right: answers[at] === part.answer })) }];
   }
 
+  // feedback → presenting while Questions remain; on the last Question, feedback → finished (never back to the start).
+  // Each step writes absolute values from this render, so a repeated Return or pedal press records the answer once.
   function next() {
+    if (!done || outcome) return;
     setHistory(record());
-    setIndex((current) => (current + 1) % (TOTAL - EARLIER.asked));
     setAnswers([]);
+    if (number === TOTAL) setOutcome('finished');
+    else setIndex(index + 1);
   }
 
   // "Stop for now": the stopped Try, saved as it stands. No confirmation; the Attempt is kept in History.
   function stop() {
+    if (outcome) return;
     setHistory(record());
-    setStopped(true);
+    setOutcome('stopped');
   }
 
   function restart() {
     setHistory([]);
     setIndex(0);
     setAnswers([]);
-    setStopped(false);
+    setOutcome(null);
   }
 
+  // Either end hands focus to the result heading (try-result).
   useEffect(() => {
-    if (stopped) gradeRef.current?.focus();
-  }, [stopped]);
+    if (outcome) gradeRef.current?.focus();
+  }, [outcome]);
 
   // Moving on (next Question or Try again) hands focus to the Question, so Return, Space and the pedal keep working.
   const moved = useRef(false);
   useEffect(() => {
-    if (moved.current && !stopped) questionRef.current?.focus();
+    if (moved.current && !outcome) questionRef.current?.focus();
     moved.current = true;
-  }, [index, stopped]);
+  }, [index, outcome]);
 
   const isControl = (target: EventTarget) => target instanceof HTMLElement && target.closest('a, button, input, select, textarea, summary') !== null;
 
@@ -126,7 +134,7 @@ export function TrySpecimen() {
     }
   }
 
-  // The stopped result: Return or the pedal is "Try again" while the result owns focus.
+  // The Try result: Return or the pedal is "Try again" while the result owns focus.
   function onResultKey(event: ReactKeyboardEvent<HTMLElement>) {
     if ((event.key === 'Enter' || event.key === ' ') && !isControl(event.target)) {
       event.preventDefault();
@@ -134,7 +142,8 @@ export function TrySpecimen() {
     }
   }
 
-  if (stopped) {
+  if (outcome) {
+    const finished = outcome === 'finished';
     const asked = EARLIER.asked + history.length;
     const rightSoFar = EARLIER.right + history.filter((item) => item.right).length;
     const names = new Map<string, { right: number; asked: number }>();
@@ -147,15 +156,15 @@ export function TrySpecimen() {
         <div className="mn-page" id="specimen-question" ref={questionRef} tabIndex={-1} onKeyDown={onResultKey}>
           <div className="mn-page__main">
             <TryResult
-              state="stopped"
+              state={outcome}
               title="Intervals · Level 2"
-              grade={asked * 2 >= TOTAL ? gradeFor(rightSoFar) : undefined}
+              grade={finished || asked * 2 >= TOTAL ? gradeFor(rightSoFar) : undefined}
               right={rightSoFar}
               of={TOTAL}
               answered={asked}
-              time="1:05"
+              time={finished ? '3:20' : '1:05'}
               best="Your best at Level 2: A"
-              rule={STOPPED_RULE}
+              rule={GRADE_RULE}
               breakdown={[...names].map(([name, row]) => ({ name, ...row }))}
               breakdownOpen={false}
               headingLevel="h2"

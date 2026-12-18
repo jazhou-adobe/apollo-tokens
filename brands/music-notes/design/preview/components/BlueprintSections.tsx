@@ -884,7 +884,8 @@ function AssignmentDetailPage({ device, scope }: { device: Device; scope: string
             </Button>
           }
         />
-        <Panel title="What to do">
+        <section className="mn-page-section" data-kind="facts">
+          <h5 className="mn-page-section__title">What to do</h5>
           <ul className="mn-preview-stack" data-gap="tight">
             <li className="mn-preview-row" data-align="center">
               <Icon name="calendar" /> Due Fri 21 Nov. You can still practise after that.
@@ -902,7 +903,7 @@ function AssignmentDetailPage({ device, scope }: { device: Device; scope: string
               <Icon name="clock" /> Timing doesn&rsquo;t count toward the grade.
             </li>
           </ul>
-        </Panel>
+        </section>
         <Shelf title="Your Tries">
           <AttemptList attempts={ATTEMPTS.slice(0, 2)} />
         </Shelf>
@@ -1057,32 +1058,34 @@ function ClassesPage({ device, scope }: { device: Device; scope: string }) {
             </tbody>
           </table>
         </Landmark>
-        <Panel title={invalid ? 'New class' : 'Edit class: Class 4B'} description="Shown in a sheet: from the side from md, from the bottom below.">
-          <form className="mn-preview-stack" noValidate>
-            {invalid ? <ErrorSummary focusOnMount={false} errors={[{ fieldId: `${scope}-class-name`, message: 'Enter a class name.' }]} /> : null}
-            <Field id={`${scope}-class-name`} label="Class name" error={invalid ? 'Enter a class name.' : undefined}>
-              <input id={`${scope}-class-name`} className="mn-input" defaultValue={invalid ? '' : 'Class 4B'} aria-invalid={invalid ? 'true' : undefined} aria-describedby={invalid ? `${scope}-class-name-error` : undefined} />
-            </Field>
-            <ChipToggleGroup label="Intervals: Levels students can choose" options={['Level 1', 'Level 2', 'Level 3', 'Level 4']} defaultValues={['Level 1', 'Level 2', 'Level 3']} />
-            <ChipToggleGroup label="Key and time signatures: Levels" options={['Level 1', 'Level 2', 'Level 3']} defaultValues={['Level 1']} />
-            <fieldset className="mn-preview-stack" data-gap="tight">
-              <legend className="mn-field__label">Allowed answer routes</legend>
-              {['Buttons', 'Computer keyboard', 'On-screen piano', 'MIDI keyboard', 'Microphone'].map((route, index) => (
-                <label key={route} className="mn-checkbox">
-                  <input type="checkbox" defaultChecked={index < 4} disabled={index === 0} aria-describedby={index === 0 ? `${scope}-buttons-note` : undefined} />
-                  <span>{route}</span>
-                </label>
-              ))}
-              <p id={`${scope}-buttons-note`} className="mn-field__hint">
-                Buttons are always allowed.
-              </p>
-            </fieldset>
-            <div className="mn-preview-row" data-wrap="true">
-              <Button type="submit">Save class</Button>
-              <Button variant="ghost">Cancel</Button>
-            </div>
-          </form>
-        </Panel>
+        <div className="mn-page-section" data-kind="form">
+          <Panel title={invalid ? 'New class' : 'Edit class: Class 4B'} description="Shown in a sheet: from the side from md, from the bottom below.">
+            <form className="mn-preview-stack" noValidate>
+              {invalid ? <ErrorSummary focusOnMount={false} errors={[{ fieldId: `${scope}-class-name`, message: 'Enter a class name.' }]} /> : null}
+              <Field id={`${scope}-class-name`} label="Class name" error={invalid ? 'Enter a class name.' : undefined}>
+                <input id={`${scope}-class-name`} className="mn-input" defaultValue={invalid ? '' : 'Class 4B'} aria-invalid={invalid ? 'true' : undefined} aria-describedby={invalid ? `${scope}-class-name-error` : undefined} />
+              </Field>
+              <ChipToggleGroup label="Intervals: Levels students can choose" options={['Level 1', 'Level 2', 'Level 3', 'Level 4']} defaultValues={['Level 1', 'Level 2', 'Level 3']} />
+              <ChipToggleGroup label="Key and time signatures: Levels" options={['Level 1', 'Level 2', 'Level 3']} defaultValues={['Level 1']} />
+              <fieldset className="mn-preview-stack" data-gap="tight">
+                <legend className="mn-field__label">Allowed answer routes</legend>
+                {['Buttons', 'Computer keyboard', 'On-screen piano', 'MIDI keyboard', 'Microphone'].map((route, index) => (
+                  <label key={route} className="mn-checkbox">
+                    <input type="checkbox" defaultChecked={index < 4} disabled={index === 0} aria-describedby={index === 0 ? `${scope}-buttons-note` : undefined} />
+                    <span>{route}</span>
+                  </label>
+                ))}
+                <p id={`${scope}-buttons-note`} className="mn-field__hint">
+                  Buttons are always allowed.
+                </p>
+              </fieldset>
+              <div className="mn-preview-row" data-wrap="true">
+                <Button type="submit">Save class</Button>
+                <Button variant="ghost">Cancel</Button>
+              </div>
+            </form>
+          </Panel>
+        </div>
       </Page>
     </TeacherChrome>
   );
@@ -1471,7 +1474,8 @@ function AccountPage({ device, scope }: { device: Device; scope: string }) {
             { label: 'Account and privacy', href: '#bp-account' },
           ]}
         />
-        <Panel title="Profile">
+        <section id={`${scope}-profile`} className="mn-page-section" data-kind="form">
+          <h5 className="mn-page-section__title">Profile</h5>
           <form className="mn-preview-stack">
             <Field id={`${scope}-name`} label="Name">
               <input id={`${scope}-name`} className="mn-input" autoComplete="name" defaultValue={junior ? 'Sam' : 'Alex Rivera'} />
@@ -1487,10 +1491,16 @@ function AccountPage({ device, scope }: { device: Device; scope: string }) {
               </Button>
             </div>
           </form>
-        </Panel>
+        </section>
         {junior ? null : (
-          <Panel title="Learners on this account" toolbar={<Button variant="secondary" size="sm" icon="plus">Add a learner</Button>}>
-            <ul className="mn-preview-stack" data-gap="tight">
+          <section id={`${scope}-learners`} className="mn-page-section">
+            <div className="mn-page-section__head">
+              <h5 className="mn-page-section__title">Learners on this account</h5>
+              <Button variant="secondary" size="sm" icon="plus">
+                Add a learner
+              </Button>
+            </div>
+            <ul className="mn-page-section__list">
               <ListRow lead={<Avatar initials="AR" hue={2} />} title="Alex Rivera" meta="Adult learner · you" />
               <ListRow
                 lead={<Avatar initials="SP" hue={4} />}
@@ -1503,30 +1513,46 @@ function AccountPage({ device, scope }: { device: Device; scope: string }) {
                 }
               />
             </ul>
-          </Panel>
+          </section>
         )}
-        <Panel title="Your data" description="What Music Notes keeps, and how to take it or remove it.">
-          <div className="mn-preview-stack">
-            <p className="mn-preview-measure">
-              Music Notes keeps your Attempts, your practice log and your settings. Nothing the microphone hears is recorded or uploaded. There are no analytics or advertising cookies, so there is no cookie banner.
-            </p>
-            <div className="mn-preview-row" data-wrap="true">
-              <Button variant="secondary" icon="arrow-right">
-                Download my data
-              </Button>
-              {junior ? <GrownUpGate purpose="delete" triggerLabel="Delete Sam's History…" /> : (
-                <>
+        <section id={`${scope}-data`} className="mn-page-section">
+          <h5 className="mn-page-section__title">Your data</h5>
+          <p className="mn-page-section__lead">
+            Music Notes keeps your Attempts, your practice log and your settings. Nothing the microphone hears is recorded or uploaded. There are no analytics or advertising cookies, so there is no cookie banner.
+          </p>
+          <div>
+            <Button variant="secondary" icon="arrow-right">
+              Download my data
+            </Button>
+          </div>
+        </section>
+        <section id={`${scope}-delete`} className="mn-page-section" data-kind="consequence">
+          <h5 className="mn-page-section__title">Delete your data</h5>
+          <p className="mn-page-section__lead">Deleting can&rsquo;t be undone. Download your data first if you want a copy.</p>
+          <ul className="mn-page-section__consequences">
+            {junior ? (
+              <li>
+                <p>Removes every Attempt, grade and practice-log entry of Sam&rsquo;s. Sam&rsquo;s name and settings stay. A grown-up confirms first.</p>
+                <GrownUpGate purpose="delete" triggerLabel="Delete Sam's History…" />
+              </li>
+            ) : (
+              <>
+                <li>
+                  <p>Removes every Attempt, grade and practice-log entry. Your profile, learners and settings stay.</p>
                   <Button variant="destructive" icon="trash">
                     Delete my History…
                   </Button>
+                </li>
+                <li>
+                  <p>Removes the account, every learner on it and all their History, then signs you out.</p>
                   <Button variant="destructive" icon="trash">
                     Delete account…
                   </Button>
-                </>
-              )}
-            </div>
-          </div>
-        </Panel>
+                </li>
+              </>
+            )}
+          </ul>
+        </section>
       </Page>
     </LearnerChrome>
   );

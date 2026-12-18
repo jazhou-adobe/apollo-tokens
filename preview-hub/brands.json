@@ -20,7 +20,7 @@
   {
     "slug": "music-notes",
     "label": "Music Notes",
-    "summary": "Music theory and sight-reading trainers for instrument learners. Engraver's Proof core (light, dark) and the Pop-up Score world, previewed; design system not built yet.",
+    "summary": "Music theory and sight-reading trainers for instrument learners. Engraver's Proof core (light, dark), Junior and Stand knobs, and the Pop-up Score world; specs, controllers, motion and page structures.",
     "dir": "brands/music-notes/design",
     "port": 3400,
     "tokenPrefix": "mn",

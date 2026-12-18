@@ -1594,6 +1594,11 @@
           "trigger": "Summary activated",
           "visual": "Chevron rotates; content shows.",
           "aria": "open / aria-expanded=\"true\""
+        },
+        {
+          "id": "print",
+          "trigger": "@media print",
+          "visual": "Prints open whatever its screen state: the content under the summary words, no chevron (foundations/print.md)."
         }
       ],
       "knobs": {

@@ -88,7 +88,23 @@ const QUESTIONS = [
   { step: 5, answer: 'C', label: 'Treble staff: one note in the third space.' },
 ];
 
+// A Try page moves focus to its Question (or its result heading) as it opens. On this long reference page that would
+// pull the reader away from a deep link, so the hook mounts when the reader starts it, the way a Try page opens.
 export function TryQuestionDemo() {
+  const [run, setRun] = useState(0);
+  return (
+    <div className="mn-preview-stack">
+      <div>
+        <button type="button" className="mn-button mn-button--secondary" onClick={() => setRun(run + 1)}>
+          {run ? 'Start a new Try' : 'Start a Try'}
+        </button>
+      </div>
+      {run ? <TryQuestionHarness key={run} /> : <p className="mn-preview-caption">Not started: starting opens the first Question and moves focus to it.</p>}
+    </div>
+  );
+}
+
+function TryQuestionHarness() {
   const [ended, setEnded] = useState<string | null>(null);
   const try_ = useTryQuestion({
     total: QUESTIONS.length,
@@ -450,10 +466,16 @@ export function TryResultDemo() {
   return (
     <div className="mn-preview-stack">
       <ReplyPicker name="try-result-reply" value={reply} onChange={setReply} options={['succeeds', 'fails', 'offline', 'times out']} />
-      <button type="button" className="mn-button mn-button--secondary" onClick={() => setRun(run + 1)}>
-        Finish a Try again
-      </button>
-      <TryResultHarness key={run} reply={reply} />
+      <div>
+        <button type="button" className="mn-button mn-button--secondary" onClick={() => setRun(run + 1)}>
+          {run ? 'Finish a Try again' : 'Finish a Try'}
+        </button>
+      </div>
+      {run ? (
+        <TryResultHarness key={run} reply={reply} />
+      ) : (
+        <p className="mn-preview-caption">Not started: finishing a Try shows its result, moves focus to the result heading and saves the Attempt.</p>
+      )}
     </div>
   );
 }

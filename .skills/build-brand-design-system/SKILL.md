@@ -44,7 +44,7 @@ flowchart LR
   F --> G[7 Interaction and motion]
   G --> H[8 Harden and close loose ends]
   H --> I[9 Hand over to sub-apps]
-  D -. repeat after each big change .-> D
+  D -. at most one more round, after a big change .-> D
 ```
 
 ### Phase 1: Start from a similar app design or a given design file, then frame the system
@@ -246,4 +246,4 @@ Example prompts:
 1. Replace MathGo, NaplanGo, and the learner audience with your brand, your apps, and your audiences. Keep one age or role setting if you have distinct audiences, as Junior is for MathGo.
 2. Replace the maths widgets with your own domain widgets. Keep the core containers, primitives, overlays, and system states.
 3. Name tokens `--<brand>-*`, worlds `<brand>-<slug>`, and the handoff skill `apply-<brand>-theme`. In Apollo, each brand's design system lives at `brands/<slug>/design` in the `apollo-tokens` repo, registered in `preview-hub/brands.json`, and one `apply-apollo-theme` skill serves every brand. Register the brand in Phase 2, before its preview app exists: the hub lists its world previews and starts no dev server for a brand whose `dir` has no `package.json`.
-4. Run Phases 1 to 9 in order. Repeat Phase 4 after each large change.
+4. Run Phases 1 to 9 in order. Run Phase 4 at most twice per brand: the first review after Phase 3, and one more after a large change (Music Notes ran its second after Phases 5–9). Apply each round's action table, then stop; a third round only when the owner asks for it.

@@ -482,9 +482,9 @@ These apply to every controller and win over any local shortcut.
 
 **Practice log.** The learner's record of instrument practice outside Trainers (G-22): add, edit and delete entries with Undo. A log entry never adds to practice minutes or the practice week; those count only time in Trainers (brief › Practice minutes).
 
-- **States** (initial `loading`): `loading` — Loading the log; `empty` — Nothing logged yet; `ready` — Entries are shown, newest first; `invalid` — The form has an error; `adding` — Saving a new or edited entry; `saved` — The entry was saved; `saved-offline` — Saved on this device while offline; `deleted` — An entry was just deleted; `error` — The log could not load or save.
-- **Events:** `loaded` (The log arrives); `load-failed` (Server error or 10 seconds); `submit` ("Add to log" or Enter in the form); `save-ok` (The server stores the entry); `save-offline` (Offline when saving); `save-failed` (Server error); `edit` ("Edit entry, <date>"); `delete` ("Delete entry, <date>"); `undo` (Undo in the status line); `retry` (Try again in the alert).
-- **Keyboard:** Enter: Submit the form from any field; ArrowUp / ArrowDown: Change minutes by 1 in the stepper (PageUp / PageDown by 10); ArrowLeft / ArrowRight: Junior: move between the minutes chips.
+- **States** (initial `loading`): `loading` — Loading the log; `empty` — Nothing logged yet; `ready` — Entries are shown, newest first; `editing` — An entry is loaded in the form; `invalid` — The form has an error; `adding` — Saving a new or edited entry; `saved` — The entry was saved; `saved-offline` — Saved on this device while offline; `deleted` — An entry was just deleted; `error` — The log could not load or save.
+- **Events:** `loaded` (The log arrives); `load-failed` (Server error or 10 seconds); `submit` ("Add to log" or Enter in the form); `save-ok` (The server stores the entry); `save-offline` (Offline when saving); `save-failed` (Server error); `edit` ("Edit entry, <date>"); `delete` ("Delete entry, <date>"); `undo` (Undo in the status line); `retry` (Try again in the alert); `cancel-edit` (Cancel beside "Save entry", or Escape in the form).
+- **Keyboard:** Enter: Submit the form from any field; ArrowUp / ArrowDown: Change minutes by 1 in the stepper (PageUp / PageDown by 10); ArrowLeft / ArrowRight: Junior: move between the minutes chips; Escape: While editing an entry, cancel the edit.
 - **Validation:** `log-minutes` on minutes: A whole number from 1 to 300 → "Enter minutes from 1 to 300."; `log-what` on what you practised: Not empty, at most 120 characters → "Say what you practised, for example \"D major scale\"."
 - **Invariants:**
   - A log entry never changes practice minutes, the practice week, milestones or the skill map.
@@ -492,7 +492,7 @@ These apply to every controller and win over any local shortcut.
   - No XP, badges, streaks or nudges for logging; no minute targets.
   - Delete is undoable and never asks for confirmation in a dialog.
   - Saving or deleting a log entry never touches practice minutes, so it never moves the practice week.
-- **Transitions:** 33 in [`controllers.json`](controllers.json); reference implementation [`preview/components/progress/coverage.tsx`](../preview/components/progress/coverage.tsx).
+- **Transitions:** 40 in [`controllers.json`](controllers.json); reference implementation [`preview/components/progress/coverage.tsx`](../preview/components/progress/coverage.tsx).
 
 ### skill-map
 

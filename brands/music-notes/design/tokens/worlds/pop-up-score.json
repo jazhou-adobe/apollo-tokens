@@ -768,7 +768,7 @@
       "color": {
         "background": {
           "$type": "color",
-          "$value": "#dbd1c2"
+          "$value": "#d8d1ca"
         },
         "foreground": {
           "$type": "color",
@@ -776,7 +776,7 @@
         },
         "surface-card": {
           "$type": "color",
-          "$value": "#e5ded2"
+          "$value": "#e3ded9"
         },
         "surface-card-foreground": {
           "$type": "color",
@@ -784,7 +784,7 @@
         },
         "surface-panel": {
           "$type": "color",
-          "$value": "#dfd7ca"
+          "$value": "#dcd7d1"
         },
         "surface-panel-foreground": {
           "$type": "color",
@@ -792,7 +792,7 @@
         },
         "surface-shelf": {
           "$type": "color",
-          "$value": "#d0c6b6"
+          "$value": "#cdc6bf"
         },
         "surface-shelf-foreground": {
           "$type": "color",
@@ -800,7 +800,7 @@
         },
         "surface-tray": {
           "$type": "color",
-          "$value": "#ebe5dc"
+          "$value": "#e9e5e1"
         },
         "surface-tray-foreground": {
           "$type": "color",
@@ -812,11 +812,11 @@
         },
         "primary-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "secondary": {
           "$type": "color",
-          "$value": "#e5ded2"
+          "$value": "#e3ded9"
         },
         "secondary-foreground": {
           "$type": "color",
@@ -824,7 +824,7 @@
         },
         "muted": {
           "$type": "color",
-          "$value": "#d5cbbd"
+          "$value": "#d1cbc5"
         },
         "muted-foreground": {
           "$type": "color",
@@ -844,7 +844,7 @@
         },
         "destructive-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "border": {
           "$type": "color",
@@ -852,7 +852,7 @@
         },
         "input": {
           "$type": "color",
-          "$value": "#f0ebe3"
+          "$value": "#eeebe7"
         },
         "ring": {
           "$type": "color",
@@ -864,7 +864,7 @@
         },
         "success-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "warning": {
           "$type": "color",
@@ -880,11 +880,11 @@
         },
         "info-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "score": {
           "$type": "color",
-          "$value": "#f3efe8"
+          "$value": "#f2efec"
         },
         "score-foreground": {
           "$type": "color",
@@ -900,7 +900,7 @@
         },
         "cursor-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "highlight": {
           "$type": "color",
@@ -916,7 +916,7 @@
         },
         "correct-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "incorrect": {
           "$type": "color",
@@ -924,7 +924,7 @@
         },
         "incorrect-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "listening": {
           "$type": "color",
@@ -932,7 +932,7 @@
         },
         "listening-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "milestone": {
           "$type": "color",
@@ -940,11 +940,11 @@
         },
         "milestone-foreground": {
           "$type": "color",
-          "$value": "#f1ebe3"
+          "$value": "#efebe8"
         },
         "key-white": {
           "$type": "color",
-          "$value": "#ede7de"
+          "$value": "#ebe7e3"
         },
         "key-white-foreground": {
           "$type": "color",
@@ -956,11 +956,11 @@
         },
         "key-black-foreground": {
           "$type": "color",
-          "$value": "#e5ded2"
+          "$value": "#e3ded9"
         },
         "shadow": {
           "$type": "color",
-          "$value": "#4a382f33"
+          "$value": "#423b3733"
         },
         "scrim": {
           "$type": "color",

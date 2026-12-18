@@ -147,19 +147,19 @@ export function ProgressWidgetsSection() {
       <SubSection id="pw-practice-log" title="Practice log" note="The learner's own record of practice on the instrument. The note beside the form says, every time, that logged practice never changes practice minutes or the practice week. Add an entry, delete one and Undo.">
         <div className="mn-preview-stack" data-gap="loose">
           <StateLabel>Ready (interactive)</StateLabel>
-          <PracticeLog />
+          <LandmarkScope name="Practice log, Ready"><PracticeLog /></LandmarkScope>
           <div className="mn-preview-grid" data-cols="3">
             <div className="mn-preview-stack">
               <StateLabel>Empty</StateLabel>
-              <PracticeLog state="empty" headingLevel="h4" />
+              <LandmarkScope name="Practice log, Empty"><PracticeLog state="empty" headingLevel="h4" /></LandmarkScope>
             </div>
             <div className="mn-preview-stack">
               <StateLabel>Invalid</StateLabel>
-              <PracticeLog state="invalid" headingLevel="h4" />
+              <LandmarkScope name="Practice log, Invalid"><PracticeLog state="invalid" headingLevel="h4" /></LandmarkScope>
             </div>
             <div className="mn-preview-stack">
               <StateLabel>Saved offline</StateLabel>
-              <PracticeLog state="saved-offline" headingLevel="h4" />
+              <LandmarkScope name="Practice log, Saved offline"><PracticeLog state="saved-offline" headingLevel="h4" /></LandmarkScope>
             </div>
           </div>
         </div>
@@ -178,25 +178,25 @@ export function ProgressWidgetsSection() {
           <div className="mn-preview-grid" data-cols="2">
             <div className="mn-preview-stack">
               <StateLabel>Inline, open (first visit)</StateLabel>
-              <IntervalsTheoryCard headingLevel="h4" />
+              <LandmarkScope name="Theory card, Inline open"><IntervalsTheoryCard headingLevel="h4" /></LandmarkScope>
             </div>
             <div className="mn-preview-stack">
               <StateLabel>Sheet, from a skill-map node</StateLabel>
-              <IntervalsTheoryCard variant="sheet" headingLevel="h4" />
+              <LandmarkScope name="Theory card, Sheet"><IntervalsTheoryCard variant="sheet" headingLevel="h4" /></LandmarkScope>
             </div>
           </div>
           <div className="mn-preview-grid" data-cols="3">
             <div className="mn-preview-stack">
               <StateLabel>Inline, collapsed</StateLabel>
-              <IntervalsTheoryCard state="collapsed" headingLevel="h4" />
+              <LandmarkScope name="Theory card, Inline collapsed"><IntervalsTheoryCard state="collapsed" headingLevel="h4" /></LandmarkScope>
             </div>
             <div className="mn-preview-stack">
               <StateLabel>Plate loading</StateLabel>
-              <IntervalsTheoryCard variant="sheet" state="loading" headingLevel="h4" />
+              <LandmarkScope name="Theory card, Plate loading"><IntervalsTheoryCard variant="sheet" state="loading" headingLevel="h4" /></LandmarkScope>
             </div>
             <div className="mn-preview-stack">
               <StateLabel>Plate error</StateLabel>
-              <IntervalsTheoryCard variant="sheet" state="error" headingLevel="h4" />
+              <LandmarkScope name="Theory card, Plate error"><IntervalsTheoryCard variant="sheet" state="error" headingLevel="h4" /></LandmarkScope>
             </div>
           </div>
         </div>
@@ -346,15 +346,15 @@ export function ProgressWidgetsSection() {
         <div className="mn-preview-stack" data-gap="loose">
           <div data-density="compact" className="mn-preview-stack" data-gap="loose">
             <StateLabel>Teacher, editing (interactive: mark a bar, type, Save)</StateLabel>
-            <AttemptComment headingLevel="h4" />
+            <LandmarkScope name="Attempt comment, Editing"><AttemptComment headingLevel="h4" /></LandmarkScope>
             <div className="mn-preview-grid" data-cols="2">
               <div className="mn-preview-stack">
                 <StateLabel>Empty</StateLabel>
-                <AttemptComment state="empty" headingLevel="h4" />
+                <LandmarkScope name="Attempt comment, Empty"><AttemptComment state="empty" headingLevel="h4" /></LandmarkScope>
               </div>
               <div className="mn-preview-stack">
                 <StateLabel>Invalid</StateLabel>
-                <AttemptComment state="invalid" headingLevel="h4" />
+                <LandmarkScope name="Attempt comment, Invalid"><AttemptComment state="invalid" headingLevel="h4" /></LandmarkScope>
               </div>
               <div className="mn-preview-stack">
                 <StateLabel>Failed</StateLabel>
@@ -364,14 +364,14 @@ export function ProgressWidgetsSection() {
               </div>
               <div className="mn-preview-stack">
                 <StateLabel>Saved</StateLabel>
-                <AttemptComment state="saved" headingLevel="h4" />
+                <LandmarkScope name="Attempt comment, Saved"><AttemptComment state="saved" headingLevel="h4" /></LandmarkScope>
               </div>
             </div>
           </div>
           <div className="mn-preview-grid" data-cols="2">
             <div className="mn-preview-stack">
               <StateLabel>Learner, on the Attempt</StateLabel>
-              <AttemptComment mode="view" headingLevel="h4" />
+              <LandmarkScope name="Attempt comment, Learner"><AttemptComment mode="view" headingLevel="h4" /></LandmarkScope>
             </div>
             <div className="mn-preview-stack">
               <StateLabel>Learner, on Home: unread, then read</StateLabel>

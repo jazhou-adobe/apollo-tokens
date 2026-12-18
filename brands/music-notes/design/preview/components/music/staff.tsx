@@ -507,7 +507,8 @@ function System({
         ))}
       </g>
 
-      {spanShape ? <g className="mn-staff__span">{spanShape}</g> : null}
+      {/* Keyed on the range: each change redraws the bracket, so span-mark fades it in again (components/motion.json). */}
+      {spanShape ? <g key={spanRange!.join('-')} className="mn-staff__span">{spanShape}</g> : null}
       {cursorShape}
       {overlay?.(system)}
     </svg>

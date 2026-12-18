@@ -1867,14 +1867,11 @@ rect.mn-chart__point {
 
 /* ---------- Practice log (G-22): the learner's own record; never feeds practice minutes ---------- */
 
+/* No surface of its own: the log sits in its page section or tab panel, so a box would only repeat that boundary.
+   The form keeps to the reading measure; the record below it is a ruled list. */
 .mn-practice-log {
   display: grid;
-  gap: var(--mn-density-gap);
-  padding: var(--mn-density-inset);
-  background: var(--mn-surface-panel);
-  color: var(--mn-surface-panel-foreground);
-  border: var(--mn-border-width-thin) solid var(--mn-border);
-  border-radius: var(--mn-radius-md);
+  gap: max(var(--mn-space-6), var(--mn-density-gap));
   min-inline-size: 0;
 }
 
@@ -1921,6 +1918,16 @@ rect.mn-chart__point {
   gap: var(--mn-density-gap);
   align-items: start;
   min-inline-size: 0;
+  max-inline-size: var(--mn-layout-measure);
+}
+
+.mn-practice-log__form [data-part='editing'] {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mn-space-2);
+  margin: 0;
+  font-weight: var(--mn-type-label-weight);
 }
 
 .mn-practice-log__form fieldset {
@@ -1932,6 +1939,9 @@ rect.mn-chart__point {
 
 .mn-practice-log__form [data-part='submit'] {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mn-space-2);
 }
 
 .mn-practice-log [data-part='status']:empty {
@@ -1995,6 +2005,7 @@ rect.mn-chart__point {
 
 .mn-practice-log__entry [data-part='actions'] {
   display: flex;
+  align-items: center;
   gap: var(--mn-space-1);
 }
 
@@ -2006,6 +2017,74 @@ rect.mn-chart__point {
 
 [data-knob='stand'] .mn-practice-log {
   display: none;
+}
+
+/* ---------- Page sections: the headed parts of a single-column page, told apart by composition, not by boxes ----------
+   A form and a short list of facts keep to the reading measure; a list is ruled rows at content width; a consequential section (deleting data)
+   stands apart after extra space and a rule, and says what each action removes before its button. */
+
+.mn-page-section {
+  display: grid;
+  align-content: start;
+  gap: var(--mn-density-gap);
+  min-inline-size: 0;
+}
+
+.mn-page-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mn-space-2) var(--mn-space-3);
+}
+
+.mn-page-section__title {
+  margin: 0;
+  font-family: var(--mn-type-heading-md-family);
+  font-size: var(--mn-type-heading-md-size);
+  line-height: var(--mn-type-heading-md-line-height);
+  font-weight: var(--mn-type-heading-md-weight);
+}
+
+.mn-page-section__lead {
+  margin: 0;
+  max-inline-size: var(--mn-layout-measure);
+}
+
+.mn-page-section:is([data-kind='form'], [data-kind='facts']) {
+  max-inline-size: var(--mn-layout-measure);
+}
+
+.mn-page-section__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-page-section[data-kind='consequence'] {
+  max-inline-size: var(--mn-layout-measure);
+  margin-block-start: var(--mn-space-8);
+  padding-block-start: var(--mn-space-6);
+  border-block-start: var(--mn-border-width-thin) solid var(--mn-border);
+}
+
+.mn-page-section__consequences {
+  display: grid;
+  gap: var(--mn-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mn-page-section__consequences > li {
+  display: grid;
+  justify-items: start;
+  gap: var(--mn-space-2);
+}
+
+.mn-page-section__consequences p {
+  margin: 0;
 }
 
 /* ---------- Attempt comment (G-23): one marked bar, one sentence, addressed to the learner ---------- */
@@ -2113,6 +2192,8 @@ div.mn-attempt-comment__text {
 }
 
 @media print {
+  .mn-try-result__actions,
+  .mn-milestone__dismiss,
   .mn-practice-log__form,
   .mn-practice-log__entry [data-part='actions'],
   .mn-attempt-comment__bar,
