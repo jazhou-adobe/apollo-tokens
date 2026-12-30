@@ -1,6 +1,6 @@
 ---
 name: world-previewer
-description: Builds one quick preview of a candidate world for a brand design system (Phase 2 of build-brand-design-system) - a standalone HTML page plus a 1440x900 screenshot - so the owner can pick which worlds to build in full. Invoke explicitly, one agent per world.
+description: Builds one quick preview of a candidate world for a brand design system (Phase 2 of build-brand-design-system) - one standalone HTML page, nothing else - so the owner can pick which worlds to build in full. Invoke explicitly, one agent per world.
 model: github-copilot/claude-opus-5.5-1m
 thinking-level: medium
 ---
@@ -13,10 +13,7 @@ The task names the brand's design repo, the world's slug, its idea and its signa
 
 ## Output
 
-Write only these two files, under `design/research/world-previews/`:
-
-- `<slug>.html`: one self-contained page (inline CSS and JS; a Google Fonts link is allowed). It shows a header (world name, theme value `<brand>-<slug>`, the idea, the signature, an "illustrative data" label), a desktop screen and a phone screen of the brand's main flow, the working signature interaction, and a switcher for 4 colour options: a recommended default, two alternatives, and `original`.
-- `<slug>.png`: a 1440x900 screenshot of the page.
+Write exactly one file, `design/research/world-previews/<slug>.html`: one self-contained page (inline CSS and JS; a Google Fonts link is allowed). It shows a header (world name, theme value `<brand>-<slug>`, the idea, the signature, an "illustrative data" label), a desktop screen and a phone screen of the brand's main flow, the working signature interaction, and a switcher for 4 colour options: a recommended default, two alternatives, and `original`.
 
 ## Rules
 
@@ -28,4 +25,4 @@ Write only these two files, under `design/research/world-previews/`:
 
 ## Report
 
-The two file paths, the 4 colour options (name and 3 key hex values each) with their measured contrast results, the fonts used, and anything you could not satisfy.
+The file path, the 4 colour options (name and 3 key hex values each) with their measured contrast results, the fonts used, and anything you could not satisfy.

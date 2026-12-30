@@ -1,6 +1,6 @@
 ---
 name: build-brand-design-system
-description: Use when creating a brand-wide design system "master repo" for a family of web apps, starting from similar app designs or a given design file (DESIGN.md), brainstorming the creative direction from a random seed, generating a quick preview image or HTML page of every candidate world before building any, letting the owner pick 1-2 worlds, building them with medium-effort subagents, and kicking off the design review; plus tokens, themes, component/page/controller/motion specs, a live preview server, validators, and an apply-theme skill for sub-apps; or when handing that design system over to a new sub-application. Replays the journey used to build the MathGo design system in this repo, with the prompts that drove each phase.
+description: Use when creating a brand-wide design system "master repo" for a family of web apps, starting from similar app designs or a given design file (DESIGN.md), brainstorming the creative direction from a random seed, generating one quick preview HTML page per candidate world before building any, letting the owner pick 1-2 worlds, building them with medium-effort subagents, and running owner-confirmed design review rounds; plus tokens, themes, component/page/controller/motion specs, a live preview server, validators, and an apply-theme skill for sub-apps; or when handing that design system over to a new sub-application. Replays the journey used to build the MathGo design system in this repo, with the prompts that drove each phase.
 tags: [design-system, brand, tokens, themes, agents, handoff, mathgo]
 ---
 
@@ -17,7 +17,7 @@ It records how the MathGo design system in this repo was built, from 14 Oct to 1
 | Tech-stack baseline | `tech-stack-cadence.md`, `.skills/ask-mathgo-master/` | Shared framework choices for new apps, and a skill agents query for them |
 | As-built inventory | `implemented-components.md`, `implemented-page-structures.md` | What the existing apps already use; the spec must cover it |
 | Tokens and themes | `design/tokens/tokens.json` (DTCG), `themes.css`, `tailwind-theme.css`, `token-taxonomy.md` | 4 core themes (light, dark, high-contrast, junior age knob), compact density, reduced motion |
-| World previews | `design/research/world-previews/<slug>.{html,png}`; options not taken move to `design/archive/worlds/<slug>/` | A quick image and standalone HTML page of every candidate world, made before any world is built; the preview hub lists them all on its root page |
+| World previews | `design/research/world-previews/<slug>.html`; options not taken move to `design/archive/worlds/<slug>/` | One standalone HTML page per candidate world (no separate screenshot), made before any world is built; the preview hub lists them all on its root page |
 | Seeded worlds | `design/tokens/worlds/<slug>.{json,css}` | Only the 1-2 worlds the owner picked from the previews, each with 4 colour options (MathGo built 20 and deleted 12, the cost this order avoids) |
 | Foundations | `design/foundations/*.md` | Design language, typography and maths, accessibility, imagery, motion |
 | Component specs | `components/component-specs.json` (97 components) and family docs | Anatomy, attributes, token bindings, and states for each component |
@@ -82,8 +82,8 @@ Starting from a design file instead, a prompt in the same spirit: *"Read @DESIGN
 1. Have the agent generate a long random alphanumeric string with a shell script, read creative direction from it (colour, layout, type, sub-patterns, special numbers), and never show the string in the design.
 2. Ask for a broad list of bold directions, not a deep one, at least twice the number of candidates the owner asked to preview. Each idea is a candidate **world**: a complete alternative skin over the same structure, which may change palette, faces, shape, depth, texture, and one signature interaction, but never spacing, density, target sizes, or motion. Plan 4 colour options per world, each held to the same contrast rules as the core themes.
 3. Pick the direction for the core themes. When the owner asked for fewer candidates than the list holds, let them choose which ideas get previewed.
-4. **Generate a quick image or preview HTML before building any world.** No world gets tokens, CSS, or components until the owner has seen it. Spawn one `world-previewer` subagent (`.omp/agents/world-previewer.md`, effort medium) per candidate, as many as the owner asked for (2, 5 or 8), all in parallel. Each writes one standalone page and a 1440x900 screenshot to `design/research/world-previews/<slug>.{html,png}`: desktop and phone screens, the working signature, and the 4 colour options.
-5. **Show the previews on the preview hub's root page.** The hub lists every `research/world-previews/*.html` and `archive/worlds/*/*.html` of each brand in `brands.json`, with its screenshot, and serves it at `/_previews/<brand>/<path>`. Nothing to register; reload `http://localhost:3000/`. Show the owner the screenshots too.
+4. **Generate one preview HTML per world before building any world.** No world gets tokens, CSS, or components until the owner has seen it. Spawn one `world-previewer` subagent (`.omp/agents/world-previewer.md`, effort medium) per candidate, as many as the owner asked for (2, 5 or 8), all in parallel. Each writes exactly one file, a standalone page at `design/research/world-previews/<slug>.html`, with desktop and phone screens, the working signature, and the 4 colour options. No screenshot, no extra variants.
+5. **Show the previews on the preview hub's root page.** The hub lists every `research/world-previews/*.html` and `archive/worlds/*/*.html` of each brand in `brands.json` and serves it at `/_previews/<brand>/<path>`. Nothing to register; reload `http://localhost:3000/` and give the owner the links.
 6. **Ask the owner to pick 1-2 worlds per brand.** With only 2 candidates the owner may keep both. Move every other candidate to `design/archive/worlds/<slug>/` (the hub shows it as Archived), so nothing is lost and nothing unchosen gets built.
 
 **Gate:** the owner has chosen the core direction and picked 1-2 worlds from their previews.
@@ -115,7 +115,7 @@ Example prompts:
 7. **Preview server:** a Next.js app with `/design` (one section per area), a theme switcher, a worlds gallery, and an overview page with every theme on one screen. Serve it under basePath `/<brand>` and add the brand to the preview hub's `brands.json`, so it shares one port with every other brand.
 8. **Validator:** contrast for every foreground/background pair (4.5:1 for text, 3:1 for borders, focus rings, and state boundaries), every role defined in every theme and world colour option, a target-size floor, reduced motion collapsing every duration, world rules scoped to their theme with limited overrides, and no raw values outside `tokens/`. Pair it with a test file that proves each rule fails on a broken fixture.
 
-**Gate:** the validator passes, `tsc` is clean, the build succeeds, and a browser check at 1440 px and 390 px shows no console errors and no sideways scroll. **Then start Phase 4 straight away; don't wait to be asked.**
+**Gate:** the validator passes, `tsc` is clean, the build succeeds, and a browser check at 1440 px and 390 px shows no console errors and no sideways scroll. **Then ask the owner to confirm the first Phase 4 review round; don't start it unasked.**
 
 Example prompt: *"show me how to preview this design system"*. MathGo's answer: `cd design && npm install && npm run dev`, then open http://localhost:3100/design.
 
@@ -124,10 +124,10 @@ Example prompt: *"show me how to preview this design system"*. MathGo's answer: 
 **Goal:** get an outside view of taste and quality. The agent that built the design should not be the one that grades it.
 
 1. Create a read-only reviewer subagent for the repo, on a different model from the builder, at effort medium (`design-reviewer`, GitHub Copilot `gpt-6.1-sol`; MathGo first ran it at effort max). It reports findings and never edits.
-2. **Kick off the review as soon as Phase 3's gate passes**, one reviewer run per brand, focused on the picked worlds (all 4 colour options) plus the core themes they sit on.
+2. **Ask the owner to confirm every round before running it**: each reviewer run and each fix pass. Say what the round covers (brand, worlds, review type) and wait for a yes. A round covers one reviewer run per brand, focused on the picked worlds (all 4 colour options) plus the core themes they sit on.
 3. **Taste review:** give it only the URLs, with no context, so it judges what it sees. Ask for tweaks and at least 3 colour options per design.
 4. **Studio review:** ask it to name the aesthetic the design is aiming for, describe how a top studio would execute it, rank the biggest gaps, and score the design out of 10. Save the report under `research/` with an action table (MathGo scored 5.8/10, with actions ST-01 to ST-11).
-5. Apply the action table with one subagent per brand at effort medium, never the reviewer. It records each item's status in a Resolution table in the report, runs the gates, and checks the fixes in the browser. Add an overview page that shows every theme on one screen if there isn't one.
+5. Once the owner confirms, apply the action table with one subagent per brand at effort medium, never the reviewer. It records each item's status in a Resolution table in the report, runs the gates, and checks the fixes in the browser. Add an overview page that shows every theme on one screen if there isn't one.
 
 **Gate:** every review item is done or has a written reason for skipping it.
 
@@ -234,7 +234,8 @@ Example prompts:
 - **The JSON specs are the source of truth.** The docs, the preview, and the agent contract are all generated from or checked against them.
 - **The validator gates every phase.** Each new kind of artifact (worlds, specs, motion) came with new validator rules and a test that proves each rule fails on bad input.
 - **Review with fresh eyes.** The reviewer gets URLs and the rubric only, uses a different model, and never edits.
-- **Preview before you build.** Every candidate world gets a quick image or HTML preview first; only the 1-2 the owner picks are built.
+- **Preview before you build.** Every candidate world gets exactly one preview HTML page first; only the 1-2 the owner picks are built.
+- **Review rounds need a yes.** The owner confirms each Phase 4 review round and fix pass before it runs.
 - **Subagents run at effort medium.** Previewers, builders, fixers, and the reviewer all run at medium unless the owner asks otherwise.
 - **Run parallel subagents on separate files.** Each subagent owns its own CSS and TSX files and writes each CSS file in one complete write. A half-written stylesheet broke the whole dev server twice; when that happens, re-save `globals.css` to clear the cached error.
 - **Check browser behaviour by measuring it.** Chrome ignores `var(--easing)` inside `@keyframes`, so easing goes on the element's `animation` or `transition`.
@@ -246,4 +247,4 @@ Example prompts:
 1. Replace MathGo, NaplanGo, and the learner audience with your brand, your apps, and your audiences. Keep one age or role setting if you have distinct audiences, as Junior is for MathGo.
 2. Replace the maths widgets with your own domain widgets. Keep the core containers, primitives, overlays, and system states.
 3. Name tokens `--<brand>-*`, worlds `<brand>-<slug>`, and the handoff skill `apply-<brand>-theme`. In Apollo, each brand's design system lives at `brands/<slug>/design` in the `apollo-tokens` repo, registered in `preview-hub/brands.json`, and one `apply-apollo-theme` skill serves every brand. Register the brand in Phase 2, before its preview app exists: the hub lists its world previews and starts no dev server for a brand whose `dir` has no `package.json`.
-4. Run Phases 1 to 9 in order. Run Phase 4 at most twice per brand: the first review after Phase 3, and one more after a large change (Music Notes ran its second after Phases 5–9). Apply each round's action table, then stop; a third round only when the owner asks for it.
+4. Run Phases 1 to 9 in order. Run Phase 4 at most twice per brand: the first review after Phase 3, and one more after a large change (Music Notes ran its second after Phases 5–9). Confirm each round with the owner before running it, apply its action table, then stop; a third round only when the owner asks for it.
